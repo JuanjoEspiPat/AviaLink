@@ -1,8 +1,6 @@
 # Avia Link
 Proyecto de Laboratorio de Software
 
-NO proyecto horrible
-
 Integrantes del equipo
 
 # Frontend
