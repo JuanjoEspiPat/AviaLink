@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import '../styles/Header.css';
 import '../styles/Styles.css';
 
@@ -8,18 +9,18 @@ const Header = () => {
             <nav>
                 <ul className='roboto-bold enlaces1'>
                     <li>
-                        <a href="">
+                        <NavLink to={'/'}>
                             <img src="icons/home.svg" alt="Casa"/>
-                            <img src="icons/logo.png" alt="Avialink"/>
-                        </a>
+                            <img src="icons/logo.png" alt="AviaLink"/>
+                        </NavLink>
                     </li>
-                    <li><a href="">Noticias</a></li>
-                    <li><a href="">Vuelos</a></li>
-                    <li><a href="">Check-in</a></li>
+                    <li><NavLink to={'/noticias'}>Noticias</NavLink></li>
+                    <li><NavLink to={'/vuelos'}>Vuelos</NavLink></li>
+                    <li><NavLink to={'/check-in'}>Check-in</NavLink></li>
                 </ul>
                 <ul className='roboto-bold enlaces2'>
-                    <li><a href="">Registrarse</a></li>
-                    <li><a href="">Iniciar sesión</a></li>
+                    <li><NavLink to={'/registro'}>Registrarse</NavLink></li>
+                    <li><NavLink to={'/login'}>Iniciar sesión</NavLink></li>
                 </ul>
             </nav>
         </header>

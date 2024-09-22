@@ -16,7 +16,7 @@ const Registro = () => {
     const [lugarNacimiento, setLugarNacimiento] = useState("");
     const [documentoIdentidad, setDocumentoIdentidad] = useState("");
     const [imagenPerfil, setImagenPerfil] = useState(null);
-    const [mensajeError, setMensajeError] = useState("");
+    const [mensajeError, setMensajeError] = useState("  ");
 
     const submitRegistration = async () => {
         const requestOptions = {
@@ -152,6 +152,7 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
+                        <p className="roboto-bold error-message">{mensajeError}</p>
                         <div className="field row">
                             <label className="label">Direccion</label>
                             <div className="control">
@@ -239,9 +240,8 @@ const Registro = () => {
                                 </div>
                             </div>
                         </div>
-                        <p>{mensajeError}</p>
-                        <button className="button-submit row " type="submit">
-                            R E G I S T R A T E
+                        <button className="button-submit row roboto-bold" type="submit">
+                            REGISTRARSE
                         </button>
                     </form>
                 </div>
