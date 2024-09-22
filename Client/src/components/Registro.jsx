@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import '../styles/Registro.css';
+
 const Registro = () => {
 
     const [nombre, setNombre] = useState("");
@@ -62,43 +64,43 @@ const Registro = () => {
 
 
         return (
-            <div className="container">
-                <div className="container">
-                    <img src="" alt="Avion" />
-                    <div className="note">
-                        <p>AviaLink: Tu aerolinea confiable, conectando destinos con confort, seguridad y estilo.</p>
-                    </div>
+            <section className="main-container">
+                <div className="container-1">
+                    <img className="avionRegistro" src="/img/avionRegistro.png" alt="Avion" />
+                    <p className="note roboto-bold">AviaLink: Tu aerolinea confiable, conectando <br/> destinos con confort, seguridad y estilo.</p>
                 </div>
-                <div className="container">
+                <div className="container-2">
                     <form className="register" onSubmit={handleSubmit}>
-                        <h1 className="title">Registro</h1>
-                        <div className="field">
-                            <label className="label">Nombres</label>
-                            <div className="control">
-                                <input 
-                                    type="text"
-                                    placeholder="Nombres"
-                                    value={nombre}
-                                    onChange={(e) => setNombre(e.target.value)}
-                                    className="input"
-                                    required
-                                />
+                        <h1 className="title roboto-bold row">REGISTRO</h1>
+                        <div className="field-container">
+                            <div className="field field-size">
+                                <label className="label">Nombres</label>
+                                <div className="control">
+                                    <input 
+                                        type="text"
+                                        placeholder="Nombres"
+                                        value={nombre}
+                                        onChange={(e) => setNombre(e.target.value)}
+                                        className="input"
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="field field-size">
+                                <label className="label">Apellidos</label>
+                                <div className="control">
+                                    <input 
+                                        type="text"
+                                        placeholder="Apellidos"
+                                        value={apellido}
+                                        onChange={(e) => setApellido(e.target.value)}
+                                        className="input"
+                                        required
+                                    />
+                                </div>
                             </div>
                         </div>
-                        <div className="field">
-                            <label className="label">Apellidos</label>
-                            <div className="control">
-                                <input 
-                                    type="text"
-                                    placeholder="Apellidos"
-                                    value={apellido}
-                                    onChange={(e) => setApellido(e.target.value)}
-                                    className="input"
-                                    required
-                                />
-                            </div>
-                        </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Email</label>
                             <div className="control">
                                 <input 
@@ -111,11 +113,11 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Nombre de Usuario</label>
                             <div className="control">
                                 <input 
-                                    type="text"
+                                    type="text "
                                     placeholder="Nombre de Usuario"
                                     value={nombreUsuario}
                                     onChange={(e) => setNombreUsuario(e.target.value)}
@@ -124,7 +126,7 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Contraseña</label>
                             <div className="control">
                                 <input 
@@ -137,7 +139,7 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Confirmar Contraseña</label>
                             <div className="control">
                                 <input 
@@ -150,19 +152,7 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
-                            <label className="label">Fecha de Nacimiento</label>
-                            <div className="control">
-                                <input 
-                                    type="date"
-                                    value={fechaNacimiento}
-                                    onChange={(e) => setFechaNacimiento(e.target.value)}
-                                    className="input"
-                                    required
-                                />
-                            </div>
-                        </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Direccion</label>
                             <div className="control">
                                 <input 
@@ -175,33 +165,34 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
-                            <label className="label">Genero</label>
-                            <div className="control">
-                                <input 
-                                    type="text"
-                                    placeholder="Genero"
-                                    value={genero}
-                                    onChange={(e) => setGenero(e.target.value)}
-                                    className="input"
-                                    required
-                                />
+                        <div className="field-container">
+                            <div className="field field-size">
+                                <label className="label">Fecha de Nacimiento</label>
+                                <div className="control">
+                                    <input 
+                                        type="date"
+                                        value={fechaNacimiento}
+                                        onChange={(e) => setFechaNacimiento(e.target.value)}
+                                        className="input"
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="field field-size">
+                                <label className="label">Lugar de Nacimiento</label>
+                                <div className="control">
+                                    <input 
+                                        type="text"
+                                        placeholder="Lugar de Nacimiento"
+                                        value={lugarNacimiento}
+                                        onChange={(e) => setLugarNacimiento(e.target.value)}
+                                        className="input"
+                                        required
+                                    />
+                                </div>
                             </div>
                         </div>
-                        <div className="field">
-                            <label className="label">Lugar de Nacimiento</label>
-                            <div className="control">
-                                <input 
-                                    type="text"
-                                    placeholder="Lugar de Nacimiento"
-                                    value={lugarNacimiento}
-                                    onChange={(e) => setLugarNacimiento(e.target.value)}
-                                    className="input"
-                                    required
-                                />
-                            </div>
-                        </div>
-                        <div className="field">
+                        <div className="field row">
                             <label className="label">Documento de Identidad</label>
                             <div className="control">
                                 <input 
@@ -214,25 +205,47 @@ const Registro = () => {
                                 />
                             </div>
                         </div>
-                        <div className="field">
-                            <label className="label">Imagen de Perfil</label>
-                            <div className="control">
-                                <input 
-                                    type="file"
-                                    value={imagenPerfil}
-                                    placeholder="Subir foto de Perfil"
-                                    onChange={(e) => setImagenPerfil(e.target.files[0])}
-                                    className="input"
-                                />
+                        <div className="field-container">
+                            <div className="field field-size">
+                                <label className="label">Genero</label>
+                                <div className="control">
+                                    <select
+                                        type="text"
+                                        value={genero}
+                                        onChange={(e) => setGenero(e.target.value)}
+                                        className="input"
+                                        required
+                                    >
+                                        <option value="Masculino">Masculino</option>
+                                        <option value="Femenino">Femenino</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="field field-size">
+                                <div className="control">
+                                    <label className="label">Foto de perfil (opcional)</label>
+                                    <input 
+                                        id="imagenPerfil"
+                                        type="file"
+                                        value={imagenPerfil}
+                                        placeholder="Subir foto de Perfil"
+                                        onChange={(e) => setImagenPerfil(e.target.files[0])}
+                                        className="upload-img"
+                                    />
+                                    <label htmlFor="imagenPerfil" className="upload-img-button">
+                                        <span>Subir foto de Perfil <img src="/icons/attach_file.svg" alt="Subir foto" /></span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
                         <p>{mensajeError}</p>
-                        <button className="button-submit" type="submit">
-                            Registrarse
+                        <button className="button-submit row " type="submit">
+                            R E G I S T R A T E
                         </button>
                     </form>
                 </div>
-            </div>
+            </section>
         )
     }
 
