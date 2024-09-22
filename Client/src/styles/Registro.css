@@ -1,0 +1,124 @@
+.main-container {
+    display: flex;
+    align-items: center;
+}
+
+.avionRegistro {
+    width: 100%;
+    height: 100%;
+    margin-left: 10%;
+}
+
+.note {
+    font-size: 20px;
+    top: 60%;
+    position: absolute;
+    border-radius: 10px;
+    display: block;
+    text-align: center;
+    padding: 150px 200px;
+    background-color: rgba(239, 35, 60, 0.60);
+    color: var(--blanco);
+}
+
+.container-1 {
+    width: 50%;
+}
+
+.container-2 {
+    width: 50%;
+    margin: 0 10%;
+}
+
+.register{
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.row {
+    flex: 1 1 100%;
+}
+
+.title {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--color4);
+}
+
+.button-submit {
+    background-color: var(--color4);
+    color: var(--blanco);
+    border: none;
+    padding: 10px 0px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.button-submit:hover {
+    background-color: var(--color6);
+    transition: background-color 0.35s; 
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.input {
+    box-sizing: border-box;
+    margin-top: 5px;
+    width: 100%;
+    padding: 10px 5px;
+    border: 1px solid var(--color2);
+    border-radius: 5px;
+    background-color: var(--color3);
+}
+
+.field-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
+}
+
+.field-size {
+    width: 45%;
+}
+
+.label {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.upload-img-button {
+    margin-top: 5px;
+    box-sizing: border-box;
+    background-color: var(--color5);
+    color: var(--blanco);
+    border: none;
+    padding: 4px 0px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    
+}
+
+.upload-img-button:hover {
+    background-color: var(--color1);
+    transition: background-color 0.35s; 
+}
+
+.upload-img {
+    display: none;
+}
+
+.upload-img-button img {
+    width: 20px;
+}
+
+.upload-img-button span {
+    display: flex;  
+    align-items: center;
+}
