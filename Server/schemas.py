@@ -5,16 +5,16 @@ from datetime import date
 # Esquema base que puede ser heredado por otros esquemas
 class UsuarioGeneralBase(BaseModel):
     idUsuario: str
-    tipoUsuario: Optional[str]
+    tipoUsuario: str
 
 class UsuarioBase(UsuarioGeneralBase):
     nombre: str
     apellido: str
     dni: str
-    fechaNacimiento: Optional[date] = None
-    genero: Optional[str] = None
+    fechaNacimiento: date
+    genero: str # Hombre, Mujer, Otro
     correoElectronico: EmailStr
-    direccionFacturacion: Optional[str] = None
+    direccionFacturacion: str
 
 # Esquema para crear un nuevo usuario
 class UsuarioCreate(UsuarioBase):
@@ -24,3 +24,11 @@ class UsuarioCreate(UsuarioBase):
 class UsuarioLogin(BaseModel):
     idUsuario: str
     contrasena: str
+
+# Esquema para representar un usuario (salida)
+class UsuarioOut(UsuarioBase):
+    idUsuario: str
+    tipoUsuario: str
+
+    class Config:
+        orm_mode = True

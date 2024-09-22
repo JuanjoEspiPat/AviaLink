@@ -21,8 +21,19 @@ class Usuario(UsuarioGeneral):
     __mapper_args__ = {'polymorphic_identity': 'Usuario'}
     nombre = _sql.Column(_sql.String)
     apellido = _sql.Column(_sql.String)
-    dni = _sql.Column(_sql.String, primary_key=True)
+    dni = _sql.Column(_sql.String)
     fechaNacimiento = _sql.Column(_sql.Date)
     genero = _sql.Column(_sql.String)
     correoElectronico = _sql.Column(_sql.String, unique=True)
     direccionFacturacion = _sql.Column(_sql.String)
+
+class Root(UsuarioGeneral):
+    __mapper_args__ = {'polymorphic_identity': 'Root'}
+
+class Cliente(Usuario):
+    __mapper_args__ = {'polymorphic_identity': 'Cliente'}
+    suscrito_noticias = _sql.Column(_sql.Boolean)
+    saldo = _sql.Column(_sql.Float)
+
+class Administrador(Usuario):
+    __mapper_args__ = {'polymorphic_identity': 'Administrador'}
