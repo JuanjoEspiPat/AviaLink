@@ -17,6 +17,7 @@ app = FastAPI()
 def crear_cliente(
     usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
 ):
+    # Si hay un usuario con el mismo DNI
     db_usuario = db.query(_models.Cliente).filter(_models.Cliente.dni == usuario.dni).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El usuario ya existe")
