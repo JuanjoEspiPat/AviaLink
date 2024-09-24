@@ -2,6 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 import uvicorn
 from fastapi.security import OAuth2PasswordRequestForm  
+from fastapi.middleware.cors import CORSMiddleware
 import models as _models
 import schemas as _schemas
 import database as _database
@@ -12,8 +13,20 @@ _database.Base.metadata.create_all(bind=_database.engine)
 
 app = FastAPI()
 
+origins = [
+    "http://localhost:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,  # Permitir estos orígenes
+    allow_credentials=True,
+    allow_methods=["*"],  # Permitir todos los métodos (GET, POST, PUT, DELETE, etc.)
+    allow_headers=["*"],  # Permitir todos los headers
+)
+
 # Ruta para registrar un nuevo usuario
-@app.post("/usuarios/", response_model=_schemas.UsuarioOut)
+@app.post("/api/usuarios/", response_model=_schemas.UsuarioOut)
 def crear_cliente(
     usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
 ):
@@ -39,7 +52,7 @@ def crear_cliente(
 
 
 # Ruta para autenticar usuarios (login)
-@app.post("/login/")
+@app.post("/api/login")
 def login(usuario: _schemas.UsuarioLogin, db: Session = Depends(_services.get_db)):
     db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
     
@@ -52,7 +65,7 @@ def login(usuario: _schemas.UsuarioLogin, db: Session = Depends(_services.get_db
     return {"mensaje": "Inicio de sesión exitoso"}
 
 # Ruta para obtener un usuario por ID
-@app.get("/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
+@app.get("/api/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
 def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
     usuario = _services.get_usuario_by_id(db, idUsuario=idUsuario)
     
@@ -62,7 +75,7 @@ def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
     return usuario
 
 # Ruta para generar un token
-@app.post("/token")
+@app.post("/api/token")
 def generar_token(
     formato: OAuth2PasswordRequestForm = Depends(), 
     db: Session = Depends(_services.get_db) 
@@ -74,6 +87,10 @@ def generar_token(
     
     return _services.crear_token(db_usuario)
 
+@app.get("/api")
+async def root():
+    return {"message": "AviaLink"}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
+
