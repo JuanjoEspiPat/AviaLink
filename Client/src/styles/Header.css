@@ -48,3 +48,43 @@ nav {
     justify-content: flex-end;
 }
 
+/* Media Queries para hacer el header responsive */
+
+@media screen and (max-width: 768px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    ul {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    li {
+        padding: 15px 10px;
+    }
+
+    .enlaces2 {
+        justify-content: flex-start;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    header a {
+        font-size: 20px;
+    }
+
+    img {
+        height: 25px;
+    }
+
+    li {
+        padding: 10px 5px;
+    }
+}

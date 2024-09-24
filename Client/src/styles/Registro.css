@@ -12,12 +12,15 @@
 
 .note {
     font-size: 20px;
-    top: 60%;
+    top: 510px;
     position: absolute;
     border-radius: 10px;
-    display: block;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     text-align: center;
-    padding: 150px 200px;
+    width: 42%;
+    height: 40%;
     background-color: rgba(239, 35, 60, 0.60);
     color: var(--blanco);
 }
@@ -129,4 +132,64 @@
     color: var(--color6);
     font-size: 15px;
     margin-top: 0;
+}
+
+/* Media Queries para hacer el diseño responsive */
+
+@media screen and (max-width: 1024px) {
+    .container-1, .container-2 {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .note {
+        width: 80%;
+        height: auto;
+        position: static;
+        margin: 20px auto;
+    }
+    
+    .title {
+        font-size: 32px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+    }
+    
+    .avionRegistro {
+        margin-left: 0;
+    }
+    
+    .field-container {
+        flex-direction: column;
+    }
+    
+    .field-size {
+        width: 100%;
+    }
+    
+    .button-submit {
+        font-size: 20px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .title {
+        font-size: 24px;
+    }
+    
+    .note {
+        font-size: 16px;
+    }
+    
+    .label {
+        font-size: 14px;
+    }
+    
+    .input {
+        font-size: 14px;
+    }
 }
