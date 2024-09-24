@@ -1,81 +1,79 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-import passlib.hash as _hash
 import uvicorn
-
+from fastapi.security import OAuth2PasswordRequestForm  
 import models as _models
 import schemas as _schemas
 import database as _database
+import services as _services  
 
 # Iniciar la base de datos
 _database.Base.metadata.create_all(bind=_database.engine)
 
 app = FastAPI()
 
-# Dependencia para obtener la sesión de base de datos
-def get_db():
-    db = _database.SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-# Lógica para obtener usuario por ID directamente en el endpoint
-def get_usuario_by_id(db: Session, idUsuario: str):
-    return db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.idUsuario == idUsuario).first()
-
 # Ruta para registrar un nuevo usuario
 @app.post("/usuarios/", response_model=_schemas.UsuarioOut)
-def crear_usuario(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)):
-    db_usuario = get_usuario_by_id(db, idUsuario=usuario.idUsuario)
+def crear_cliente(
+    usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
+):
+    # Si hay un usuario con el mismo DNI
+    db_usuario = db.query(_models.Cliente).filter(_models.Cliente.dni == usuario.dni).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El usuario ya existe")
     
-    # Hash de la contraseña
-    hashed_password = _hash.bcrypt.hash(usuario.contrasena)
+    # Si hay un usuario con el mismo correo electrónico
+    db_usuario = db.query(_models.Cliente).filter(_models.Cliente.correoElectronico == usuario.correoElectronico).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El correo electrónico ya está en uso")
     
-    # Crear un nuevo usuario
-    nuevo_usuario = _models.Usuario(
-        idUsuario=usuario.idUsuario,
-        contrasena=hashed_password,
-        nombre=usuario.nombre,
-        apellido=usuario.apellido,
-        dni=usuario.dni,
-        fechaNacimiento=usuario.fechaNacimiento,
-        genero=usuario.genero,
-        correoElectronico=usuario.correoElectronico,
-        direccionFacturacion=usuario.direccionFacturacion,
-        tipoUsuario='Usuario'
-    )
-    
-    db.add(nuevo_usuario)
-    db.commit()
-    db.refresh(nuevo_usuario)
-    
-    return nuevo_usuario
+    #Si hay un usuario con el mismo nombre de usuario
+    db_usuario = db.query(_models.Cliente).filter(_models.Cliente.nombreUsuario == usuario.nombreUsuario).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
+
+
+    usuario = _services.crear_cliente(usuario, db)
+
+    return usuario
+
 
 # Ruta para autenticar usuarios (login)
 @app.post("/login/")
-def login(usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
-    db_usuario = get_usuario_by_id(db, idUsuario=usuario.idUsuario)
+def login(usuario: _schemas.UsuarioLogin, db: Session = Depends(_services.get_db)):
+    db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
     
     if not db_usuario:
         raise HTTPException(status_code=400, detail="Usuario no encontrado")
     
-    if not _hash.bcrypt.verify(usuario.contrasena, db_usuario.contrasena):
+    if not db_usuario.verificar_contrasena(usuario.contrasena):
         raise HTTPException(status_code=400, detail="Contraseña incorrecta")
     
-    return {"message": "Login exitoso", "user": db_usuario.idUsuario}
+    return {"mensaje": "Inicio de sesión exitoso"}
 
 # Ruta para obtener un usuario por ID
 @app.get("/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
-def obtener_usuario(idUsuario: str, db: Session = Depends(get_db)):
-    usuario = get_usuario_by_id(db, idUsuario=idUsuario)
+def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
+    usuario = _services.get_usuario_by_id(db, idUsuario=idUsuario)
     
     if not usuario:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
     return usuario
+
+# Ruta para generar un token
+@app.post("/token")
+def generar_token(
+    formato: OAuth2PasswordRequestForm = Depends(), 
+    db: Session = Depends(_services.get_db) 
+):  
+    db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == formato.username).first()
+    
+    if not db_usuario or not db_usuario.verificar_contrasena(formato.password):
+        raise HTTPException(status_code=400, detail="Usuario o contraseña incorrectos")
+    
+    return _services.crear_token(db_usuario)
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
