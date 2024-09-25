@@ -19,6 +19,7 @@ origins = [
     "http://localhost:5173",
 ]
 
+# Configurar CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,  # Permitir estos orígenes
@@ -89,6 +90,7 @@ def generar_token(
     
     return _services.crear_token(db_usuario)
 
+# Ruta para subir imágenes
 @app.post("/api/upload/")
 async def subir_imagenes(imagen: UploadFile):
     try:
@@ -103,6 +105,7 @@ async def subir_imagenes(imagen: UploadFile):
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
 
+# Ruta principal
 @app.get("/api")
 async def root():
     return {"message": "AviaLink"}

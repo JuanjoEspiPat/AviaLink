@@ -6,6 +6,7 @@ import passlib.hash as _hash
 
 import database as _database
 
+# Clase base para los usuarios en general
 class UsuarioGeneral(_database.Base):
     __tablename__ = "UsuarioGeneral"
     idUsuario = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
@@ -17,7 +18,7 @@ class UsuarioGeneral(_database.Base):
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
       
-
+# Clase para los usuarios administrador y cliente
 class Usuario(UsuarioGeneral):
     __mapper_args__ = {'polymorphic_identity': 'Usuario'}
     nombre = _sql.Column(_sql.String)
@@ -30,13 +31,16 @@ class Usuario(UsuarioGeneral):
     direccionFacturacion = _sql.Column(_sql.String)
     foto = _sql.Column(_sql.String)
 
+# Clase para el usuario root (superusuario)
 class Root(UsuarioGeneral):
     __mapper_args__ = {'polymorphic_identity': 'Root'}
 
+# Clase para el usuario cliente
 class Cliente(Usuario):
     __mapper_args__ = {'polymorphic_identity': 'Cliente'}
     #suscrito_noticias = _sql.Column(_sql.Boolean)
     #saldo = _sql.Column(_sql.Float)
 
+# Clase para el usuario administrador
 class Administrador(Usuario):
     __mapper_args__ = {'polymorphic_identity': 'Administrador'}

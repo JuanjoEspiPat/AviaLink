@@ -24,18 +24,17 @@ cloudinary.config(
     secure=True  
 )
 
+# Subir una imagen a Cloudinary
 def subir_imagen(file: UploadFile):
     try:
-        # Leer el contenido del archivo
         file_content = file.file.read()
         
-        # Subir el archivo a Cloudinary
         result = cloudinary.uploader.upload(file_content)
         return {"url": result['url']}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error al subir imágenes: {str(e)}")
 
-
+# Crear la base de datos
 def create_database():
     return _database.Base.metadata.create_all(bind= _database.engine)
 
@@ -51,11 +50,10 @@ def get_db():
 def get_usuario_by_id(db: Session, idUsuario: int):
     return db.query(_models.Usuario).filter(_models.Usuario.idUsuario == idUsuario).first()
 
+# Crear un nuevo usuario
 def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)):
-    # Hash de la contraseña
     hashed_password = _hash.bcrypt.hash(usuario.contrasena)
 
-    # Crear un nuevo usuario
     nuevo_usuario = _models.Cliente(
         nombreUsuario=usuario.nombreUsuario,
         contrasena=hashed_password,
@@ -68,7 +66,7 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
         correoElectronico=usuario.correoElectronico,
         direccionFacturacion=usuario.direccionFacturacion,
         foto=usuario.foto,
-        tipoUsuario='Cliente'  # Asignado automáticamente como Cliente             
+        tipoUsuario='Cliente'               
     )
     
     db.add(nuevo_usuario)
@@ -79,13 +77,11 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
 
 # Crear un token JWT
 def crear_token(usuario: _models.Cliente):
-    # Convertir manualmente el modelo a un diccionario compatible con Pydantic
     Obj_Usuario = _schemas.UsuarioLogin(
         nombreUsuario=usuario.nombreUsuario, 
         contrasena=usuario.contrasena
     )
 
-    # Crear el token JWT
     token = _jwt.encode(Obj_Usuario.model_dump(), JWT_SECRET)
 
     return dict(access_token=token, token_type="bearer")
