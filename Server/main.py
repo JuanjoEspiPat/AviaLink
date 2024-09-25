@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import models as _models
 import schemas as _schemas
 import database as _database
-import services as _services  
+import services as _services 
+import datetime
+import jwt
 
 
 # Iniciar la base de datos
@@ -88,6 +90,24 @@ async def subir_imagenes(imagen: UploadFile):
         raise e
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
+
+# Ruta para cerrar sesión
+@app.post("/api/logout")
+def logout(token: str = Depends(_services.oauth2_scheme), db: Session = Depends(_services.get_db)):
+    payload =jwt.decode(token, _services.JWT_SECRET, algorithms=["HS256"])
+    user_id = payload.get("sub")
+    
+    # Obtener el usuario
+    user = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    # Actualizar el tiempo de cierre de sesión
+    user.last_logout_time = datetime.datetime.utcnow()
+    db.commit()
+    
+    return {"message": "Sesión cerrada"}
 
 # Ruta principal
 @app.get("/api")

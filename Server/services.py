@@ -10,6 +10,8 @@ import os
 import cloudinary
 from cloudinary.uploader import upload
 from typing import List
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+import datetime
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -85,3 +87,20 @@ def crear_token(usuario: _models.Cliente):
     token = _jwt.encode(Obj_Usuario.model_dump(), JWT_SECRET)
 
     return dict(access_token=token, token_type="bearer")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="main/api/login")
+# Verifica el token
+def verify_token(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    try:
+        payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        user_id = payload.get("sub")
+        user = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == user_id).first()
+
+        if user.last_logout_time and payload["iat"] < user.last_logout_time.timestamp():
+            raise HTTPException(status_code=401, detail="Token inválido")
+    
+        return payload
+    except _jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except _jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
