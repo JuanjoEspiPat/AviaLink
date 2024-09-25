@@ -3,10 +3,38 @@ import models as _models
 import schemas as _schemas
 import jwt as _jwt
 import passlib.hash as _hash
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+from dotenv import load_dotenv
+import os
+import cloudinary
+from cloudinary.uploader import upload
+from typing import List
 
-JWT_SECRET = "myjwtsecret"
+# Cargar las variables del archivo .env
+load_dotenv()
+
+JWT_SECRET = os.getenv("JWT_SECRET")
+
+# Configuración de Cloudinary para imagenes
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True  
+)
+
+def subir_imagen(file: UploadFile):
+    try:
+        # Leer el contenido del archivo
+        file_content = file.file.read()
+        
+        # Subir el archivo a Cloudinary
+        result = cloudinary.uploader.upload(file_content)
+        return {"url": result['url']}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al subir imágenes: {str(e)}")
+
 
 def create_database():
     return _database.Base.metadata.create_all(bind= _database.engine)

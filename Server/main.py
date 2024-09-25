@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, APIRouter, status, UploadFile
+from typing import List
 from sqlalchemy.orm import Session
 import uvicorn
 from fastapi.security import OAuth2PasswordRequestForm  
@@ -7,6 +8,7 @@ import models as _models
 import schemas as _schemas
 import database as _database
 import services as _services  
+
 
 # Iniciar la base de datos
 _database.Base.metadata.create_all(bind=_database.engine)
@@ -86,6 +88,20 @@ def generar_token(
         raise HTTPException(status_code=400, detail="Usuario o contraseña incorrectos")
     
     return _services.crear_token(db_usuario)
+
+@app.post("/api/upload/")
+async def subir_imagenes(imagen: UploadFile):
+    try:
+        url = _services.subir_imagen(imagen)
+        return {
+            "data": {
+                "url": url
+            }
+        }
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
 
 @app.get("/api")
 async def root():

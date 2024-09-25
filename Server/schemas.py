@@ -18,7 +18,7 @@ class UsuarioBase(UsuarioGeneralBase):
     genero: str # Hombre, Mujer, Otro
     correoElectronico: EmailStr
     direccionFacturacion: str
-    foto: Optional[bytes] = None
+    foto: Optional[str] = None
 
 # Esquema para crear un nuevo usuario
 class UsuarioCreate(UsuarioBase):

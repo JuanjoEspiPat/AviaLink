@@ -28,7 +28,7 @@ class Usuario(UsuarioGeneral):
     genero = _sql.Column(_sql.String)
     correoElectronico = _sql.Column(_sql.String, unique=True)
     direccionFacturacion = _sql.Column(_sql.String)
-    foto = _sql.Column(_sql.LargeBinary)
+    foto = _sql.Column(_sql.String)
 
 class Root(UsuarioGeneral):
     __mapper_args__ = {'polymorphic_identity': 'Root'}
