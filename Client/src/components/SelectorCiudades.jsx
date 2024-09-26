@@ -1,33 +1,26 @@
 import React, { useEffect, useState } from 'react';
+import { getCities } from '../services/CiudadesColombia';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import {InputsSelectsStyles } from '../styles/inputsSelects';
 
-export default function SelectorCiudades() {
-    const [inputValue, setInputValue] = useState('');
+export default function SelectorCiudades({ setLugarNacimiento }) {
     const [cities, setCities] = useState([]);
-    const [filteredCities, setFilteredCities] = useState([]);
 
-    fetch('https://api-places-colombia.herokuapp.com/')
-        .then(response => response.json())
-        .then(data => console.log(data));
+    useEffect(() => { 
+        getCities().then(data => {
+            setCities(data.flatMap(depto => 
+                depto.ciudades.map(ciudad => `${depto.departamento}, ${ciudad}`)));
+        });
+    }, []);
 
     return (
-        <div>
-            <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => {
-                    setInputValue(e.target.value);
-                    setFilteredCities(
-                        cities.filter((city) =>
-                            city.toLowerCase().includes(e.target.value.toLowerCase())
-                        )
-                    );
-                }}
-            />
-            <ul>
-                {filteredCities.map((city) => (
-                    <li key={city}>{city}</li>
-                ))}
-            </ul>
-        </div>
+        <Autocomplete
+            disablePortal
+            sx={InputsSelectsStyles.boxSizing}
+            options={cities}
+            onChange={(event, newValue) => setLugarNacimiento(newValue)}  // Aquí actualizamos el lugar de nacimiento
+            renderInput={(params) => <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Lugar de nacimiento" required />}
+        />
     );
 }

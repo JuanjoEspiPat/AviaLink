@@ -23,11 +23,42 @@ export const postData = async (url, data) => {
     
 }
 
+export  const login = async (data) => {
+    const form = new FormData();
+    form.append('username', data.nombreUsuario);
+    form.append('password', data.contrasena);
+
+    try {
+        const response = await axios.post(`${API_URL}/api/login`, form);
+        return response;
+    } catch (error) {
+        console.error("Error logging in:", error);
+        throw error;
+    }
+};
+
+export const fetchUser = async (token) => {
+    const requestOptions = {
+        method: 'GET',
+        headers: {
+            "Content-Type": "application/json",
+            'Authorization': "Bearer" + token,
+        }
+    };
+
+    const response = await fetch(`${API_URL}/api/logout`, requestOptions);
+
+    if (response.ok) {
+        const data = await response.json();
+        return data;
+    } else {
+        return false;
+    }
+};
+
 export const uploadImage = async (file) => {
     const formData = new FormData();
-    formData.append('file', file);
-    console.log(formData.get('file'));  // Verifica que el archivo está presente
-
+    formData.append('imagen', file);
     try {
         const response = await axios.post(`${API_URL}/api/upload/`, formData);
         return response.data;
