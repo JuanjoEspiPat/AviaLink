@@ -22,3 +22,17 @@ export const postData = async (url, data) => {
     }
     
 }
+
+export const uploadImage = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    console.log(formData.get('file'));  // Verifica que el archivo está presente
+
+    try {
+        const response = await axios.post(`${API_URL}/api/upload/`, formData);
+        return response.data;
+    } catch (error) {
+        console.error("Error uploading file:", error);
+        throw error;
+    }
+};

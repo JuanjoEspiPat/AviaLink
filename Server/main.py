@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import models as _models
 import schemas as _schemas
 import database as _database
-import services as _services  
+import services as _services 
+import datetime
+import jwt
 
 
 # Iniciar la base de datos
@@ -53,20 +55,6 @@ def crear_cliente(
 
     return usuario
 
-
-# Ruta para autenticar usuarios (login)
-@app.post("/api/login")
-def login(usuario: _schemas.UsuarioLogin, db: Session = Depends(_services.get_db)):
-    db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
-    
-    if not db_usuario:
-        raise HTTPException(status_code=400, detail="Usuario no encontrado")
-    
-    if not db_usuario.verificar_contrasena(usuario.contrasena):
-        raise HTTPException(status_code=400, detail="Contraseña incorrecta")
-    
-    return {"mensaje": "Inicio de sesión exitoso"}
-
 # Ruta para obtener un usuario por ID
 @app.get("/api/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
 def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
@@ -78,16 +66,14 @@ def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
     return usuario
 
 # Ruta para generar un token
-@app.post("/api/token")
-def generar_token(
-    formato: OAuth2PasswordRequestForm = Depends(), 
+@app.post("/api/login")
+def login(formato: OAuth2PasswordRequestForm = Depends(), 
     db: Session = Depends(_services.get_db) 
 ):  
     db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == formato.username).first()
     
     if not db_usuario or not db_usuario.verificar_contrasena(formato.password):
         raise HTTPException(status_code=400, detail="Usuario o contraseña incorrectos")
-    
     return _services.crear_token(db_usuario)
 
 # Ruta para subir imágenes
@@ -104,6 +90,24 @@ async def subir_imagenes(imagen: UploadFile):
         raise e
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
+
+# Ruta para cerrar sesión
+@app.post("/api/logout")
+def logout(token: str = Depends(_services.oauth2_scheme), db: Session = Depends(_services.get_db)):
+    payload =jwt.decode(token, _services.JWT_SECRET, algorithms=["HS256"])
+    user_id = payload.get("sub")
+    
+    # Obtener el usuario
+    user = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == user_id).first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    # Actualizar el tiempo de cierre de sesión
+    user.last_logout_time = datetime.datetime.utcnow()
+    db.commit()
+    
+    return {"message": "Sesión cerrada"}
 
 # Ruta principal
 @app.get("/api")

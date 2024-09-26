@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { postData } from "../services/Api";
+import { postData, uploadImage } from "../services/Api";
 import Alertas from "../components/Alertas";
 
 import '../styles/Registro.css';
@@ -17,7 +17,7 @@ const Registro = () => {
     const [genero, setGenero] = useState("");
     const [lugarNacimiento, setLugarNacimiento] = useState("");
     const [documentoIdentidad, setDocumentoIdentidad] = useState("");
-    const [imagenPerfil, setImagenPerfil] = useState(null);
+    const [imagenPerfil, setImagenPerfil] = useState();
     const [success, setSuccess] = useState("");
     const [error, setError] = useState("");
     const [errorContraseña, setErrorContraseña] = useState("");
@@ -28,6 +28,18 @@ const Registro = () => {
     const [maxDate, setMaxDate] = useState("");
 
     const submitRegistration = async () => {
+
+        let fotoUrl = null;
+
+        if (imagenPerfil) {
+            const uploadResponse = await uploadImage(imagenPerfil);
+            console.log(uploadResponse);
+            fotoUrl = uploadResponse.fileUrl;
+        } else {
+            console.log("No se subió imagen");
+        }
+
+
         const data = {
             "idUsuario": 0,
             "nombreUsuario": nombreUsuario,
@@ -40,7 +52,7 @@ const Registro = () => {
             "genero": genero,
             "correoElectronico": email,
             "direccionFacturacion": direccion,
-            "foto": imagenPerfil,
+            "foto": fotoUrl,
             "contrasena": contraseña
         };
         try {
@@ -275,8 +287,6 @@ const Registro = () => {
                                 <input 
                                     id="imagenPerfil"
                                     type="file"
-                                    value={imagenPerfil}
-                                    placeholder="Subir foto de Perfil"
                                     onChange={(e) => setImagenPerfil(e.target.files[0])}
                                     className="upload-img"
                                 />
