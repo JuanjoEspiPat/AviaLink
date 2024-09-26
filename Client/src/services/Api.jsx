@@ -29,7 +29,7 @@ export  const login = async (data) => {
     form.append('password', data.contrasena);
 
     try {
-        const response = await axios.post(`${API_URL}/api/login`, form);
+        const response = await axios.post(`${API_URL}/api/token`, form);
         return response;
     } catch (error) {
         console.error("Error logging in:", error);
@@ -42,11 +42,11 @@ export const fetchUser = async (token) => {
         method: 'GET',
         headers: {
             "Content-Type": "application/json",
-            'Authorization': "Bearer" + token,
+            'Authorization': "Bearer " + token,
         }
     };
 
-    const response = await fetch(`${API_URL}/api/logout`, requestOptions);
+    const response = await fetch(`${API_URL}/api/usuario/yo`, requestOptions);
 
     if (response.ok) {
         const data = await response.json();

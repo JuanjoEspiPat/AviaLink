@@ -12,7 +12,7 @@ export const UserProvider = (props) => {
                 console.log("Token expired");
                 setToken(null);
             } else {
-                setToken(access_token);
+                setToken(token);
             }
             localStorage.setItem("TokenAccess", token);
         });
