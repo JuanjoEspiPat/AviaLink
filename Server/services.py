@@ -31,9 +31,21 @@ def subir_imagen(file: UploadFile):
         file_content = file.file.read()
         
         result = cloudinary.uploader.upload(file_content)
-        return {"url": result['url']}
+        # Retornar tanto la URL como el public_id
+        return {"url": result['url'], "public_id": result['public_id']}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error al subir imágenes: {str(e)}")
+
+# Eliminar una imagen de Cloudinary
+def eliminar_imagen(public_id: str):
+    try:
+        result = cloudinary.uploader.destroy(public_id)
+        if result.get("result") != "ok":
+            raise HTTPException(status_code=400, detail="Error al eliminar la imagen")
+        return {"detail": "Imagen eliminada correctamente"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al eliminar la imagen: {str(e)}")
+
 
 # Crear la base de datos
 def create_database():
