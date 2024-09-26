@@ -32,24 +32,21 @@ app.add_middleware(
 
 # Ruta para registrar un nuevo usuario
 @app.post("/api/usuarios/", response_model=_schemas.UsuarioOut)
-def crear_cliente(
+async def crear_cliente(
     usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
 ):
     # Si hay un usuario con el mismo DNI
     db_usuario = db.query(_models.Cliente).filter(_models.Cliente.dni == usuario.dni).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El usuario ya existe")
-    
     # Si hay un usuario con el mismo correo electrónico
     db_usuario = db.query(_models.Cliente).filter(_models.Cliente.correoElectronico == usuario.correoElectronico).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El correo electrónico ya está en uso")
-    
     #Si hay un usuario con el mismo nombre de usuario
     db_usuario = db.query(_models.Cliente).filter(_models.Cliente.nombreUsuario == usuario.nombreUsuario).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
-
 
     usuario = _services.crear_cliente(usuario, db)
 
@@ -57,7 +54,7 @@ def crear_cliente(
 
 # Ruta para obtener un usuario por ID
 @app.get("/api/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
-def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
+async def obtener_usuario_id(idUsuario: int, db: Session = Depends(_services.get_db)):
     usuario = _services.get_usuario_by_id(db, idUsuario=idUsuario)
     
     if not usuario:
@@ -66,8 +63,8 @@ def obtener_usuario(idUsuario: int, db: Session = Depends(_services.get_db)):
     return usuario
 
 # Ruta para generar un token
-@app.post("/api/login")
-def login(formato: OAuth2PasswordRequestForm = Depends(), 
+@app.post("/api/token")
+async def generar_token(formato: OAuth2PasswordRequestForm = Depends(), 
     db: Session = Depends(_services.get_db) 
 ):  
     db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == formato.username).first()
@@ -91,23 +88,10 @@ async def subir_imagenes(imagen: UploadFile):
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
 
-# Ruta para cerrar sesión
-@app.post("/api/logout")
-def logout(token: str = Depends(_services.oauth2_scheme), db: Session = Depends(_services.get_db)):
-    payload =jwt.decode(token, _services.JWT_SECRET, algorithms=["HS256"])
-    user_id = payload.get("sub")
-    
-    # Obtener el usuario
-    user = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == user_id).first()
-
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-
-    # Actualizar el tiempo de cierre de sesión
-    user.last_logout_time = datetime.datetime.utcnow()
-    db.commit()
-    
-    return {"message": "Sesión cerrada"}
+# Ruta para obtener el usuario actual
+@app.get("/api/usuario/yo", response_model=_schemas.UsuarioLogin)
+async def obtener_usuario_actual(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
+    return usuario
 
 # Ruta principal
 @app.get("/api")

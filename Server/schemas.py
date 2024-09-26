@@ -29,8 +29,8 @@ class UsuarioCreate(UsuarioBase):
 
 # Esquema para autenticar usuarios (solo se necesita idUsuario y contraseña)
 class UsuarioLogin(BaseModel):
+    idUsuario: int
     nombreUsuario:str 
-    contrasena: str
 
 # Esquema para representar un usuario (salida)
 class UsuarioOut(UsuarioBase):

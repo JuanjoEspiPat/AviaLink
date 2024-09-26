@@ -11,7 +11,6 @@ import cloudinary
 from cloudinary.uploader import upload
 from typing import List
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
-import datetime
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -80,27 +79,36 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
 # Crear un token JWT
 def crear_token(usuario: _models.Cliente):
     Obj_Usuario = _schemas.UsuarioLogin(
-        nombreUsuario=usuario.nombreUsuario, 
-        contrasena=usuario.contrasena
+        idUsuario=usuario.idUsuario,
+        nombreUsuario=usuario.nombreUsuario
     )
 
     token = _jwt.encode(Obj_Usuario.model_dump(), JWT_SECRET)
 
     return dict(access_token=token, token_type="bearer")
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="main/api/login")
-# Verifica el token
-def verify_token(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/token")
+
+def get_usuario_actual(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     try:
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        user_id = payload.get("sub")
-        user = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == user_id).first()
+        idUsuario = payload.get("idUsuario")
+        
+        if idUsuario is None:
+            raise HTTPException(status_code=401, detail="No autorizado")
+        
+        usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.idUsuario == idUsuario).first()
+        
+        if usuario is None:
+            raise HTTPException(status_code=404, detail="Usuario no encontrado")
 
-        if user.last_logout_time and payload["iat"] < user.last_logout_time.timestamp():
-            raise HTTPException(status_code=401, detail="Token inválido")
+        return _schemas.UsuarioLogin(idUsuario=usuario.idUsuario, nombreUsuario=usuario.nombreUsuario)
     
-        return payload
     except _jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token expirado")
+        raise HTTPException(status_code=401, detail="El token ha expirado")
+    
     except _jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token inválido")
+
+    
