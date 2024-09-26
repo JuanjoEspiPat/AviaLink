@@ -90,6 +90,7 @@ def crear_token(usuario: _models.Cliente):
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/token")
 
+# Obtener el usuario actual
 def get_usuario_actual(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     try:
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
