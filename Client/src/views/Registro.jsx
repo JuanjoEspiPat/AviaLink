@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { postData, uploadImage } from "../services/Api";
+import { deleteImage, postData, uploadImage } from "../services/Api";
 import Alertas from "../components/Alertas";
 
 import '../styles/Registro.css';
@@ -35,10 +35,12 @@ const Registro = () => {
     const submitRegistration = async () => {
 
         let fotoUrl = 'default.jpg';
+        let fotoId ='';
 
         if (imagenPerfil) {
             const uploadResponse = await uploadImage(imagenPerfil);
             fotoUrl = uploadResponse.data.url.url;
+            fotoId = uploadResponse.data.url.public_id
         }
 
         const data = {
@@ -60,6 +62,9 @@ const Registro = () => {
             const response = await postData("/api/usuarios", data);
             setSuccess('Usuario creado con exito');
         } catch (error) {
+            if (imagenPerfil) {
+                const response = await deleteImage(fotoId)
+            }
             setSuccess(false);
             if (error.response) {
                 // Si la respuesta del servidor tiene un error

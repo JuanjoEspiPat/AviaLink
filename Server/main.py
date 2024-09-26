@@ -89,7 +89,7 @@ async def subir_imagenes(imagen: UploadFile):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
     
 #Ruta para eliminar imágenes 
-@app.delete("/api/delete-image/{public_id}")
+@app.delete("/api/borrar_imagen/{public_id}")
 async def eliminar_imagen(public_id: str):
     try:
         return _services.eliminar_imagen(public_id)

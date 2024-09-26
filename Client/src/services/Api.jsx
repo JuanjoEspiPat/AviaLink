@@ -67,3 +67,13 @@ export const uploadImage = async (file) => {
         throw error;
     }
 };
+
+export const deleteImage = async(id) => {
+    try {
+        const response = await axios.delete(`${API_URL}/api/borrar_imagen/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error uploading file:", error);
+        throw error;
+    }
+}
