@@ -102,7 +102,7 @@
     background-color: var(--color5);
     color: var(--blanco);
     border: none;
-    padding: 4px 0px;
+    height: 38px;
     border-radius: 5px;
     cursor: pointer;
     display: flex;

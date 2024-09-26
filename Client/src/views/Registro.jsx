@@ -3,6 +3,11 @@ import { postData, uploadImage } from "../services/Api";
 import Alertas from "../components/Alertas";
 
 import '../styles/Registro.css';
+import {InputsSelectsStyles } from '../styles/inputsSelects';
+
+import SelectorCiudades from "../components/SelectorCiudades";
+
+import {FormControl, MenuItem, Select} from '@mui/material';
 
 const Registro = () => {
 
@@ -29,16 +34,12 @@ const Registro = () => {
 
     const submitRegistration = async () => {
 
-        let fotoUrl = null;
+        let fotoUrl = 'default.jpg';
 
         if (imagenPerfil) {
             const uploadResponse = await uploadImage(imagenPerfil);
-            console.log(uploadResponse);
-            fotoUrl = uploadResponse.fileUrl;
-        } else {
-            console.log("No se subió imagen");
+            fotoUrl = uploadResponse.data.url.url;
         }
-
 
         const data = {
             "idUsuario": 0,
@@ -79,11 +80,11 @@ const Registro = () => {
                 setError('Ocurrió un error inesperado');
             }
         }
-
     };
 
     const handleSubmit = (e) => {
         const regex = /^[0-9]*$/;
+        const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
         setError("");
         setSuccess("");
         setErrorContraseña("");
@@ -97,7 +98,9 @@ const Registro = () => {
             setErrorContraseña("La contraseña debe tener al menos 8 caracteres");
         } else if (documentoIdentidad.length < 6 || documentoIdentidad.length > 10  || !regex.test(documentoIdentidad)) {
             setErrorDocumento("Documento de identidad inválido");
-        }else {
+        } else if (!emailRegex.test(email)) {
+            setErrorEmail("Correo electrónico inválido");
+        } else {
             submitRegistration();
         }
     }
@@ -238,16 +241,7 @@ const Registro = () => {
                         </div>
                         <div className="field field-size">
                             <label className="label">Lugar de Nacimiento</label>
-                            <div className="control">
-                                <input 
-                                    type="text"
-                                    placeholder="Lugar de Nacimiento"
-                                    value={lugarNacimiento}
-                                    onChange={(e) => setLugarNacimiento(e.target.value)}
-                                    className="input"
-                                    required
-                                />
-                            </div>
+                            <SelectorCiudades setLugarNacimiento={setLugarNacimiento} />
                         </div>
                     </div>
                     <div className="field row">
@@ -266,20 +260,24 @@ const Registro = () => {
                     <p className="roboto-bold error-message">{errorDocumento}</p>
                     <div className="field-container">
                         <div className="field field-size">
-                            <label className="label">Genero</label>
-                            <div className="control">
-                                <select
-                                    type="text"
+                            <label className="label">Género</label>
+                            <FormControl fullWidth sx={InputsSelectsStyles.boxSizing}>
+                                <Select
+                                    sx={InputsSelectsStyles.input}
+                                    required
                                     value={genero}
                                     onChange={(e) => setGenero(e.target.value)}
-                                    className="input"
-                                    required
+                                    displayEmpty
+                                    inputProps={{ 'aria-label': 'Without label' }}
                                 >
-                                    <option value="Masculino">Masculino</option>
-                                    <option value="Femenino">Femenino</option>
-                                    <option value="Otro">Otro</option>
-                                </select>
-                            </div>
+                                <MenuItem value="">
+                                    <em>Seleccione un género</em>
+                                </MenuItem>
+                                    <MenuItem value={"Masculino"}>Masculino</MenuItem>
+                                    <MenuItem value={"Femenino"}>Femenino</MenuItem>
+                                    <MenuItem value={"Otro"}>Otro</MenuItem>
+                                </Select>
+                            </FormControl>
                         </div>
                         <div className="field field-size">
                             <div className="control">

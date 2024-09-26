@@ -1,7 +1,8 @@
+import { login } from "../services/Api";
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import { postData } from "../services/Api";
+import { useContext, useState } from 'react';
 import '../styles/Login.css';
+import { UserContext } from "../context/UserContext";
 
 const Login = () => {
 
@@ -9,6 +10,7 @@ const Login = () => {
     const [contraseña, setContraseña] = useState("");
     const [mensajeError, setMensajeError] = useState("");
     const [success, setSuccess] = useState("");
+    const [, setToken ] = useContext(UserContext);
 
     const submitLogin = async () => {
         const data = {
@@ -16,9 +18,9 @@ const Login = () => {
             "contrasena": contraseña
         };
         try {
-            const response = await postData("/api/login", data);
-            setSuccess('Usuario logeado con éxito');
-            setMensajeError(''); // Limpia el mensaje de error si el login es exitoso
+            const response = await login(data);
+            setToken(response.data.access_token);
+            setMensajeError('');
         } catch (error) {
             setSuccess(false);
             if (error.response) {
@@ -40,8 +42,9 @@ const Login = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         submitLogin();
-    }
+        //redirigir a la página de inicio
 
+    }
 
     return (
         <section className='section-login'>
@@ -77,7 +80,6 @@ const Login = () => {
                     <Link to='/recuperar-contraseña' className='roboto-bold link-login'>¿Ha olvidado tu contraseña?</Link>
                 </div>
                 <p className='roboto-bold error-message'>{mensajeError}</p>
-                <p>{success}</p>
                 <button className="button-submit roboto-bold" type="submit">INGRESAR</button>
                 <p>No tengo cuenta <Link to={'/registro'} className='roboto-bold link-login'>Crear una cuenta</Link></p>
             </form>
