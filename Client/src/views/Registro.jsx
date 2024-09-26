@@ -229,25 +229,23 @@ const Registro = () => {
                             />
                         </div>
                     </div>
-                    <div className="field-container">
-                        <div className="field field-size">
-                            <label className="label">Fecha de Nacimiento</label>
-                            <div className="control">
-                                <input 
-                                    type="date"
-                                    min={maxDate}
-                                    max={minDate}
-                                    value={fechaNacimiento}
-                                    onChange={(e) => setFechaNacimiento(e.target.value)}
-                                    className="input"
-                                    required
-                                />
-                            </div>
+                    <div className="field row">
+                        <label className="label">Fecha de Nacimiento</label>
+                        <div className="control">
+                            <input 
+                                type="date"
+                                min={maxDate}
+                                max={minDate}
+                                value={fechaNacimiento}
+                                onChange={(e) => setFechaNacimiento(e.target.value)}
+                                className="input"
+                                required
+                            />
                         </div>
-                        <div className="field field-size">
-                            <label className="label">Lugar de Nacimiento</label>
-                            <SelectorCiudades setLugarNacimiento={setLugarNacimiento} />
-                        </div>
+                    </div>
+                    <div className="flield row">
+                        <label className="label">Lugar de Nacimiento</label>
+                        <SelectorCiudades setLugarNacimiento={setLugarNacimiento} />
                     </div>
                     <div className="field row">
                         <label className="label">Documento de Identidad</label>
