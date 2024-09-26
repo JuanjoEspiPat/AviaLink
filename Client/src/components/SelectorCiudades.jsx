@@ -5,9 +5,13 @@ export default function SelectorCiudades() {
     const [cities, setCities] = useState([]);
     const [filteredCities, setFilteredCities] = useState([]);
 
-    fetch('https://api-places-colombia.herokuapp.com/')
-        .then(response => response.json())
-        .then(data => console.log(data));
+    useEffect(() => { 
+        const getCities = async () => {
+            const response = await fetch('https://raw.githubusercontent.com/marcovega/colombia-json/master/colombia.min.json')
+            setCities(await response.json());
+        }
+        getCities();
+    }, []);
 
     return (
         <div>
