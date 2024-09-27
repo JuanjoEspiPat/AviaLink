@@ -8,6 +8,7 @@ import {InputsSelectsStyles } from '../styles/inputsSelects';
 import SelectorCiudades from "../components/SelectorCiudades";
 
 import {FormControl, MenuItem, Select} from '@mui/material';
+import GoogleMaps from "../components/SelectorGoogleMaps";
 
 const Registro = () => {
 
@@ -25,10 +26,13 @@ const Registro = () => {
     const [imagenPerfil, setImagenPerfil] = useState();
     const [success, setSuccess] = useState("");
     const [error, setError] = useState("");
+    const [errorNombres, setErrorNombres] = useState("");   
     const [errorContraseña, setErrorContraseña] = useState("");
     const [errorEmail, setErrorEmail] = useState("");
     const [errorNombreUsuario, setErrorNombreUsuario] = useState("");
+    const [errorDireccion, setErrorDireccion] = useState("");
     const [errorDocumento, setErrorDocumento] = useState("");
+    const [errorImagen, setErrorImagen] = useState("");
     const [minDate, setMinDate] = useState("");
     const [maxDate, setMaxDate] = useState("");
 
@@ -90,25 +94,62 @@ const Registro = () => {
     const handleSubmit = (e) => {
         const regex = /^[0-9]*$/;
         const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        const nombresRegex = /^[A-Za-zÁÉÍÓÚáéíóúñÑ]+([ '-][A-Za-zÁÉÍÓÚáéíóúñÑ]+)*$/;
+        const nombreUsuarioRegex = /^[A-Za-z0-9]+([A-Za-z0-9]+)*$/;
+        const direccionRegex = /^[A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º][A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º\s]*$/;
         setError("");
         setSuccess("");
         setErrorContraseña("");
         setErrorEmail("");
         setErrorNombreUsuario("");
         setErrorDocumento("");
+        setErrorNombres("");
+        setErrorDireccion("");
         e.preventDefault();
-        if (contraseña !== confirmarContraseña) {
+        if (!nombresRegex.test(nombre) || nombre.length > 30) {
+            setErrorNombres("Nombres inválidos. Solo se permiten letras, espacios, y un maximo de 30 caracteres");
+        } else if (!nombresRegex.test(apellido) || apellido.length > 30) {
+            setErrorNombres("Apellidos inválido. Solo se permiten letras, espacios, y un maximo de 30 caracteres");
+        } else if (!emailRegex.test(email)) {
+            setErrorEmail("Correo electrónico inválido");
+        } else if (nombreUsuario.length < 6 || nombreUsuario.length > 20 || !nombreUsuarioRegex.test(nombreUsuario)) {
+            setErrorNombreUsuario("Nombre de usuario inválido. Debe tener entre 6 y 20 caracteres, y solo puede contener letras y números");
+        } else if (contraseña !== confirmarContraseña) {
             setErrorContraseña("Las contraseñas no coinciden");
         } else if (contraseña.length < 8) {
             setErrorContraseña("La contraseña debe tener al menos 8 caracteres");
+        } else if (!direccionRegex.test(direccion) || direccion.length > 100) {
+            setErrorDireccion("Dirección inválida. Solo se permiten letras, números, espacios, y los caracteres #.,-º");
         } else if (documentoIdentidad.length < 6 || documentoIdentidad.length > 10  || !regex.test(documentoIdentidad)) {
             setErrorDocumento("Documento de identidad inválido");
-        } else if (!emailRegex.test(email)) {
-            setErrorEmail("Correo electrónico inválido");
         } else {
             submitRegistration();
         }
     }
+
+    const handleFileChange = (e, setImagenPerfil) => {
+        setErrorImagen("");
+        const file = e.target.files[0];
+    
+        if (file) {
+            const allowedExtensions = /(\.jpg|\.jpeg)$/i;
+            if (!allowedExtensions.exec(file.name)) {
+                setErrorImagen("No se selecciono la imagen. Solo se permiten archivos con la extensión .jpg o .jpeg.");
+                e.target.value = '';
+                return;
+            }
+    
+            const maxSizeInMB = 10;
+            const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+    
+            if (file.size > maxSizeInBytes) {
+                setErrorImagen(`No se selecciono la imagen. El archivo es demasiado grande. El tamaño máximo permitido es de ${maxSizeInMB} MB.`);
+                e.target.value = '';
+                return;
+            }
+            setImagenPerfil(file);
+        }
+    };
 
     useEffect(() => {
         const today = new Date();
@@ -161,6 +202,7 @@ const Registro = () => {
                             </div>
                         </div>
                     </div>
+                    <p className="roboto-bold error-message">{errorNombres}</p>
                     <div className="field row">
                         <label className="label">Email</label>
                         <div className="control">
@@ -189,46 +231,40 @@ const Registro = () => {
                         </div>
                     </div>
                     <p className="roboto-bold error-message">{errorNombreUsuario}</p>
-                    <div className="field row">
-                        <label className="label">Contraseña</label>
-                        <div className="control">
-                            <input 
-                                type="password"
-                                placeholder="Contraseña"
-                                value={contraseña}
-                                onChange={(e) => setContraseña(e.target.value)}
-                                className="input"
-                                required
-                            />
+                    <div className="field-container">
+                        <div className="field field-size">
+                            <label className="label">Contraseña</label>
+                            <div className="control">
+                                <input 
+                                    type="password"
+                                    placeholder="Contraseña"
+                                    value={contraseña}
+                                    onChange={(e) => setContraseña(e.target.value)}
+                                    className="input"
+                                    required
+                                />
+                            </div>
                         </div>
-                    </div>
-                    <div className="field row">
-                        <label className="label">Confirmar Contraseña</label>
-                        <div className="control">
-                            <input 
-                                type="password"
-                                placeholder="Confirmar Contraseña"
-                                value={confirmarContraseña}
-                                onChange={(e) => setConfirmarContraseña(e.target.value)}
-                                className="input"
-                                required
-                            />
+                        <div className="field field-size">
+                            <label className="label">Confirmar Contraseña</label>
+                            <div className="control">
+                                <input 
+                                    type="password"
+                                    placeholder="Confirmar Contraseña"
+                                    value={confirmarContraseña}
+                                    onChange={(e) => setConfirmarContraseña(e.target.value)}
+                                    className="input"
+                                    required
+                                />
+                            </div>
                         </div>
                     </div>
                     <p className="roboto-bold error-message">{errorContraseña}</p>
                     <div className="field row">
                         <label className="label">Direccion</label>
-                        <div className="control">
-                            <input 
-                                type="text"
-                                placeholder="Direccion"
-                                value={direccion}
-                                onChange={(e) => setDireccion(e.target.value)}
-                                className="input"
-                                required
-                            />
-                        </div>
+                        <GoogleMaps setDireccion={setDireccion} />
                     </div>
+                    <p className="roboto-bold error-message">{errorDireccion}</p>
                     <div className="field row">
                         <label className="label">Fecha de Nacimiento</label>
                         <div className="control">
@@ -243,7 +279,7 @@ const Registro = () => {
                             />
                         </div>
                     </div>
-                    <div className="flield row">
+                    <div className="field row">
                         <label className="label">Lugar de Nacimiento</label>
                         <SelectorCiudades setLugarNacimiento={setLugarNacimiento} />
                     </div>
@@ -288,7 +324,8 @@ const Registro = () => {
                                 <input 
                                     id="imagenPerfil"
                                     type="file"
-                                    onChange={(e) => setImagenPerfil(e.target.files[0])}
+                                    accept=".jpg"
+                                    onChange={(e) => handleFileChange(e, setImagenPerfil)}
                                     className="upload-img"
                                 />
                                 <label htmlFor="imagenPerfil" className="upload-img-button">
@@ -297,6 +334,7 @@ const Registro = () => {
                             </div>
                         </div>
                     </div>
+                    <p className="roboto-bold error-message">{errorImagen}</p>
                     <p className="roboto-bold error-message">{error}</p>
                     <button className="button-submit row roboto-bold" type="submit">
                         REGISTRARSE

@@ -20,7 +20,7 @@ export const UserProvider = (props) => {
     
     return (
         <UserContext.Provider value={[ token, setToken ]}>
-            {props.children}
+            <div>{props.children}</div>
         </UserContext.Provider>
     );
 }

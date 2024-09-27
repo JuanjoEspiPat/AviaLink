@@ -56,6 +56,16 @@ export const fetchUser = async (token) => {
     }
 };
 
+export const getUser = async(id) => {
+    try {
+        const response = await axios.get(`${API_URL}/api/usuarios/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error getting user:", error);
+        throw error;
+    }
+}
+
 export const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append('imagen', file);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
+import CircularProgress from '@mui/material/CircularProgress';
 import { InputsSelectsStyles } from '../styles/inputsSelects';
 import { getCities, getState, getCountries, getToken } from '../services/CiudadesMundo';
 
@@ -13,22 +14,25 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
     const [selectedCountry, setSelectedCountry] = useState(null);
     const [selectedState, setSelectedState] = useState(null);
     const [selectedCity, setSelectedCity] = useState(null);
+    const [loadingCountries, setLoadingCountries] = useState(false);
+    const [loadingStates, setLoadingStates] = useState(false);
+    const [loadingCities, setLoadingCities] = useState(false);
 
     // Limpiar los estados y ciudades al cambiar el país seleccionado
     useEffect(() => {
         if (selectedCountry) {
-            setStates([]);  // Limpia los estados
-            setCities([]);   // Limpia las ciudades
-            setSelectedState(null);  // Resetea el estado seleccionado
-            setSelectedCity(null);   // Resetea la ciudad seleccionada
+            setStates([]);  
+            setCities([]);   
+            setSelectedState(null);  
+            setSelectedCity(null);   
         }
     }, [selectedCountry]);
 
     // Limpiar las ciudades al cambiar el estado seleccionado
     useEffect(() => {
         if (selectedState) {
-            setCities([]);   // Limpia las ciudades
-            setSelectedCity(null);   // Resetea la ciudad seleccionada
+            setCities([]);   
+            setSelectedCity(null);   
         }
     }, [selectedState]);
 
@@ -44,27 +48,32 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
 
         // Obtener países si el token es válido y no se han cargado aún
         if (token && countries.length === 0) {
+            setLoadingCountries(true);
             getCountries(token).then(data => {
                 setCountries(data.map(item => item.country_name));
+                setLoadingCountries(false);
             });
         }
 
         // Obtener estados cuando se selecciona un país
         if (selectedCountry && states.length === 0) {
+            setLoadingStates(true);
             getState(token, selectedCountry).then(data => {
                 setStates(data.map(item => item.state_name));
+                setLoadingStates(false);
             });
         }
 
         // Obtener ciudades cuando se selecciona un estado
         if (selectedState && cities.length === 0) {
+            setLoadingCities(true);
             getCities(token, selectedState).then(data => {
                 if (data.length === 0) {
-                    // Si no hay ciudades, usamos el estado como la única opción de ciudad
                     setCities([selectedState]);
                 } else {
                     setCities(data.map(item => item.city_name));
                 }
+                setLoadingCities(false);
             });
         }
     }, [token, selectedCountry, selectedState, countries.length, states.length, cities.length]);
@@ -72,49 +81,94 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
     // Este useEffect actualizará el lugar de nacimiento
     useEffect(() => {
         if (selectedCountry || selectedState || selectedCity) {
-            // Concatenar País, Estado y Ciudad si están disponibles
             const lugar = `${selectedCountry || ''}, ${selectedState || ''}, ${selectedCity || ''}`.replace(/, ,/g, ',').trim();
             setLugarNacimiento(lugar);
         }
     }, [selectedCountry, selectedState, selectedCity, setLugarNacimiento]);
 
     return (
-        <div>
+        <div className='container-selector'>
             <Autocomplete
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={countries}
-                value={selectedCountry}  // Mantenemos el valor del país
+                value={selectedCountry} 
                 onChange={(event, newValue) => {
-                    setSelectedCountry(newValue);  // Cambiar país
-
+                    setSelectedCountry(newValue);
                     if (newValue === null) {
-                        // Si el valor del país es null (se limpió), también limpiamos estado y ciudad
                         setSelectedState(null);
                         setSelectedCity(null);
                     }
                 }}
-                renderInput={(params) => <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Pais" required />}
+                renderInput={(params) => (
+                    <TextField
+                        sx={InputsSelectsStyles.textFlied}
+                        {...params}
+                        label="País"
+                        required
+                        InputProps={{
+                            ...params.InputProps,
+                            endAdornment: (
+                                <React.Fragment>
+                                    {loadingCountries ? <CircularProgress color="inherit" size={20} /> : null}
+                                    {params.InputProps.endAdornment}
+                                </React.Fragment>
+                            ),
+                        }}
+                    />
+                )}
             />
 
             <Autocomplete
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={states}
-                value={selectedState}  // Mantenemos el valor del estado
-                onChange={(event, newValue) => setSelectedState(newValue)}  // Cambiar estado
-                renderInput={(params) => <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Estado - Departamento" required />}
-                disabled={!selectedCountry}  // Deshabilitar si no hay país seleccionado
+                value={selectedState}  
+                onChange={(event, newValue) => setSelectedState(newValue)}  
+                renderInput={(params) => (
+                    <TextField
+                        sx={InputsSelectsStyles.textFlied}
+                        {...params}
+                        label="Estado - Departamento"
+                        required
+                        disabled={!selectedCountry} 
+                        InputProps={{
+                            ...params.InputProps,
+                            endAdornment: (
+                                <React.Fragment>
+                                    {loadingStates ? <CircularProgress color="inherit" size={20} /> : null}
+                                    {params.InputProps.endAdornment}
+                                </React.Fragment>
+                            ),
+                        }}
+                    />
+                )}
             />
 
             <Autocomplete
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={cities}
-                value={selectedCity}  // Mantenemos el valor de la ciudad
-                onChange={(event, newValue) => setSelectedCity(newValue)}  // Cambiar ciudad
-                renderInput={(params) => <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Ciudad" required />}
-                disabled={!selectedState}  // Deshabilitar si no hay estado seleccionado
+                value={selectedCity}  
+                onChange={(event, newValue) => setSelectedCity(newValue)}  
+                renderInput={(params) => (
+                    <TextField
+                        sx={InputsSelectsStyles.textFlied}
+                        {...params}
+                        label="Ciudad"
+                        required
+                        disabled={!selectedState} 
+                        InputProps={{
+                            ...params.InputProps,
+                            endAdornment: (
+                                <React.Fragment>
+                                    {loadingCities ? <CircularProgress color="inherit" size={20} /> : null}
+                                    {params.InputProps.endAdornment}
+                                </React.Fragment>
+                            ),
+                        }}
+                    />
+                )}
             />
         </div>
     );
