@@ -118,7 +118,7 @@ const Registro = () => {
             setErrorContraseña("Las contraseñas no coinciden");
         } else if (contraseña.length < 8) {
             setErrorContraseña("La contraseña debe tener al menos 8 caracteres");
-        } else if (!direccionRegex.test(direccion) || direccion.length > 100) {
+        } else if (!direccionRegex.test(direccion) || direccion.length > 300) {
             setErrorDireccion("Dirección inválida. Solo se permiten letras, números, espacios, y los caracteres #.,-º");
         } else if (documentoIdentidad.length < 6 || documentoIdentidad.length > 10  || !regex.test(documentoIdentidad)) {
             setErrorDocumento("Documento de identidad inválido");
