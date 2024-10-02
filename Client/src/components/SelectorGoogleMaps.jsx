@@ -9,10 +9,6 @@ import parse from 'autosuggest-highlight/parse';
 import { debounce } from '@mui/material/utils';
 import { InputsSelectsStyles } from '../styles/inputsSelects';
 
-// Esta clave fue creada específicamente para la demostración en mui.com.
-// Necesitas crear una nueva para tu aplicación.
-const GOOGLE_MAPS_API_KEY = 'AIzaSyDGgdRzMjacsyYzNVIP9w1f1NEte4IRpWs';
-
 function loadScript(src, position, id) {
   if (!position) {
     return;
@@ -28,6 +24,8 @@ function loadScript(src, position, id) {
 const autocompleteService = { current: null };
 
 export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDireccion
+  const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  console.log(GOOGLE_MAPS_API_KEY);
   const [value, setValue] = React.useState(null);
   const [inputValue, setInputValue] = React.useState('');
   const [options, setOptions] = React.useState([]);
