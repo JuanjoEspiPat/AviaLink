@@ -30,8 +30,18 @@ app.add_middleware(
     allow_headers=["*"],  # Permitir todos los headers
 )
 
+# Ruta creación de usuarios root automáticamente
+@app.on_event("startup")
+async def startup_event():
+    db = next(_services.get_db())  # Usa next para obtener la sesión
+    try:
+        _services.crear_root(db)  # Llama a la función para crear el usuario root
+    finally:
+        db.close()  # Asegúrate de cerrar la sesión al finalizar
+
+
 # Ruta para registrar un nuevo usuario
-@app.post("/api/usuarios/", response_model=_schemas.UsuarioOut)
+@app.post("/api/usuarios/")
 async def crear_cliente(
     usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
 ):
@@ -53,7 +63,7 @@ async def crear_cliente(
     return usuario
 
 # Ruta para obtener un usuario por ID
-@app.get("/api/usuarios/{idUsuario}", response_model=_schemas.UsuarioOut)
+@app.get("/api/usuarios/{idUsuario}")
 async def obtener_usuario_id(idUsuario: int, db: Session = Depends(_services.get_db)):
     usuario = _services.get_usuario_by_id(db, idUsuario=idUsuario)
     
@@ -87,11 +97,40 @@ async def subir_imagenes(imagen: UploadFile):
         raise e
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error inesperado: {str(e)}")
+    
+#Ruta para eliminar imágenes 
+@app.delete("/api/borrar_imagen/{public_id}")
+async def eliminar_imagen(public_id: str):
+    try:
+        return _services.eliminar_imagen(public_id)
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
+
 
 # Ruta para obtener el usuario actual
 @app.get("/api/usuario/yo", response_model=_schemas.UsuarioLogin)
 async def obtener_usuario_actual(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
     return usuario
+
+# Ruta para cambiar contraseña
+@app.post("/api/usuario/cambiar_contrasena")
+async def cambiar_contrasena(
+    datos_contrasena: _schemas.CambiarContrasena,
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.cambiar_contrasena(datos_contrasena, usuario, db)
+
+# Ruta para cambiar contraseña de root
+@app.post("/api/root/cambiar_contrasena")
+async def cambiar_contrasena_root(
+    datos_contrasena: _schemas.CambiarContrasenaRoot,
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.cambiar_contrasena_root(datos_contrasena, usuario, db)
 
 # Ruta principal
 @app.get("/api")
@@ -100,4 +139,3 @@ async def root():
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
-

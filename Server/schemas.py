@@ -20,6 +20,13 @@ class UsuarioBase(UsuarioGeneralBase):
     direccionFacturacion: str
     foto: Optional[str] = None
 
+# Esquema para crear un usuario root
+class RootCreate(UsuarioGeneralBase):
+    contrasena: str
+
+    class Config:
+        from_attributes = True
+
 # Esquema para crear un nuevo usuario
 class UsuarioCreate(UsuarioBase):
     contrasena: str  # Necesitamos la contraseña al crear un usuario
@@ -32,10 +39,12 @@ class UsuarioLogin(BaseModel):
     idUsuario: int
     nombreUsuario:str 
 
-# Esquema para representar un usuario (salida)
-class UsuarioOut(UsuarioBase):
-    nombreUsuario: str
-    tipoUsuario: str
+# Esquema para cambiar la contraseña de un usuario
+class CambiarContrasena(BaseModel):
+    contrasena: str
+    nuevaContrasena: str
+    confirmarContrasena: str
 
-    class Config:
-        from_attributes = True
+# Esquema para cambiar la contraseña de un root
+class CambiarContrasenaRoot(CambiarContrasena):
+    nombreUsuario: str
