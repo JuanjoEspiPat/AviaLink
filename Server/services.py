@@ -87,7 +87,7 @@ def crear_root(db: Session = Depends(get_db)):
         print("Ya existe un usuario root")
 
 
-# Crear un nuevo usuario
+# Crear un nuevo usuario cliente
 def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)):
     hashed_password = hash(usuario.contrasena)
 
@@ -104,6 +104,31 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
         direccionFacturacion=usuario.direccionFacturacion,
         foto=usuario.foto,
         tipoUsuario='Cliente'               
+    )
+    
+    db.add(nuevo_usuario)
+    db.commit()
+    db.refresh(nuevo_usuario)
+    
+    return nuevo_usuario
+
+#Crear un nuevo usuario administrador
+def crear_administrador(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)):
+    hashed_password = hash(usuario.contrasena)
+
+    nuevo_usuario = _models.Administrador(
+        nombreUsuario=usuario.nombreUsuario,
+        contrasena=hashed_password,
+        nombre=usuario.nombre,
+        apellido=usuario.apellido,
+        dni=usuario.dni,
+        fechaNacimiento=usuario.fechaNacimiento,
+        lugarNacimiento=usuario.lugarNacimiento,
+        genero=usuario.genero,
+        correoElectronico=usuario.correoElectronico,
+        direccionFacturacion=usuario.direccionFacturacion,
+        foto=usuario.foto,
+        tipoUsuario='Administrador'               
     )
     
     db.add(nuevo_usuario)

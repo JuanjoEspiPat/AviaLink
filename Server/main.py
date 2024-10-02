@@ -40,7 +40,7 @@ async def startup_event():
         db.close()  # Asegúrate de cerrar la sesión al finalizar
 
 
-# Ruta para registrar un nuevo usuario
+# Ruta para registrar un nuevo usuario cliente
 @app.post("/api/usuarios/")
 async def crear_cliente(
     usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
@@ -59,7 +59,27 @@ async def crear_cliente(
         raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
 
     usuario = _services.crear_cliente(usuario, db)
+    return usuario
 
+# Ruta para registrar un nuevo usuario administrador
+@app.post("/api/administrador/")
+async def crear_administrador(
+    usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
+):
+    # Si hay un usuario con el mismo DNI
+    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.dni == usuario.dni).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El usuario ya existe")
+    # Si hay un usuario con el mismo correo electrónico
+    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.correoElectronico == usuario.correoElectronico).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El correo electrónico ya está en uso")
+    #Si hay un usuario con el mismo nombre de usuario
+    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.nombreUsuario == usuario.nombreUsuario).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
+
+    usuario = _services.crear_administrador(usuario, db)
     return usuario
 
 # Ruta para obtener un usuario por ID
