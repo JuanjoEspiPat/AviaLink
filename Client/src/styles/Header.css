@@ -10,7 +10,15 @@ header a {
     font-size: 25px;
     color: var(--BLANCO);
     text-decoration: none;
-}	
+}
+
+.title-header{
+    font-size: 18px;
+}
+
+.title-header-2{
+    font-size: 17px;
+}
 
 .enlaces1, .enlaces2 {
     width: 100%;
@@ -22,6 +30,7 @@ header a {
 }
 
 .header-link {
+    text-decoration: none;
     align-items: center;
     padding: 10px 20px;
     color: var(--color3);

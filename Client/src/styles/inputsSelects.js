@@ -3,7 +3,7 @@ import { height } from "@mui/system";
 export const InputsSelectsStyles = {
     boxSizing: {
         width: "100%",
-        marginTop: "5px",
+        marginTop: "10px",
         borderRadius: "5px",
         '& input': {
             backgroundColor: '#EDF2F4',
@@ -29,4 +29,9 @@ export const InputsSelectsStyles = {
         backgroundColor: '#EDF2F4',
         height: "38px",
     },
+    '@media screen and (max-width: 768px)': {
+        boxSizing: {
+            marginLeft: "10px",
+        }
+    }
 };

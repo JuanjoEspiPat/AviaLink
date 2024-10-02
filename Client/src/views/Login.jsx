@@ -1,11 +1,11 @@
 import { login } from "../services/Api";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import '../styles/Login.css';
 import { UserContext } from "../context/UserContext";
 
 const Login = () => {
-
+    const navigate = useNavigate();
     const [nombreUsuario, setNombreUsuario] = useState("");
     const [contraseña, setContraseña] = useState("");
     const [mensajeError, setMensajeError] = useState("");
@@ -21,6 +21,7 @@ const Login = () => {
             const response = await login(data);
             setToken(response.data.access_token);
             setMensajeError('');
+            navigate('/');
         } catch (error) {
             setSuccess(false);
             if (error.response) {
@@ -42,8 +43,6 @@ const Login = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         submitLogin();
-        //redirigir a la página de inicio
-
     }
 
     return (

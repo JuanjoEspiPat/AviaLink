@@ -12,7 +12,7 @@ export const UserProvider = (props) => {
                 console.log("Token expired");
                 setToken(null);
             } else {
-                setToken(access_token);
+                setToken(token);
             }
             localStorage.setItem("TokenAccess", token);
         });
@@ -20,7 +20,7 @@ export const UserProvider = (props) => {
     
     return (
         <UserContext.Provider value={[ token, setToken ]}>
-            {props.children}
+            <div>{props.children}</div>
         </UserContext.Provider>
     );
 }
