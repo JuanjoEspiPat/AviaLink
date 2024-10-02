@@ -6,11 +6,12 @@ const STATES = "https://www.universal-tutorial.com/api/states/"
 const CITIES = "https://www.universal-tutorial.com/api/cities/"
 
 export const getToken= async () => {
+    const CIUDADES_TOKEN = import.meta.env.VITE_CIUDADES_MUNDO;
     const requestOptions = {
         method: 'GET',
         headers: {
             "Accept": "application/json",
-            "api-token": "FnDENEJps1wxta7myqr4qkXUSkHRE20Dx8HZ_B5AUsynFvpyJ3F1sK6uNGjJ8sSQ0nY",
+            "api-token": CIUDADES_TOKEN,
             "user-email": "juanespi241fotos@gmail.com"
         }
     };
