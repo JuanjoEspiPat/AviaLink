@@ -11,6 +11,9 @@ import cloudinary
 from cloudinary.uploader import upload
 from typing import List
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -229,6 +232,7 @@ def cambiar_contrasena_root(datos_contrasena: _schemas.CambiarContrasenaRoot, us
 
     return {"detail": "Contraseña cambiada correctamente"}
 
+# Eliminar un administrador por parte de un root
 def eliminar_administrador(nombreUsuario: str, db: Session = Depends(get_db)):
     usuario = db.query(_models.Administrador).filter(_models.Administrador.nombreUsuario == nombreUsuario).first()
     
@@ -240,6 +244,7 @@ def eliminar_administrador(nombreUsuario: str, db: Session = Depends(get_db)):
     
     return {"detail": "Administrador eliminado correctamente"}
 
+# Editar perfil de un usuario
 def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.UsuarioLogin, db: Session):
     usuario_db = get_usuario_by_id(db, usuario_actual.idUsuario)
 
@@ -267,3 +272,66 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
     db.refresh(usuario_db)
 
     return {"detail": "Usuario editado correctamente"}
+
+#Enviar correo
+def enviar_correo(nombre: str, destinatario: str, token: str):
+    base_url = 'http://127.0.0.1:8000'
+    reset_url = f"{base_url}/api/recuperar_contrasena/{token}"
+
+    smtp_server = 'smtp.gmail.com'
+    smtp_port = 587
+    sender_email = 'soporte.avialink@gmail.com'
+    sender_password = 'ashh vuls mops fxgf'
+
+    # Crear el mensaje
+    mensaje = MIMEMultipart()
+    mensaje['From'] = sender_email
+    mensaje['To'] = destinatario  # Reemplaza con el correo del destinatario
+    mensaje['Subject'] = 'Recuperación de contraseña - Avialink'
+    cuerpo = f'''Hola {nombre},
+
+            Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Avialink. Si no has solicitado este cambio, puedes ignorar este correo.
+
+            Para restablecer tu contraseña, haz clic en el siguiente enlace: 
+            ({reset_url})
+
+            Este enlace expirará en 1 hora.
+
+            Si tienes alguna pregunta o necesitas asistencia adicional, no dudes en contactarnos.
+
+            Saludos,
+            El equipo de Avialink
+        '''
+    mensaje.attach(MIMEText(cuerpo, 'plain'))
+
+    try:
+        # Conectar al servidor SMTP
+        servidor = smtplib.SMTP(smtp_server, smtp_port)
+        servidor.starttls()  # Iniciar la conexión segura
+        servidor.login(sender_email, sender_password)  # Iniciar sesión
+
+        # Enviar el correo
+        servidor.send_message(mensaje)
+        print('Correo enviado exitosamente!')
+
+    except Exception as e:
+        print(f'Error al enviar el correo: {e}')
+
+    finally:
+        servidor.quit()  # Cerrar la conexión
+
+
+#Recuperar contraseña
+def recuperar_contrasena(datos: _schemas.RecuperarContrasena, db: Session):
+    usuario = db.query(_models.Usuario).filter(_models.Usuario.correoElectronico == datos.correoElectronico).first()
+    
+    if usuario is None:
+        raise HTTPException(status_code=404, detail="Correo electrónico no encontrado")
+    if datos.correoElectronico != datos.confirmarCorreoElectronico:
+        raise HTTPException(status_code=400, detail="Los correos electrónicos no coinciden")
+    
+    # Aquí se enviaría un correo con la nueva contraseña
+    enviar_correo(usuario.nombre, datos.correoElectronico, crear_token(usuario)["access_token"])
+
+
+    return {"detail": "Correo enviado correctamente"}

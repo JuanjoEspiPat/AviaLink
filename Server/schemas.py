@@ -58,3 +58,8 @@ class EditarPerfil(BaseModel):
     genero: str # Hombre, Mujer, Otro
     direccionFacturacion: str
     foto: Optional[str] = None
+
+# Esquema para recuperar la contraseña
+class RecuperarContrasena(BaseModel):
+    correoElectronico: EmailStr
+    confirmarCorreoElectronico: EmailStr

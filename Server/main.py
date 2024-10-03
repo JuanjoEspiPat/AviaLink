@@ -9,7 +9,8 @@ import schemas as _schemas
 import database as _database
 import services as _services 
 import datetime
-import jwt
+import os
+import jwt as _jwt
 
 
 # Iniciar la base de datos
@@ -182,6 +183,32 @@ async def editar_usuario(
 
     return {"usuario":usuario_db, "mensaje":_services.editar_usuario(usuario, usuario_actual, db)}   
 
+# Ruta para recuperar la contraseña
+@app.post("/api/recuperar_contrasena")
+async def recuperar_contrasena(
+    datos: _schemas.RecuperarContrasena,
+    db: Session = Depends(_services.get_db)
+):
+    return _services.recuperar_contrasena(datos, db)
+
+JWT_SECRET = os.getenv("JWT_SECRET", "secret")  
+
+@app.get("/api/recuperar_contrasena/{token}")
+async def recuperar_contrasena_token(token: str):
+    try:
+        # Decodificar el token usando la misma clave secreta
+        payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        # Extraer el correo o los datos que necesitas
+        nombreUsuario = payload.get("nombreUsuario")  # Asumiendo que el correo está en 'nombreUsuario'
+        
+        if not nombreUsuario:
+            raise HTTPException(status_code=400, detail="Correo no encontrado en el token")
+        
+        return {"nombre de usuario": nombreUsuario}
+    except _jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=400, detail="El token ha expirado")
+    except _jwt.InvalidTokenError:
+        raise HTTPException(status_code=400, detail="Token inválido")
 
 # Ruta principal
 @app.get("/api")
