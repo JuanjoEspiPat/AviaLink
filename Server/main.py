@@ -11,6 +11,7 @@ import services as _services
 import datetime
 import os
 import jwt as _jwt
+from fastapi.responses import RedirectResponse
 
 
 # Iniciar la base de datos
@@ -198,15 +199,11 @@ JWT_SECRET = os.getenv("JWT_SECRET", "secret")
 @app.get("/api/recuperar_contrasena/{token}")
 async def recuperar_contrasena_token(token: str):
     try:
-        # Decodificar el token usando la misma clave secreta
+        # Verificar y decodificar el token usando la misma clave secreta
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        # Extraer el correo o los datos que necesitas
-        nombreUsuario = payload.get("nombreUsuario")  # Asumiendo que el correo está en 'nombreUsuario'
-        
-        if not nombreUsuario:
-            raise HTTPException(status_code=400, detail="Correo no encontrado en el token")
-        
-        return {"nombre de usuario": nombreUsuario}
+        # Redirigir a la página de recuperación de contraseña
+        url = f"http://localhost:5173/recuperar_contraseña/{token}"
+        return RedirectResponse(url=url)
     except _jwt.ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="El token ha expirado")
     except _jwt.InvalidTokenError:

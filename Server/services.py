@@ -275,7 +275,7 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
 
 #Enviar correo
 def enviar_correo(nombre: str, destinatario: str, token: str):
-    base_url = 'http://localhost:5173'
+    base_url = 'http://127.0.0.1:8000'
     reset_url = f"{base_url}/api/recuperar_contrasena/{token}"
 
     smtp_server = 'smtp.gmail.com'
