@@ -131,9 +131,11 @@ async def eliminar_imagen(public_id: str):
 
 
 # Ruta para obtener el usuario actual
-@app.get("/api/usuario/yo", response_model=_schemas.UsuarioLogin)
+@app.get("/api/usuario/yo")
 async def obtener_usuario_actual(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
-    return usuario
+    db = next(_services.get_db())
+    usuario_db = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
+    return usuario_db
 
 # Ruta para cambiar contraseña tanto administrador como cliente
 @app.post("/api/usuario/cambiar_contrasena")

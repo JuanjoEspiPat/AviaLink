@@ -68,7 +68,7 @@ def hash(string: str):
 
 # Lógica para obtener usuario por ID directamente en el endpoint
 def get_usuario_by_id(db: Session, idUsuario: int):
-    return db.query(_models.Usuario).filter(_models.Usuario.idUsuario == idUsuario).first()
+    return db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.idUsuario == idUsuario).first()
 
 # Crear un usuario root
 def crear_root(db: Session = Depends(get_db)):
@@ -275,7 +275,7 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
 
 #Enviar correo
 def enviar_correo(nombre: str, destinatario: str, token: str):
-    base_url = 'http://127.0.0.1:8000'
+    base_url = 'http://localhost:5173'
     reset_url = f"{base_url}/api/recuperar_contrasena/{token}"
 
     smtp_server = 'smtp.gmail.com'
@@ -286,7 +286,7 @@ def enviar_correo(nombre: str, destinatario: str, token: str):
     # Crear el mensaje
     mensaje = MIMEMultipart()
     mensaje['From'] = sender_email
-    mensaje['To'] = destinatario  # Reemplaza con el correo del destinatario
+    mensaje['To'] = destinatario  
     mensaje['Subject'] = 'Recuperación de contraseña - Avialink'
     cuerpo = f'''Hola {nombre},
 
@@ -313,6 +313,7 @@ def enviar_correo(nombre: str, destinatario: str, token: str):
         # Enviar el correo
         servidor.send_message(mensaje)
         print('Correo enviado exitosamente!')
+        return reset_url
 
     except Exception as e:
         print(f'Error al enviar el correo: {e}')
@@ -331,7 +332,7 @@ def recuperar_contrasena(datos: _schemas.RecuperarContrasena, db: Session):
         raise HTTPException(status_code=400, detail="Los correos electrónicos no coinciden")
     
     # Aquí se enviaría un correo con la nueva contraseña
-    enviar_correo(usuario.nombre, datos.correoElectronico, crear_token(usuario)["access_token"])
+    reset_url = enviar_correo(usuario.nombre, datos.correoElectronico, crear_token(usuario)["access_token"])
 
 
-    return {"detail": "Correo enviado correctamente"}
+    return {"url":reset_url, "detail": "Correo enviado correctamente"}
