@@ -63,3 +63,9 @@ class EditarPerfil(BaseModel):
 class RecuperarContrasena(BaseModel):
     correoElectronico: EmailStr
     confirmarCorreoElectronico: EmailStr
+
+# Esquema para guardar la nueva contraseña
+class NuevaContrasena(BaseModel):
+    nuevaContrasena: str
+    confirmarContrasena: str
+    token: str

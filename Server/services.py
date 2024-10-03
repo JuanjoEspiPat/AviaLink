@@ -336,3 +336,25 @@ def recuperar_contrasena(datos: _schemas.RecuperarContrasena, db: Session):
 
 
     return {"url":reset_url, "detail": "Correo enviado correctamente"}
+
+# Guardar nueva contraseña proveniente de recuperación
+def guardar_nueva_contrasena(datos: _schemas.NuevaContrasena, db: Session):
+    payload = _jwt.decode(datos.token, JWT_SECRET, algorithms=["HS256"])
+    idUsuario = payload.get("idUsuario")
+
+    usuario_db = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == idUsuario).first()
+
+    if usuario_db is None:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    if datos.nuevaContrasena != datos.confirmarContrasena:
+        raise HTTPException(status_code=400, detail="Las contraseñas no coinciden")
+    
+    if usuario_db.verificar_contrasena(datos.nuevaContrasena):
+        raise HTTPException(status_code=400, detail="La nueva contraseña no puede ser igual a la actual")
+    
+    usuario_db.contrasena = hash(datos.nuevaContrasena)
+    db.commit()
+    db.refresh(usuario_db)
+
+    return {"detail": "Contraseña cambiada correctamente"}

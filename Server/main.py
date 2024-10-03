@@ -187,8 +187,8 @@ async def editar_usuario(
     return {"usuario":usuario_db, "mensaje":_services.editar_usuario(usuario, usuario_actual, db)}   
 
 # Ruta para recuperar la contraseña
-@app.post("/api/recuperar_contrasena")
-async def recuperar_contrasena(
+@app.post("/api/enviar_correo_recuperar_contrasena")
+async def enviar_correo(
     datos: _schemas.RecuperarContrasena,
     db: Session = Depends(_services.get_db)
 ):
@@ -208,7 +208,38 @@ async def recuperar_contrasena_token(token: str):
         raise HTTPException(status_code=400, detail="El token ha expirado")
     except _jwt.InvalidTokenError:
         raise HTTPException(status_code=400, detail="Token inválido")
+    
+@app.post("/api/guardar_nueva_contrasena/{token}")
+async def guardar_nueva_contrasena(
+    datos: _schemas.NuevaContrasena,
+    db: Session = Depends(_services.get_db)
+):
+    # Verificar si el token está presente
+    if not datos.token:
+        raise HTTPException(status_code=400, detail="Token no proporcionado")
+    
+    try:
+        payload = _jwt.decode(datos.token, JWT_SECRET, algorithms=["HS256"])
+        nombreUsuario = payload.get("nombreUsuario")
+        
+        if not nombreUsuario:
+            raise HTTPException(status_code=400, detail="Token inválido: falta información")
 
+        usuario_db = _services.get_usuario_by_nombre_usuario(db, nombreUsuario)
+        
+        if not usuario_db:
+            raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+        mensaje = _services.guardar_nueva_contrasena(datos, db)
+        return mensaje
+
+    except _jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=400, detail="El token ha expirado")
+    except _jwt.InvalidTokenError:
+        raise HTTPException(status_code=400, detail="Token inválido")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
+    
 # Ruta principal
 @app.get("/api")
 async def root():
