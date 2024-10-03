@@ -134,7 +134,7 @@ async def eliminar_imagen(public_id: str):
 async def obtener_usuario_actual(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
     return usuario
 
-# Ruta para cambiar contraseña
+# Ruta para cambiar contraseña tanto administrador como cliente
 @app.post("/api/usuario/cambiar_contrasena")
 async def cambiar_contrasena(
     datos_contrasena: _schemas.CambiarContrasena,
@@ -151,6 +151,25 @@ async def cambiar_contrasena_root(
     db: Session = Depends(_services.get_db)
 ):
     return _services.cambiar_contrasena_root(datos_contrasena, usuario, db)
+
+# Ruta para eliminar un administrador
+@app.delete("/api/administrador/{idUsuario}")
+async def eliminar_administrador(
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), 
+    nombreUsuario: str = None,
+    db: Session = Depends(_services.get_db)
+):
+    usuario_model = _services.get_usuario_by_nombre_usuario(db, usuario.nombreUsuario) # Root iniciado
+    usuario_para_eliminar = _services.get_usuario_by_nombre_usuario(db, nombreUsuario) # Administrador a eliminar
+    if usuario_model.tipoUsuario == "Root":
+        mensaje = _services.eliminar_administrador(nombreUsuario, db)
+        return {"usuario": usuario_para_eliminar, "mensaje": mensaje}
+    else:
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    
+    
+
 
 # Ruta principal
 @app.get("/api")

@@ -228,3 +228,14 @@ def cambiar_contrasena_root(datos_contrasena: _schemas.CambiarContrasenaRoot, us
     db.refresh(usuario_root)
 
     return {"detail": "Contraseña cambiada correctamente"}
+
+def eliminar_administrador(nombreUsuario: str, db: Session = Depends(get_db)):
+    usuario = db.query(_models.Administrador).filter(_models.Administrador.nombreUsuario == nombreUsuario).first()
+    
+    if usuario is None:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    db.delete(usuario)
+    db.commit()
+    
+    return {"detail": "Administrador eliminado correctamente"}
