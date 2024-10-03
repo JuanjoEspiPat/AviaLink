@@ -34,7 +34,7 @@ class UsuarioCreate(UsuarioBase):
     class Config:
         from_attributes = True
 
-# Esquema para autenticar usuarios (solo se necesita idUsuario y contraseña)
+# Esquema para autenticar usuarios 
 class UsuarioLogin(BaseModel):
     idUsuario: int
     nombreUsuario:str 
@@ -48,3 +48,13 @@ class CambiarContrasena(BaseModel):
 # Esquema para cambiar la contraseña de un root
 class CambiarContrasenaRoot(CambiarContrasena):
     nombreUsuario: str
+
+# Esquema para editar perfil
+class EditarPerfil(BaseModel):
+    nombre: str
+    apellido: str
+    fechaNacimiento: date
+    lugarNacimiento: str
+    genero: str # Hombre, Mujer, Otro
+    direccionFacturacion: str
+    foto: Optional[str] = None

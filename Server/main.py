@@ -168,7 +168,19 @@ async def eliminar_administrador(
         raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     
     
+# Ruta para editar información personal tanto de clientes como de administradores
+@app.put("/api/usuario/editar") 
+async def editar_usuario(
+    usuario: _schemas.EditarPerfil, 
+    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), 
+    db: Session = Depends(_services.get_db)
+):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
     
+    if usuario_db.tipoUsuario == "Root":
+        raise HTTPException(status_code=403, detail="No puedes realizar esta acción, ya que eres usuario root")
+
+    return {"usuario":usuario_db, "mensaje":_services.editar_usuario(usuario, usuario_actual, db)}   
 
 
 # Ruta principal

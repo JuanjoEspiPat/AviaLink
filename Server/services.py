@@ -239,3 +239,31 @@ def eliminar_administrador(nombreUsuario: str, db: Session = Depends(get_db)):
     db.commit()
     
     return {"detail": "Administrador eliminado correctamente"}
+
+def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_id(db, usuario_actual.idUsuario)
+
+    if usuario_db is None:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    if (usuario_db.nombre == usuario.nombre and
+    usuario_db.apellido == usuario.apellido and
+    usuario_db.fechaNacimiento == usuario.fechaNacimiento and
+    usuario_db.lugarNacimiento == usuario.lugarNacimiento and
+    usuario_db.genero == usuario.genero and
+    usuario_db.direccionFacturacion == usuario.direccionFacturacion and
+    usuario_db.foto == usuario.foto):
+        raise HTTPException(status_code=400, detail="No se ha realizado ningún cambio")
+    
+    usuario_db.nombre = usuario.nombre
+    usuario_db.apellido = usuario.apellido
+    usuario_db.fechaNacimiento = usuario.fechaNacimiento
+    usuario_db.lugarNacimiento = usuario.lugarNacimiento
+    usuario_db.genero = usuario.genero
+    usuario_db.direccionFacturacion = usuario.direccionFacturacion
+    usuario_db.foto = usuario.foto
+
+    db.commit()
+    db.refresh(usuario_db)
+
+    return {"detail": "Usuario editado correctamente"}
