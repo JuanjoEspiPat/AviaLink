@@ -68,7 +68,7 @@ def hash(string: str):
 
 # Lógica para obtener usuario por ID directamente en el endpoint
 def get_usuario_by_id(db: Session, idUsuario: int):
-    return db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.idUsuario == idUsuario).first()
+    return db.query(_models.Usuario).filter(_models.Usuario.idUsuario == idUsuario).first()
 
 # Crear un usuario root
 def crear_root(db: Session = Depends(get_db)):
