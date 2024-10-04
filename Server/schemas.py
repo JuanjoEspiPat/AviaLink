@@ -76,3 +76,13 @@ class CambiarNombreUsuario(BaseModel):
     contrasenaActual: str
     nuevoUsuario: str
     confirmarUsuario: str
+
+# Esquema para crear un vuelo
+class CrearVuelo(BaseModel):
+    fecha : date
+    hora : time
+    ciudadOrigen : str
+    ciudadDestino : str
+    tipoVuelo : str
+    costoClaseEconomica : float
+    costoPrimeraClase : float

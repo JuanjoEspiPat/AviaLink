@@ -378,5 +378,82 @@ def cambiar_id_root(datos: _schemas.CambiarNombreUsuario, usuarioactual: _schema
 
     return {"detail": "ID del root cambiado correctamente"}
 
+# Generar un código de vuelo
+def generar_codigo_vuelo(db: Session):
+    cantidad_vuelos = db.query(_models.Vuelo).count()
+    return f"VUELO-{cantidad_vuelos + 1}"
+
+# Crear un vuelo
+def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
+    nuevo_vuelo = _models.Vuelo(
+        id = generar_codigo_vuelo(db),
+        fecha = datos.fecha,
+        hora = datos.hora,
+        ciudadOrigen = datos.ciudadOrigen,
+        ciudadDestino = datos.ciudadDestino,
+        tipoVuelo = datos.tipoVuelo,
+        costoClaseEconomica = datos.costoClaseEconomica,
+        costoPrimeraClase = datos.costoPrimeraClase,
+        estado = "Programado",
+        capacidad = None,
+        asientos = []     
+    )
+
+    
+    if datos.tipoVuelo == "Nacional":
+        asientos = [
+                        # Primera clase (filas 1 y 2 completas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        for letra in 'ABCDEFGHI' for numero in range(1, 3)
+                    ] + [
+                        # Primera clase (fila 3 con letras específicas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        for letra in 'ABDEFHI' for numero in range(3, 4)
+                    ] + [
+                        # Clase económica (filas 4 a 16 completas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        for letra in 'ABCDEFGHI' for numero in range(4, 17)
+                    ] + [
+                        # Clase económica (fila 17 con letras específicas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        for letra in 'ABCDFGHI' for numero in range(17, 18)
+                    ]
+        
+        nuevo_vuelo.asientos = asientos
+        nuevo_vuelo.capacidad = 150
+
+    if datos.tipoVuelo == "Internacional":
+        asientos = [
+                        # Primera clase (filas de 1 a 5 completas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
+                        for letra in 'ABCDEFGHI' for numero in range(1, 6)
+                    ] + [
+                        # Primera clase (fila 6 con letras específicas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
+                        for letra in 'ADEFI' for numero in range(6, 7)
+                    ] + [
+                        # Clase económica (filas de 7 a 27 completas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        for letra in 'ABCDEFGHI' for numero in range(7, 28)
+                    ] + [
+                        # Clase económica (fila 28 con letras específicas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        for letra in 'ABDEFHI' for numero in range(28, 29)
+                    ] + [
+                        # Clase económica (fila 29 con letras específicas)
+                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        for letra in 'ABHI' for numero in range(29, 30)
+                    ]
+
+        nuevo_vuelo.asientos = asientos
+        nuevo_vuelo.capacidad = 250
+
+    
+    db.add(nuevo_vuelo)
+    db.commit()
+    db.refresh(nuevo_vuelo)
+    
+    return nuevo_vuelo
+
 
     
