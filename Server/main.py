@@ -240,6 +240,29 @@ async def guardar_nueva_contrasena(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
     
+@app.post("/api/vuelos/")
+async def crear_vuelo(
+    datos: _schemas.CrearVuelo,
+    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    try:
+        if usuario_db == None:
+            raise HTTPException(status_code=400, detail="Usuario no encontrado")
+        if datos.tipoVuelo != "Nacional" and datos.tipoVuelo != "Internacional":
+            raise HTTPException(status_code=400, detail="Tipo de vuelo no válido")
+        if usuario_db.tipoUsuario == "Administrador":
+            vuelo_creado = _services.crear_vuelo(datos, db)
+            return vuelo_creado
+        if usuario_db.tipoUsuario != "Administrador":
+            raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
+    
+    
+
 # Ruta principal
 @app.get("/api")
 async def root():

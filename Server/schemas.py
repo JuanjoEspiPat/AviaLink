@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from typing import Optional
-from datetime import date
+from datetime import date, time
 
 # Esquema base que puede ser heredado por otros esquemas
 class UsuarioGeneralBase(BaseModel):
@@ -69,3 +69,14 @@ class NuevaContrasena(BaseModel):
     nuevaContrasena: str
     confirmarContrasena: str
     token: str
+
+# Esquema para crear un vuelo
+class CrearVuelo(BaseModel):
+    fecha : date
+    hora : time
+    ciudadOrigen : str
+    ciudadDestino : str
+    tipoVuelo : str
+    costoClaseEconomica : float
+    costoPrimeraClase : float
+
