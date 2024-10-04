@@ -240,6 +240,25 @@ async def guardar_nueva_contrasena(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
     
+@app.post("/api/cambiar_nombre_usuario_root")
+async def cambiar_nombre_usuario_root(
+    usuario: _schemas.CambiarNombreUsuario,
+    usuarioactual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuarioactual.nombreUsuario)
+
+    if usuario_db.tipoUsuario != "Root":
+        raise HTTPException(status_code=403, detail="No puedes realizar esta acción, ya que no eres un usuario root")
+
+    if usuario.nuevoUsuario != usuario.confirmarUsuario:
+        raise HTTPException(status_code=400, detail="El nuevo nombre de usuario y la confirmación no coinciden")
+    
+    if usuario.nuevoUsuario == usuario_db.nombreUsuario:
+        raise HTTPException(status_code=403, detail="El nuevo nombre de usuario no puede ser igual al nombre de usuario actual")
+
+    return _services.cambiar_id_root(usuario, usuarioactual, db)
+    
 # Ruta principal
 @app.get("/api")
 async def root():
