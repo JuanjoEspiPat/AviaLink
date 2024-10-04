@@ -88,7 +88,8 @@ function ResponsiveAppBar() {
           
         ]);
         setPages2([
-          { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
+          { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting.svg' },
+          { title: 'Cambio Usuario', link: '/cambio_usuario_root', icon: 'icons/setting.svg' },
           { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
         ]);
       } else {

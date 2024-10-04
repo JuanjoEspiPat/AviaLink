@@ -13,6 +13,7 @@ import ResponsiveAppBar from './components/HeaderUser'
 import { useContext, useEffect, useState } from 'react'
 import Logout from './components/Logout'
 import { LinearProgress } from '@mui/material'
+import CambioPassword from './views/CambioPassword';
 
 /*
 CREAR RUTAS
@@ -22,8 +23,6 @@ ELEMENTO_RENDERIZAR: componente que se renderiza
 REDIRIGIR: redirige a otra ruta si no se cumple la condición
 
 NO TIENE TOKEN, PUEDE ENTRAR
-
-
 <Route path="RUTA" element={!token ? ELEMENTO_RENDERIZAR : <Navigate to="REDIRIGIR" />}/>
 
 TIENE TOKEN, PUEDE ENTRAR
@@ -32,6 +31,7 @@ TIENE TOKEN, PUEDE ENTRAR
 
 function App() {
   const [token] = useContext(UserContext) || [null];
+  const {tipoUsuario} = useContext(UserContext) || [null];
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -50,12 +50,14 @@ function App() {
     <>
       <ResponsiveAppBar/>
       <Routes>
+        {console.log(tipoUsuario)}
         <Route path="/" element={<Main/>} />
         <Route path="/login" element={token === null ? <Login /> : <Navigate to="/" />}/>
         <Route path="/registro" element={!token ? <Registro /> : <Navigate to="/" />}/>
         <Route path="/perfil" element={token ? <Perfil /> : <Navigate to="/login" />}/>
         <Route path="/logout" element={token ? <Logout/> : <Navigate to="/login" />}/>
         <Route path="/recuperar_contraseña" element={!token ? <RecuperarContrasena/> : <Navigate to="/" />}/>
+        <Route path="/cambio_contraseña" element={token ? <CambioPassword/> : <Navigate to="/login" />}/>
         <Route path="*" element={<PaginaNoValida/>} />
       </Routes>
     </>

@@ -23,6 +23,20 @@ export const postData = async (url, data) => {
     
 }
 
+export const postDataWithToken = async (url, data, token) => {
+    try {
+        const response = await axios.post(`${API_URL}${url}`, data, {
+            headers: {
+                "Authorization": "Bearer " + token,
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error posting data with token:", error);
+        throw error;
+    }
+}
+
 export  const login = async (data) => {
     const form = new FormData();
     form.append('username', data.nombreUsuario);

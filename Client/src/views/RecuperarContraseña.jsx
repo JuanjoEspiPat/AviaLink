@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import {useState } from 'react';
 import '../styles/Password.css';
-import { Link, useLocation, useNavigate} from 'react-router-dom';
+import { Link, useLocation} from 'react-router-dom';
 import { postData } from '../services/Api';
 import Alertas from '../components/Alertas';
 import CircularProgress from '@mui/material/CircularProgress';
 
 const RecuperarContrasena = () => {
-    const navigate = useNavigate();
     const location = useLocation();
     const token = new URLSearchParams(location.search).get('recuperar');
     const [success, setSuccess] = useState("");

@@ -5,6 +5,17 @@ export const UserContext = createContext();
 
 export const UserProvider = (props) => {
     const [token, setToken] = useState(localStorage.getItem("TokenAccess"));
+    const [tipoUsuario, setTipoUsuario] = useState(null);
+
+
+    const getTipoUsuario = async () => {
+        const userResponse = fetchUser(token);
+        if (!userResponse) {
+            setTipoUsuario(null);
+        } else {
+            setTipoUsuario(userResponse.tipoUsuario);
+        }
+    };
 
     useEffect(() => {
         fetchUser(token).then((response) => {
@@ -12,10 +23,11 @@ export const UserProvider = (props) => {
                 setToken(null);
             } else {
                 setToken(token);
+                getTipoUsuario();
             }
             localStorage.setItem("TokenAccess", token);
         });
-    }, [token]);
+    }, []);
     
     return (
         <UserContext.Provider value={[ token, setToken ]}>
