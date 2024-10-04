@@ -69,3 +69,10 @@ class NuevaContrasena(BaseModel):
     nuevaContrasena: str
     confirmarContrasena: str
     token: str
+
+#Esquema para cambiar el ID del usuario ROOT
+class CambiarNombreUsuario(BaseModel):
+    usuarioActual: str
+    contrasenaActual: str
+    nuevoUsuario: str
+    confirmarUsuario: str

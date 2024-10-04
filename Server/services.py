@@ -358,3 +358,25 @@ def guardar_nueva_contrasena(datos: _schemas.NuevaContrasena, db: Session):
     db.refresh(usuario_db)
 
     return {"detail": "Contraseña cambiada correctamente"}
+
+# Cambiar ID del root
+def cambiar_id_root(datos: _schemas.CambiarNombreUsuario, usuarioactual: _schemas.UsuarioLogin, db: Session):
+    usuario_actual = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.idUsuario == usuarioactual.idUsuario).first()
+    
+    if not usuario_actual.verificar_contrasena(datos.contrasenaActual):
+        raise HTTPException(status_code=400, detail="La contraseña actual es incorrecta")
+
+    usuario_root = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.tipoUsuario == "Root").first()
+
+    if usuario_root is None:
+        raise HTTPException(status_code=404, detail="Usuario root no encontrado")
+
+    usuario_root.nombreUsuario = datos.nuevoUsuario
+
+    db.commit()
+    db.refresh(usuario_root)
+
+    return {"detail": "ID del root cambiado correctamente"}
+
+
+    
