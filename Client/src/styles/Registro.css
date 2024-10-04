@@ -51,6 +51,9 @@
 }
 
 .button-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     background-color: var(--color4);
     color: var(--blanco);
     border: none;
@@ -58,6 +61,7 @@
     border-radius: 10px;
     cursor: pointer;
     font-size: 25px;
+    text-decoration: none;
 }
 
 .button-submit:hover {

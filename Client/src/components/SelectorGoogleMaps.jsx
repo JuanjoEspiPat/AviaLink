@@ -110,7 +110,7 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
         setInputValue(newInputValue);
       }}
       renderInput={(params) => (
-        <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Ingrese su dirección de facturación" fullWidth />
+        <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Ingrese su dirección de facturación  *" fullWidth />
       )}
       renderOption={(props, option) => {
         const { key, ...optionProps } = props;

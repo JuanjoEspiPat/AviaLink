@@ -70,13 +70,9 @@ class NuevaContrasena(BaseModel):
     confirmarContrasena: str
     token: str
 
-# Esquema para crear un vuelo
-class CrearVuelo(BaseModel):
-    fecha : date
-    hora : time
-    ciudadOrigen : str
-    ciudadDestino : str
-    tipoVuelo : str
-    costoClaseEconomica : float
-    costoPrimeraClase : float
-
+#Esquema para cambiar el ID del usuario ROOT
+class CambiarNombreUsuario(BaseModel):
+    usuarioActual: str
+    contrasenaActual: str
+    nuevoUsuario: str
+    confirmarUsuario: str

@@ -202,7 +202,7 @@ async def recuperar_contrasena_token(token: str):
         # Verificar y decodificar el token usando la misma clave secreta
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
         # Redirigir a la página de recuperación de contraseña
-        url = f"http://localhost:5173/recuperar_contraseña/{token}"
+        url = f"http://localhost:5173/recuperar_contraseña?recuperar={token}"
         return RedirectResponse(url=url)
     except _jwt.ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="El token ha expirado")
@@ -240,29 +240,25 @@ async def guardar_nueva_contrasena(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
     
-@app.post("/api/vuelos/")
-async def crear_vuelo(
-    datos: _schemas.CrearVuelo,
-    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+@app.post("/api/cambiar_nombre_usuario_root")
+async def cambiar_nombre_usuario_root(
+    usuario: _schemas.CambiarNombreUsuario,
+    usuarioactual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
     db: Session = Depends(_services.get_db)
 ):
-    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
-    
-    try:
-        if usuario_db == None:
-            raise HTTPException(status_code=400, detail="Usuario no encontrado")
-        if datos.tipoVuelo != "Nacional" and datos.tipoVuelo != "Internacional":
-            raise HTTPException(status_code=400, detail="Tipo de vuelo no válido")
-        if usuario_db.tipoUsuario == "Administrador":
-            vuelo_creado = _services.crear_vuelo(datos, db)
-            return vuelo_creado
-        if usuario_db.tipoUsuario != "Administrador":
-            raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
-    
-    
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuarioactual.nombreUsuario)
 
+    if usuario_db.tipoUsuario != "Root":
+        raise HTTPException(status_code=403, detail="No puedes realizar esta acción, ya que no eres un usuario root")
+
+    if usuario.nuevoUsuario != usuario.confirmarUsuario:
+        raise HTTPException(status_code=400, detail="El nuevo nombre de usuario y la confirmación no coinciden")
+    
+    if usuario.nuevoUsuario == usuario_db.nombreUsuario:
+        raise HTTPException(status_code=403, detail="El nuevo nombre de usuario no puede ser igual al nombre de usuario actual")
+
+    return _services.cambiar_id_root(usuario, usuarioactual, db)
+    
 # Ruta principal
 @app.get("/api")
 async def root():

@@ -23,6 +23,20 @@ export const postData = async (url, data) => {
     
 }
 
+export const postDataWithToken = async (url, data, token) => {
+    try {
+        const response = await axios.post(`${API_URL}${url}`, data, {
+            headers: {
+                "Authorization": "Bearer " + token,
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error posting data with token:", error);
+        throw error;
+    }
+}
+
 export  const login = async (data) => {
     const form = new FormData();
     form.append('username', data.nombreUsuario);
@@ -32,7 +46,6 @@ export  const login = async (data) => {
         const response = await axios.post(`${API_URL}/api/token`, form);
         return response;
     } catch (error) {
-        console.error("Error logging in:", error);
         throw error;
     }
 };
@@ -47,7 +60,6 @@ export const fetchUser = async (token) => {
     };
 
     const response = await fetch(`${API_URL}/api/usuario/yo`, requestOptions);
-
     if (response.ok) {
         const data = await response.json();
         return data;

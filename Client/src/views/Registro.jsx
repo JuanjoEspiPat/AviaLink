@@ -7,7 +7,7 @@ import { InputsSelectsStyles } from '../styles/inputsSelects';
 
 import SelectorCiudades from "../components/SelectorCiudades";
 
-import { FormControl, MenuItem, Select } from '@mui/material';
+import { colors, FormControl, MenuItem, Select } from '@mui/material';
 import GoogleMaps from "../components/SelectorGoogleMaps";
 
 const Registro = () => {
@@ -165,7 +165,7 @@ const Registro = () => {
             if (formData.imagenPerfil) {
                 await deleteImage(fotoId);
             }
-            setSuccess(false);
+            setSuccess("");
             if (error.response) {
                 if (error.response.data.detail === "El correo electrónico ya está en uso") {
                     setErrors(prevErrors => ({ ...prevErrors, email: "El correo electrónico ya está en uso" }));
@@ -232,7 +232,7 @@ const Registro = () => {
                                 <input 
                                     type="text"
                                     name="nombre"
-                                    placeholder="Nombres"
+                                    placeholder="Nombres *"
                                     value={formData.nombre}
                                     onChange={handleChange}
                                     className="input"
@@ -246,7 +246,7 @@ const Registro = () => {
                                 <input 
                                     type="text"
                                     name="apellido"
-                                    placeholder="Apellidos"
+                                    placeholder="Apellidos  *"
                                     value={formData.apellido}
                                     onChange={handleChange}
                                     className="input"
@@ -262,7 +262,7 @@ const Registro = () => {
                             <input 
                                 type="email"
                                 name="email"
-                                placeholder="Email"
+                                placeholder="Email *"
                                 value={formData.email}
                                 onChange={handleChange}
                                 className="input"
@@ -277,7 +277,7 @@ const Registro = () => {
                             <input 
                                 type="text"
                                 name="nombreUsuario"
-                                placeholder="Nombre de Usuario"
+                                placeholder="Nombre de Usuario *"
                                 value={formData.nombreUsuario}
                                 onChange={handleChange}
                                 className="input"
@@ -293,7 +293,7 @@ const Registro = () => {
                                 <input 
                                     type="password"
                                     name="contraseña"
-                                    placeholder="Contraseña"
+                                    placeholder="Contraseña *"
                                     value={formData.contraseña}
                                     onChange={handleChange}
                                     className="input"
@@ -307,7 +307,7 @@ const Registro = () => {
                                 <input 
                                     type="password"
                                     name="confirmarContraseña"
-                                    placeholder="Confirmar Contraseña"
+                                    placeholder="Confirmar Contraseña *"
                                     value={formData.confirmarContraseña}
                                     onChange={handleChange}
                                     className="input"
@@ -350,7 +350,7 @@ const Registro = () => {
                             <input 
                                 type="text"
                                 name="documentoIdentidad"
-                                placeholder="Documento de Identidad"
+                                placeholder="Documento de Identidad *"
                                 value={formData.documentoIdentidad}
                                 onChange={handleChange}
                                 className="input"
@@ -372,8 +372,8 @@ const Registro = () => {
                                     displayEmpty
                                     inputProps={{ 'aria-label': 'Without label' }}
                                 >
-                                    <MenuItem value="">
-                                        <em>Seleccione un género</em>
+                                    <MenuItem value="" sx={{color: 'text.secondary'}}>
+                                        Seleccione un género *
                                     </MenuItem>
                                     <MenuItem value={"Masculino"}>Masculino</MenuItem>
                                     <MenuItem value={"Femenino"}>Femenino</MenuItem>
