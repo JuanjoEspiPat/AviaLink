@@ -76,7 +76,7 @@ const Login = () => {
                         />
                         <img src="icons/key.svg" alt="contraseña del usuario"/>
                     </div>
-                    <Link to='/recuperar-contraseña' className='roboto-bold link-login'>¿Ha olvidado tu contraseña?</Link>
+                    <Link to='/recuperar_contraseña' className='roboto-bold link-login'>¿Ha olvidado tu contraseña?</Link>
                 </div>
                 <p className='roboto-bold error-message'>{mensajeError}</p>
                 <button className="button-submit roboto-bold" type="submit">INGRESAR</button>

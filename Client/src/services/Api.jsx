@@ -32,7 +32,6 @@ export  const login = async (data) => {
         const response = await axios.post(`${API_URL}/api/token`, form);
         return response;
     } catch (error) {
-        console.error("Error logging in:", error);
         throw error;
     }
 };
@@ -47,7 +46,6 @@ export const fetchUser = async (token) => {
     };
 
     const response = await fetch(`${API_URL}/api/usuario/yo`, requestOptions);
-
     if (response.ok) {
         const data = await response.json();
         return data;

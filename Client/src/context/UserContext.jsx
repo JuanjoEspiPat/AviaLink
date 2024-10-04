@@ -9,7 +9,6 @@ export const UserProvider = (props) => {
     useEffect(() => {
         fetchUser(token).then((response) => {
             if (!response) {
-                console.log("Token expired");
                 setToken(null);
             } else {
                 setToken(token);

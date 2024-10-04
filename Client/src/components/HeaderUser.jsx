@@ -30,10 +30,12 @@ function ResponsiveAppBar() {
       if (token) {
         const userResponse = await fetchUser(token);
         if (!userResponse) {
-          console.log("Token expired - header");
+          setTipoUsuario(null);
+          setIdUsuario(null);
         } else {
           setIdUsuario(userResponse.idUsuario);
           setNombreUsuario(userResponse.nombreUsuario);
+          setTipoUsuario(userResponse.tipoUsuario);
         }
       } else {
         setTipoUsuario(null);
@@ -48,8 +50,9 @@ function ResponsiveAppBar() {
     const fetchUserType = async () => {
       if (idUsuario) {
         const userTypeResponse = await getUser(idUsuario);
-        setTipoUsuario(userTypeResponse.tipoUsuario);
         setImagenUsuario(userTypeResponse.foto);
+      } else {
+        setImagenUsuario(null);
       }
     };
 
@@ -82,7 +85,7 @@ function ResponsiveAppBar() {
         ]);
       } else if (tipoUsuario === 'Root') {
         setPages([
-          // Aquí puedes agregar las opciones para Root si es necesario
+          
         ]);
         setPages2([
           { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
@@ -219,7 +222,7 @@ function ResponsiveAppBar() {
               <NavLink to={page.link} className="roboto-bold" key={page.title}>
                 <Button
                   onClick={handleCloseNavMenu}
-                  sx={{ my: 2, color: 'white', display: 'flex', textDecoration: 'none', color: 'inherit', marginLeft: '10px', '&:hover': { backgroundColor: '#820606' }, height: '40px' }}
+                  sx={{ my: 2, display: 'flex', textDecoration: 'none', color: 'inherit', marginLeft: '10px', '&:hover': { backgroundColor: '#820606' }, height: '40px' }}
                 >
                   <span className="roboto-bold title-header-2">
                     {page.title}
@@ -235,7 +238,7 @@ function ResponsiveAppBar() {
               <NavLink to={page.link} className="roboto-bold" key={page.title}>
                 <Button
                   onClick={handleCloseNavMenu}
-                  sx={{ my: 2, color: 'white', display: 'flex', textDecoration: 'none', color: 'inherit', marginLeft: '10px', '&:hover': { backgroundColor: '#820606' }, height: '40px' }}
+                  sx={{ my: 2, display: 'flex', textDecoration: 'none', color: 'inherit', marginLeft: '10px', '&:hover': { backgroundColor: '#820606' }, height: '40px' }}
                 >
                   {page.icon && page.icon !== "" && (
                     <img src={page.icon} alt={page.title} style={{ marginRight: '8px' }} />
