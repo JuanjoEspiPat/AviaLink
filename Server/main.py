@@ -281,6 +281,26 @@ async def crear_vuelo(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
 
+#Ruta para editar vuelos
+@app.put("/api/editar_vuelo")
+async def editar_vuelo(
+    datos: _schemas.EditarVuelo,
+    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    try:
+        if usuario_db == None:
+            raise HTTPException(status_code=400, detail="Usuario no encontrado")
+        if usuario_db.tipoUsuario != "Administrador":
+            raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+        if usuario_db.tipoUsuario == "Administrador":
+            vuelo_editado = _services.editar_vuelo(datos, db)
+            return vuelo_editado
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
+
 # Ruta principal
 @app.get("/api")
 async def root():

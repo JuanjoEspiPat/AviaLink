@@ -455,5 +455,49 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     
     return nuevo_vuelo
 
+# Editar un vuelo
+def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.id).first()
+
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    if vuelo.estado != "Programado":
+        raise HTTPException(status_code=400, detail="No se puede editar un vuelo que no esté programado")
+    if (vuelo.fecha == datos.fecha and 
+        vuelo.hora == datos.hora and 
+        vuelo.ciudadOrigen == datos.ciudadOrigen and 
+        vuelo.ciudadDestino == datos.ciudadDestino and 
+        vuelo.costoClaseEconomica == datos.costoClaseEconomica and 
+        vuelo.costoPrimeraClase == datos.costoPrimeraClase):
+        raise HTTPException(status_code=400, detail="No se ha realizado ningún cambio")
+    if datos.fecha < vuelo.fecha:
+        raise HTTPException(status_code=400, detail="No se puede cambiar la fecha a una anterior a la actual")
+    if datos.fecha == vuelo.fecha and datos.hora < vuelo.hora:
+        raise HTTPException(status_code=400, detail="No se puede cambiar la hora a una anterior a la actual")
+    
+    #Verificar si hay algún asiento del vuelo que sea diferente a Disponible
+    asientos_ocupados = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.estado != "Disponible").count()
+    if asientos_ocupados > 0:
+        vuelo.costoClaseEconomica = datos.costoClaseEconomica
+        vuelo.costoPrimeraClase = datos.costoPrimeraClase
+
+        db.commit()
+        db.refresh(vuelo)
+
+        return {"vuelo": vuelo, "detail": "El vuelo tenía asientos reservados o comprados, por lo tanto solo se han actualizado los precios de las clases"}
+    else:
+        vuelo.fecha = datos.fecha
+        vuelo.hora = datos.hora
+        vuelo.ciudadOrigen = datos.ciudadOrigen
+        vuelo.ciudadDestino = datos.ciudadDestino
+        vuelo.costoClaseEconomica = datos.costoClaseEconomica
+        vuelo.costoPrimeraClase = datos.costoPrimeraClase
+
+        db.commit()
+        db.refresh(vuelo)
+
+        return {"vuelo": vuelo,"detail": "Vuelo editado correctamente"}
+    
+
 
     
