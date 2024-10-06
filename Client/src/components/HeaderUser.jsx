@@ -85,7 +85,7 @@ function ResponsiveAppBar() {
         ]);
       } else if (tipoUsuario === 'Root') {
         setPages([
-          
+          { title: 'Listado de Administradores', link: '/listado_administradores' },
         ]);
         setPages2([
           { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting_red.svg' },
@@ -131,7 +131,13 @@ function ResponsiveAppBar() {
     <AppBar position="static" sx={{ backgroundColor: '#EF233C' }}>
       <Container maxWidth="xl">
         <Toolbar disableGutters>
-          <NavLink to={'/'}>
+          <NavLink to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin-dashboard' 
+            : '/'
+          }>
             <Typography
               variant="h6"
               noWrap
@@ -212,7 +218,13 @@ function ResponsiveAppBar() {
               textDecoration: 'none',
             }}
           >
-            <NavLink to={'/'}>
+            <NavLink to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin-dashboard' 
+              : '/'
+            }>
               <img src="icons/home.svg" alt="Casa" />
               <img src="icons/logo.png" alt="AviaLink" />
             </NavLink>

@@ -14,6 +14,7 @@ import CambioPassword from './views/CambioPassword';
 import CambioPasswordRoot from './views/CambioPasswordRoot';
 import CambioUsuarioRoot from './views/CambioUsuarioRoot';
 import Logout from './components/Logout'
+import ListadoAdmin from './views/ListadoAdmin';
 
 import './styles/Styles.css'
 
@@ -57,15 +58,30 @@ function App() {
     <>
       <ResponsiveAppBar/>
       <Routes>
-        <Route path="/" element={<Main/>} />
+        <Route path="/" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador'? <Main/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin-dashboard' 
+              : '/'
+            } />}/>
         <Route path="/login" element={!token ? <Login /> : <Navigate to="/" />}/>
         <Route path="/registro" element={!token ? <Registro /> : <Navigate to="/" />}/>
-        <Route path="/perfil" element={token && tipoUsuario !== 'Root' ? <Perfil /> : <Navigate to="/" />}/>
+        <Route path="/perfil" element={token && tipoUsuario !== 'Root' ? <Perfil /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : '/'
+            } />}/>
         <Route path="/logout" element={token ? <Logout/> : <Navigate to="/login" />}/>
         <Route path="/recuperar_contraseña" element={!token ? <RecuperarContrasena/> : <Navigate to="/" />}/>
-        <Route path="/cambio_contraseña" element={token && tipoUsuario !== 'Root' ? <CambioPassword/> : <Navigate to="/" />}/>
+        <Route path="/cambio_contraseña" element={token && tipoUsuario !== 'Root' ? <CambioPassword/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : '/'
+            } />}/>
         <Route path="/cambio_contraseña_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioPasswordRoot/> : <Navigate to="/" />}/>
         <Route path="/cambio_usuario_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioUsuarioRoot/> : <Navigate to="/" />}/>
+        <Route path="/listado_administradores" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <ListadoAdmin/> : <Navigate to="/" />}/>
         <Route path="*" element={<PaginaNoValida/>} />
       </Routes>
     </>
