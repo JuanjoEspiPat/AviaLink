@@ -1,19 +1,21 @@
+import { useContext, useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { LinearProgress } from '@mui/material'
 import { UserContext } from './context/UserContext'
+
+import ResponsiveAppBar from './components/HeaderUser'
 import Main from './views/Main'
 import Login from './views/Login'
 import Registro from './views/Registro'
 import PaginaNoValida from './views/PaginaNoValida'
 import Perfil from './views/Perfil'
 import RecuperarContrasena from './views/RecuperarContraseña'
+import CambioPassword from './views/CambioPassword';
+import CambioPasswordRoot from './views/CambioPasswordRoot';
+import CambioUsuarioRoot from './views/CambioUsuarioRoot';
+import Logout from './components/Logout'
 
 import './styles/Styles.css'
-import ResponsiveAppBar from './components/HeaderUser'
-
-import { useContext, useEffect, useState } from 'react'
-import Logout from './components/Logout'
-import { LinearProgress } from '@mui/material'
-import CambioPassword from './views/CambioPassword';
 
 function App() {
   const { token, tipoUsuario } = useContext(UserContext);
@@ -33,6 +35,24 @@ function App() {
     return <LinearProgress />
   }
 
+  /* Routes 
+  
+
+  Dirección: Dirección de la cual se va acceder al componente
+  Element: Componente que se va a renderizar
+  Redirigir: Redirige a la dirección especificada si no se cumple la condición
+  
+  RUTAS QUE NO REQUIEREN TOKEN
+  <Route path="DIRECCIÓN" element={!token ? ELEMENT : <Navigate to="REDIRIGIR" />}/>
+
+  RUTAS QUE REQUIEREN TOKEN
+  <Route path="DIRECCIÓN" element={token ? ELEMENT : <Navigate to="REDIRIGIR" />}/>
+
+  RUTAS QUE REQUIEREN TOKEN Y NO SON PARA USUARIOS ROOT
+  <Route path="DIRECCIÓN" element={token && tipoUsuario !== 'Root' ? ELEMENT : <Navigate to="REDIRIGIR" />}/>
+  
+  */
+
   return (
     <>
       <ResponsiveAppBar/>
@@ -40,10 +60,12 @@ function App() {
         <Route path="/" element={<Main/>} />
         <Route path="/login" element={!token ? <Login /> : <Navigate to="/" />}/>
         <Route path="/registro" element={!token ? <Registro /> : <Navigate to="/" />}/>
-        <Route path="/perfil" element={token ? <Perfil /> : <Navigate to="/login" />}/>
+        <Route path="/perfil" element={token && tipoUsuario !== 'Root' ? <Perfil /> : <Navigate to="/" />}/>
         <Route path="/logout" element={token ? <Logout/> : <Navigate to="/login" />}/>
         <Route path="/recuperar_contraseña" element={!token ? <RecuperarContrasena/> : <Navigate to="/" />}/>
         <Route path="/cambio_contraseña" element={token && tipoUsuario !== 'Root' ? <CambioPassword/> : <Navigate to="/" />}/>
+        <Route path="/cambio_contraseña_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioPasswordRoot/> : <Navigate to="/" />}/>
+        <Route path="/cambio_usuario_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioUsuarioRoot/> : <Navigate to="/" />}/>
         <Route path="*" element={<PaginaNoValida/>} />
       </Routes>
     </>

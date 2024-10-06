@@ -88,9 +88,9 @@ function ResponsiveAppBar() {
           
         ]);
         setPages2([
-          { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting.svg' },
-          { title: 'Cambio Usuario', link: '/cambio_usuario_root', icon: 'icons/setting.svg' },
-          { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
+          { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting_red.svg' },
+          { title: 'Cambio Usuario', link: '/cambio_usuario_root', icon: 'icons/setting_red.svg' },
+          { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout_red.svg' },
         ]);
       } else {
         setPages([
@@ -234,7 +234,7 @@ function ResponsiveAppBar() {
           </Box>
           
           <Box sx={{ flexGrow: 0, display: { xs: 'none', md: 'flex' } }}>
-            {tipoUsuario === null ? (
+            {tipoUsuario === null || tipoUsuario === 'Root' ? (
             pages2.map((page) => (
               <NavLink to={page.link} className="roboto-bold" key={page.title}>
                 <Button
@@ -253,7 +253,7 @@ function ResponsiveAppBar() {
             ): null }
           </Box>
           
-          <Box sx={{ flexGrow: 0, display: tipoUsuario === null ? { xs: 'flex', md: 'none' } : 'flex' }}>
+          <Box sx={{ flexGrow: 0, display: tipoUsuario === null || tipoUsuario === 'Root' ? { xs: 'flex', md: 'none' } : 'flex' }}>
             <Tooltip title="Abrir Ajustes">
               <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                 <Avatar alt="user" src="icons/user_white.svg" />
