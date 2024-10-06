@@ -5,10 +5,10 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { InputsSelectsStyles } from '../styles/inputsSelects';
 import { getCities, getState, getCountries, getToken } from '../services/CiudadesMundo';
 
-export default function SelectorCiudades({ setLugarNacimiento }) {
+export default function SelectorCiudades({ setLugarNacimiento, lugarNacimiento = '', disabledSelector = false }) {
     const [token, setToken] = useState(null);
     const [dateToken, setDateToken] = useState(null);
-    const [cities, setCities] = useState([]); 
+    const [cities, setCities] = useState([]);
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState(null);
@@ -17,36 +17,18 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
     const [loadingCountries, setLoadingCountries] = useState(false);
     const [loadingStates, setLoadingStates] = useState(false);
     const [loadingCities, setLoadingCities] = useState(false);
+    const [initialLoad, setInitialLoad] = useState(true);
 
-    // Limpiar los estados y ciudades al cambiar el país seleccionado
     useEffect(() => {
-        if (selectedCountry) {
-            setStates([]);  
-            setCities([]);   
-            setSelectedState(null);  
-            setSelectedCity(null);   
-        }
-    }, [selectedCountry]);
-
-    // Limpiar las ciudades al cambiar el estado seleccionado
-    useEffect(() => {
-        if (selectedState) {
-            setCities([]);   
-            setSelectedCity(null);   
-        }
-    }, [selectedState]);
-
-    // Lógica para manejar el token y cargar los países, estados y ciudades
-    useEffect(() => { 
-        // Obtener un nuevo token si ha expirado
         if (dateToken === null || new Date().getTime() - dateToken > 86400000) {
             getToken().then(token => {
                 setToken(token);
                 setDateToken(new Date().getTime());
             });
         }
+    }, [dateToken]);
 
-        // Obtener países si el token es válido y no se han cargado aún
+    useEffect(() => {
         if (token && countries.length === 0) {
             setLoadingCountries(true);
             getCountries(token).then(data => {
@@ -54,18 +36,30 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
                 setLoadingCountries(false);
             });
         }
+    }, [token, countries.length]);
 
-        // Obtener estados cuando se selecciona un país
-        if (selectedCountry && states.length === 0) {
+    useEffect(() => {
+        if (lugarNacimiento && initialLoad && countries.length > 0) {
+            const [country, state, city] = lugarNacimiento.split(',').map(item => item.trim());
+            setSelectedCountry(country);
+            setSelectedState(state);
+            setSelectedCity(city);
+            setInitialLoad(false);
+        }
+    }, [lugarNacimiento, initialLoad, countries]);
+
+    useEffect(() => {
+        if (selectedCountry && token) {
             setLoadingStates(true);
             getState(token, selectedCountry).then(data => {
                 setStates(data.map(item => item.state_name));
                 setLoadingStates(false);
             });
         }
+    }, [selectedCountry, token]);
 
-        // Obtener ciudades cuando se selecciona un estado
-        if (selectedState && cities.length === 0) {
+    useEffect(() => {
+        if (selectedState && token) {
             setLoadingCities(true);
             getCities(token, selectedState).then(data => {
                 if (data.length === 0) {
@@ -76,9 +70,8 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
                 setLoadingCities(false);
             });
         }
-    }, [token, selectedCountry, selectedState, countries.length, states.length, cities.length]);
+    }, [selectedState, token]);
 
-    // Este useEffect actualizará el lugar de nacimiento
     useEffect(() => {
         if (selectedCountry || selectedState || selectedCity) {
             const lugar = `${selectedCountry || ''}, ${selectedState || ''}, ${selectedCity || ''}`.replace(/, ,/g, ',').trim();
@@ -86,20 +79,33 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
         }
     }, [selectedCountry, selectedState, selectedCity, setLugarNacimiento]);
 
+    const handleCountryChange = (event, newValue) => {
+        setSelectedCountry(newValue);
+        if (newValue === null || newValue !== selectedCountry) {
+            setSelectedState(null);
+            setSelectedCity(null);
+            setStates([]);
+            setCities([]);
+        }
+    };
+
+    const handleStateChange = (event, newValue) => {
+        setSelectedState(newValue);
+        if (newValue === null || newValue !== selectedState) {
+            setSelectedCity(null);
+            setCities([]);
+        }
+    };
+
     return (
         <div className='container-selector'>
             <Autocomplete
+                disabled={disabledSelector}
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={countries}
-                value={selectedCountry} 
-                onChange={(event, newValue) => {
-                    setSelectedCountry(newValue);
-                    if (newValue === null) {
-                        setSelectedState(null);
-                        setSelectedCity(null);
-                    }
-                }}
+                value={selectedCountry}
+                onChange={handleCountryChange}
                 renderInput={(params) => (
                     <TextField
                         sx={InputsSelectsStyles.textFlied}
@@ -120,18 +126,18 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
             />
 
             <Autocomplete
+                disabled={!selectedCountry || disabledSelector}
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={states}
-                value={selectedState}  
-                onChange={(event, newValue) => setSelectedState(newValue)}  
+                value={selectedState}
+                onChange={handleStateChange}
                 renderInput={(params) => (
                     <TextField
                         sx={InputsSelectsStyles.textFlied}
                         {...params}
                         label="Estado - Departamento"
                         required
-                        disabled={!selectedCountry} 
                         InputProps={{
                             ...params.InputProps,
                             endAdornment: (
@@ -146,18 +152,18 @@ export default function SelectorCiudades({ setLugarNacimiento }) {
             />
 
             <Autocomplete
+                disabled={!selectedState || disabledSelector}
                 disablePortal
                 sx={InputsSelectsStyles.boxSizing}
                 options={cities}
-                value={selectedCity}  
-                onChange={(event, newValue) => setSelectedCity(newValue)}  
+                value={selectedCity}
+                onChange={(event, newValue) => setSelectedCity(newValue)}
                 renderInput={(params) => (
                     <TextField
                         sx={InputsSelectsStyles.textFlied}
                         {...params}
                         label="Ciudad"
                         required
-                        disabled={!selectedState} 
                         InputProps={{
                             ...params.InputProps,
                             endAdornment: (

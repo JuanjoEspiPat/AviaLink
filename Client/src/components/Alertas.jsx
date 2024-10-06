@@ -1,22 +1,37 @@
-import { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import '../styles/Alerta.css';
 
 const Alertas = ({ mensaje, redirige, link }) => {
-    const [mostrarAlerta, setMostrarAlerta] = useState(true); // Estado para mostrar/ocultar la alerta
+    const [mostrarAlerta, setMostrarAlerta] = useState(true);
+    const alertaRef = useRef(null);
+
+    useEffect(() => {
+        if (mostrarAlerta && alertaRef.current) {
+            alertaRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            alertaRef.current.focus();
+        }
+    }, [mostrarAlerta]);
 
     const handleCerrarAlerta = () => {
-        setMostrarAlerta(false); // Cambia el estado para ocultar la alerta
+        setMostrarAlerta(false);
     };
 
     if (!mostrarAlerta) {
-        return null; // No muestra la alerta si `mostrarAlerta` es false
+        return null;
     }
 
     return (
-        <div>
+        <div className="alerta-container">
             <div className="overlay"></div>
-            <div className="alerta">
+            <div 
+                ref={alertaRef} 
+                className="alerta" 
+                tabIndex="-1" 
+                role="dialog" 
+                aria-labelledby="alertaTitle"
+            >
+                <h2 id="alertaTitle" className="sr-only">Alerta</h2>
                 <p>{mensaje}</p>
                 {redirige && link ? (
                     <Link to={link} className="btn-alerta">

@@ -7,32 +7,37 @@ export const UserProvider = (props) => {
     const [token, setToken] = useState(localStorage.getItem("TokenAccess"));
     const [tipoUsuario, setTipoUsuario] = useState(null);
 
-
-    const getTipoUsuario = async () => {
-        const userResponse = fetchUser(token);
-        if (!userResponse) {
-            setTipoUsuario(null);
-        } else {
-            setTipoUsuario(userResponse.tipoUsuario);
-        }
-    };
-
     useEffect(() => {
-        fetchUser(token).then((response) => {
-            if (!response) {
-                setToken(null);
+        const fetchUserData = async () => {
+            if (token) {
+                try {
+                    const response = await fetchUser(token);
+                    if (!response) {
+                        setToken(null);
+                        setTipoUsuario(null);
+                        localStorage.removeItem("TokenAccess");
+                    } else {
+                        setTipoUsuario(response.tipoUsuario);
+                        localStorage.setItem("TokenAccess", token);
+                    }
+                } catch (error) {
+                    console.error("Error fetching user data:", error);
+                    setToken(null);
+                    setTipoUsuario(null);
+                    localStorage.removeItem("TokenAccess");
+                }
             } else {
-                setToken(token);
-                getTipoUsuario();
+                setTipoUsuario(null);
+                localStorage.removeItem("TokenAccess");
             }
-            localStorage.setItem("TokenAccess", token);
-        });
-    }, []);
-    
+        };
+
+        fetchUserData();
+    }, [token]);
+
     return (
-        <UserContext.Provider value={[ token, setToken ]}>
-            <div>{props.children}</div>
+        <UserContext.Provider value={{ token, setToken, tipoUsuario, setTipoUsuario }}>
+            {props.children}
         </UserContext.Provider>
     );
 }
-

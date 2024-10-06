@@ -17,7 +17,7 @@ import { UserContext } from '../context/UserContext';
 import { fetchUser, getUser } from '../services/Api';
 
 function ResponsiveAppBar() {
-  const [token] = React.useContext(UserContext);
+  const {token} = React.useContext(UserContext);
   const [idUsuario, setIdUsuario] = React.useState(null);
   const [tipoUsuario, setTipoUsuario] = React.useState(null);
   const [imagenUsuario, setImagenUsuario] = React.useState(null);
@@ -277,7 +277,7 @@ function ResponsiveAppBar() {
             >
               {tipoUsuario && (
                 <div style={{ padding: '16px', textAlign: 'center', display:'flex', justifyContent:'center', flexDirection:'column', alignItems:'center' }}>
-                  <Avatar alt="user" src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
+                  <Avatar alt={nombreUsuario} src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
                   <Typography variant="body1" sx={{fontSize:'20px'}}>¡Hola, {nombreUsuario}!</Typography>
                 </div>
               )}

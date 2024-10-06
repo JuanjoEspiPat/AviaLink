@@ -6,7 +6,7 @@ import Alertas from "../components/Alertas";
 
 
 const CambioPassword = () => {
-    const [token] = useContext(UserContext);
+    const { token} = useContext(UserContext);
     const [success, setSuccess] = useState("");
 
     const [formData, setFormData] = useState({

@@ -10,7 +10,7 @@ const Login = () => {
     const [contraseña, setContraseña] = useState("");
     const [mensajeError, setMensajeError] = useState("");
     const [success, setSuccess] = useState("");
-    const [, setToken ] = useContext(UserContext);
+    const {setToken } = useContext(UserContext);
 
     const submitLogin = async () => {
         const data = {
