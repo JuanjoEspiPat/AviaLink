@@ -3,7 +3,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 91.8vh;
+    height: 92.8vh;
     margin: 0;
 }
 
@@ -65,4 +65,10 @@
 
 .button-submit{
     width: 70%;
+}
+
+@media screen and (max-height: 768px) {
+    .section-login {
+        height: 89.6vh;
+    }
 }

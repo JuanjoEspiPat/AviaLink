@@ -89,7 +89,7 @@ const Registro = () => {
                 break;
             case "documentoIdentidad":
                 if (value.length < 6 || value.length > 10 || !regex.documento.test(value)) {
-                    error = "Documento de identidad inválido";
+                    error = "Documento de identidad no valido";
                 }
                 break;
             default:
@@ -128,7 +128,7 @@ const Registro = () => {
     };
 
     const submitRegistration = async () => {
-        let fotoUrl = 'default.jpg';
+        let fotoUrl = '';
         let fotoId = '';
 
         if (formData.imagenPerfil) {

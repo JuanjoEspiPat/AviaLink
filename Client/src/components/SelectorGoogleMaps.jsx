@@ -23,9 +23,8 @@ function loadScript(src, position, id) {
 
 const autocompleteService = { current: null };
 
-export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDireccion
+export default function GoogleMaps({ setDireccion, direccionInicial = '', readOnly = false }) {
   const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-  console.log(GOOGLE_MAPS_API_KEY);
   const [value, setValue] = React.useState(null);
   const [inputValue, setInputValue] = React.useState('');
   const [options, setOptions] = React.useState([]);
@@ -39,7 +38,6 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
         'google-maps',
       );
     }
-
     loaded.current = true;
   }
 
@@ -50,6 +48,13 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
       }, 400),
     [],
   );
+
+  React.useEffect(() => {
+    if (direccionInicial && !value) {
+      setValue({ description: direccionInicial });
+      setDireccion(direccionInicial);
+    }
+  }, [direccionInicial]);
 
   React.useEffect(() => {
     let active = true;
@@ -88,8 +93,18 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
     };
   }, [value, inputValue, fetch]);
 
+  const centeredInputStyles = {
+    ...InputsSelectsStyles.textFlied,
+    '& .MuiInputBase-input': {
+    },
+    '& .MuiInputLabel-root': {
+      width: '100%',
+    },
+  };
+
   return (
     <Autocomplete
+      disabled={readOnly}
       sx={InputsSelectsStyles.boxSizing}
       getOptionLabel={(option) =>
         typeof option === 'string' ? option : option.description
@@ -100,30 +115,39 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
       includeInputInList
       filterSelectedOptions
       value={value}
+      inputValue={inputValue}
       noOptionsText="No locations"
       onChange={(event, newValue) => {
         setOptions(newValue ? [newValue, ...options] : options);
         setValue(newValue);
-        setDireccion(newValue ? newValue.description : ''); // Actualizar la dirección seleccionada
+        setDireccion(newValue ? newValue.description : '');
       }}
       onInputChange={(event, newInputValue) => {
         setInputValue(newInputValue);
       }}
       renderInput={(params) => (
-        <TextField sx={InputsSelectsStyles.textFlied} {...params} label="Ingrese su dirección de facturación  *" fullWidth />
+        <TextField 
+          sx={centeredInputStyles} 
+          {...params} 
+          label={inputValue ? '' : "Ingrese su dirección de facturación  *"} 
+          fullWidth 
+          InputProps={{
+            ...params.InputProps,
+            style: { textAlign: 'center'},
+          }}
+        />
       )}
       renderOption={(props, option) => {
-        const { key, ...optionProps } = props;
         const matches =
-          option.structured_formatting.main_text_matched_substrings || [];
+          option.structured_formatting?.main_text_matched_substrings || [];
 
         const parts = parse(
-          option.structured_formatting.main_text,
+          option.structured_formatting?.main_text || '',
           matches.map((match) => [match.offset, match.offset + match.length]),
         );
         return (
-          <li key={key} {...optionProps}>
-            <Grid container sx={{ alignItems: 'center' }}>
+          <li {...props}>
+            <Grid container alignItems="center">
               <Grid item sx={{ display: 'flex', width: 44 }}>
                 <LocationOnIcon sx={{ color: 'text.secondary' }} />
               </Grid>
@@ -132,13 +156,13 @@ export default function GoogleMaps({ setDireccion }) { // Aceptar la prop setDir
                   <Box
                     key={index}
                     component="span"
-                    sx={{ fontWeight: part.highlight ? 'bold' : 'regular' }}
+                    sx={{ fontWeight: part.highlight ? 'bold' : 'regular'}}
                   >
                     {part.text}
                   </Box>
                 ))}
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {option.structured_formatting.secondary_text}
+                <Typography variant="body2" color="text.secondary">
+                  {option.structured_formatting?.secondary_text}
                 </Typography>
               </Grid>
             </Grid>

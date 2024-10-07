@@ -1,9 +1,9 @@
-import { height } from "@mui/system";
+import { borderRadius, height } from "@mui/system";
 
 export const InputsSelectsStyles = {
     boxSizing: {
         width: "100%",
-        marginTop: "10px",
+        marginTop: "5px",
         borderRadius: "5px",
         '& input': {
             backgroundColor: '#EDF2F4',

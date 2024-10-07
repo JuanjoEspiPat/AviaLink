@@ -17,7 +17,7 @@ import { UserContext } from '../context/UserContext';
 import { fetchUser, getUser } from '../services/Api';
 
 function ResponsiveAppBar() {
-  const [token] = React.useContext(UserContext);
+  const {token} = React.useContext(UserContext);
   const [idUsuario, setIdUsuario] = React.useState(null);
   const [tipoUsuario, setTipoUsuario] = React.useState(null);
   const [imagenUsuario, setImagenUsuario] = React.useState(null);
@@ -85,12 +85,12 @@ function ResponsiveAppBar() {
         ]);
       } else if (tipoUsuario === 'Root') {
         setPages([
-          
+          { title: 'Listado de Administradores', link: '/listado_administradores' },
         ]);
         setPages2([
-          { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting.svg' },
-          { title: 'Cambio Usuario', link: '/cambio_usuario_root', icon: 'icons/setting.svg' },
-          { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
+          { title: 'Cambio Contraseña', link: '/cambio_contraseña_root', icon: 'icons/setting_red.svg' },
+          { title: 'Cambio Usuario', link: '/cambio_usuario_root', icon: 'icons/setting_red.svg' },
+          { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout_red.svg' },
         ]);
       } else {
         setPages([
@@ -131,7 +131,13 @@ function ResponsiveAppBar() {
     <AppBar position="static" sx={{ backgroundColor: '#EF233C' }}>
       <Container maxWidth="xl">
         <Toolbar disableGutters>
-          <NavLink to={'/'}>
+          <NavLink to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin-dashboard' 
+            : '/'
+          }>
             <Typography
               variant="h6"
               noWrap
@@ -212,7 +218,13 @@ function ResponsiveAppBar() {
               textDecoration: 'none',
             }}
           >
-            <NavLink to={'/'}>
+            <NavLink to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin-dashboard' 
+              : '/'
+            }>
               <img src="icons/home.svg" alt="Casa" />
               <img src="icons/logo.png" alt="AviaLink" />
             </NavLink>
@@ -234,7 +246,7 @@ function ResponsiveAppBar() {
           </Box>
           
           <Box sx={{ flexGrow: 0, display: { xs: 'none', md: 'flex' } }}>
-            {tipoUsuario === null ? (
+            {tipoUsuario === null || tipoUsuario === 'Root' ? (
             pages2.map((page) => (
               <NavLink to={page.link} className="roboto-bold" key={page.title}>
                 <Button
@@ -253,7 +265,7 @@ function ResponsiveAppBar() {
             ): null }
           </Box>
           
-          <Box sx={{ flexGrow: 0, display: tipoUsuario === null ? { xs: 'flex', md: 'none' } : 'flex' }}>
+          <Box sx={{ flexGrow: 0, display: tipoUsuario === null || tipoUsuario === 'Root' ? { xs: 'flex', md: 'none' } : 'flex' }}>
             <Tooltip title="Abrir Ajustes">
               <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                 <Avatar alt="user" src="icons/user_white.svg" />
@@ -277,7 +289,7 @@ function ResponsiveAppBar() {
             >
               {tipoUsuario && (
                 <div style={{ padding: '16px', textAlign: 'center', display:'flex', justifyContent:'center', flexDirection:'column', alignItems:'center' }}>
-                  <Avatar alt="user" src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
+                  <Avatar alt={nombreUsuario} src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
                   <Typography variant="body1" sx={{fontSize:'20px'}}>¡Hola, {nombreUsuario}!</Typography>
                 </div>
               )}
