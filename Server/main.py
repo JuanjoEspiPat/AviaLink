@@ -66,23 +66,55 @@ async def crear_cliente(
 # Ruta para registrar un nuevo usuario administrador
 @app.post("/api/administrador/")
 async def crear_administrador(
-    usuario: _schemas.UsuarioCreate, db: Session = Depends(_services.get_db)
+    usuario: _schemas.CrearAdministrador, db: Session = Depends(_services.get_db),
+    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)
 ):
-    # Si hay un usuario con el mismo DNI
-    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.dni == usuario.dni).first()
-    if db_usuario:
-        raise HTTPException(status_code=400, detail="El usuario ya existe")
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    if usuario_db.tipoUsuario != "Root":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     # Si hay un usuario con el mismo correo electrónico
-    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.correoElectronico == usuario.correoElectronico).first()
+    db_usuario = db.query(_models.Usuario).filter(_models.Usuario.correoElectronico == usuario.correoElectronico).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El correo electrónico ya está en uso")
     #Si hay un usuario con el mismo nombre de usuario
-    db_usuario = db.query(_models.Administrador).filter(_models.Administrador.nombreUsuario == usuario.nombreUsuario).first()
+    db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
 
     usuario = _services.crear_administrador(usuario, db)
     return usuario
+
+# Ruta para obtener todos los usuarios administradores
+@app.get("/api/administradores/")
+async def obtener_administradores(db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    if usuario_db.tipoUsuario != "Root":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+
+    administradores = _services.get_administradores(db)
+    return administradores
+
+# Ruta para completar registro un administrador
+@app.post("/api/administrador/completar_registro")
+async def completar_registro_administrador(
+    datos: _schemas.CompletarRegistroAdministrador, 
+    db: Session = Depends(_services.get_db),
+    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)
+):
+    usuario_db = _services.get_usuario_by_id(db, usuario_actual.idUsuario)
+    if usuario_db == None:
+        raise HTTPException(status_code=400, detail="No tienes permisos para realizar esta acción")
+
+    if usuario_db.tipoUsuario != "Administrador":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    if (usuario_db.nombre != None and usuario_db.apellido != None and
+    usuario_db.dni != None and usuario_db.fechaNacimiento != None and 
+    usuario_db.lugarNacimiento != None and usuario_db.genero != None and
+    usuario_db.direccionFacturacion != None):
+        raise HTTPException(status_code=403, detail="Ya completaste tu registro")
+
+    return _services.completar_registro_administrador(datos, usuario_actual, db)
 
 # Ruta para obtener un usuario por ID
 @app.get("/api/usuarios/{idUsuario}")
@@ -180,7 +212,7 @@ async def editar_usuario(
     db: Session = Depends(_services.get_db)
 ):
     usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
-    
+
     if usuario_db.tipoUsuario == "Root":
         raise HTTPException(status_code=403, detail="No puedes realizar esta acción, ya que eres usuario root")
 
@@ -247,6 +279,16 @@ async def cambiar_nombre_usuario_root(
     db: Session = Depends(_services.get_db)
 ):
     usuario_db = _services.get_usuario_by_nombre_usuario(db, usuarioactual.nombreUsuario)
+
+    #Buscar si algún usuario tiene el mismo nombre de usuario
+    usuario_igual = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nuevoUsuario).first()
+    if usuario_igual:
+        raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso") 
+
+    #Verificar si el usuario root va a modificar datos de otro usuario, en caso de que sea así, no se permite
+    verificacion_usuario_a_cambiar = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.usuarioActual).first()
+    if verificacion_usuario_a_cambiar and verificacion_usuario_a_cambiar.tipoUsuario != "Root":
+        raise HTTPException(status_code=403, detail="No puedes modificar datos de otros usuarios si eres usuario root")
 
     if usuario_db.tipoUsuario != "Root":
         raise HTTPException(status_code=403, detail="No puedes realizar esta acción, ya que no eres un usuario root")

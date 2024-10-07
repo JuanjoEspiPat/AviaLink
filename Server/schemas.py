@@ -58,6 +58,7 @@ class EditarPerfil(BaseModel):
     genero: str # Hombre, Mujer, Otro
     direccionFacturacion: str
     foto: Optional[str] = None
+    nombreUsuario: Optional[str] = None
 
 # Esquema para recuperar la contraseña
 class RecuperarContrasena(BaseModel):
@@ -76,6 +77,23 @@ class CambiarNombreUsuario(BaseModel):
     contrasenaActual: str
     nuevoUsuario: str
     confirmarUsuario: str
+
+#Esquema para crear un administrador
+class CrearAdministrador(BaseModel):
+    nombreUsuario: str
+    contrasena: str
+    correoElectronico: EmailStr
+
+#Esquema para completar el registro un administrador
+class CompletarRegistroAdministrador(BaseModel):
+    nombre: str
+    apellido: str
+    dni: str
+    fechaNacimiento: date
+    lugarNacimiento: str
+    genero: str # Hombre, Mujer, Otro
+    direccionFacturacion: str
+    foto: Optional[str] = None
 
 # Esquema para crear un vuelo
 class CrearVuelo(BaseModel):
@@ -96,3 +114,4 @@ class EditarVuelo(BaseModel):
     ciudadDestino : str
     costoClaseEconomica : float
     costoPrimeraClase : float
+

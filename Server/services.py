@@ -116,21 +116,21 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
     return nuevo_usuario
 
 #Crear un nuevo usuario administrador
-def crear_administrador(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)):
+def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depends(get_db)):
     hashed_password = hash(usuario.contrasena)
 
     nuevo_usuario = _models.Administrador(
         nombreUsuario=usuario.nombreUsuario,
         contrasena=hashed_password,
-        nombre=usuario.nombre,
-        apellido=usuario.apellido,
-        dni=usuario.dni,
-        fechaNacimiento=usuario.fechaNacimiento,
-        lugarNacimiento=usuario.lugarNacimiento,
-        genero=usuario.genero,
+        nombre=None,
+        apellido=None,
+        dni=None,
+        fechaNacimiento=None,
+        lugarNacimiento=None,
+        genero=None,
         correoElectronico=usuario.correoElectronico,
-        direccionFacturacion=usuario.direccionFacturacion,
-        foto=usuario.foto,
+        direccionFacturacion=None,
+        foto=None,
         tipoUsuario='Administrador'               
     )
     
@@ -139,6 +139,38 @@ def crear_administrador(usuario: _schemas.UsuarioCreate, db: Session = Depends(g
     db.refresh(nuevo_usuario)
     
     return nuevo_usuario
+
+# Completar registro de un administrador
+def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdministrador, usuario_actual: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
+    usuario_db = get_usuario_by_id(db, usuario_actual.idUsuario)
+
+    if (usuario_db.nombre == usuario.nombre and
+        usuario_db.apellido == usuario.apellido and
+        usuario_db.dni == usuario.dni and
+        usuario_db.fechaNacimiento == usuario.fechaNacimiento and
+        usuario_db.lugarNacimiento == usuario.lugarNacimiento and
+        usuario_db.genero == usuario.genero and
+        usuario_db.direccionFacturacion == usuario.direccionFacturacion and
+        usuario_db.foto == usuario.foto):
+        raise HTTPException(status_code=400, detail="No se ha realizado ningún cambio")
+    
+    usuario_db.nombre = usuario.nombre
+    usuario_db.apellido = usuario.apellido
+    usuario_db.dni = usuario.dni
+    usuario_db.fechaNacimiento = usuario.fechaNacimiento
+    usuario_db.lugarNacimiento = usuario.lugarNacimiento
+    usuario_db.genero = usuario.genero
+    usuario_db.direccionFacturacion = usuario.direccionFacturacion
+    usuario_db.foto = usuario.foto
+
+    db.commit()
+    db.refresh(usuario_db)
+    return {"detail": "Registro completado correctamente"}
+
+# Obtener administradores
+def get_administradores(db: Session = Depends(get_db)):
+    administradores = db.query(_models.Administrador).all()
+    return administradores
 
 # Crear un token JWT
 def crear_token(usuario: _models.Cliente):
@@ -251,13 +283,20 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
     if usuario_db is None:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
+    usuario_igual = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
+
+    if usuario_igual:
+        if usuario_igual.idUsuario == usuario_actual.idUsuario:
+            raise HTTPException(status_code=400, detail="No puedes cambiar tu nombre de usuario po el mismo que ya tienes")
+        raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
+    
     if (usuario_db.nombre == usuario.nombre and
     usuario_db.apellido == usuario.apellido and
     usuario_db.fechaNacimiento == usuario.fechaNacimiento and
     usuario_db.lugarNacimiento == usuario.lugarNacimiento and
     usuario_db.genero == usuario.genero and
     usuario_db.direccionFacturacion == usuario.direccionFacturacion and
-    usuario_db.foto == usuario.foto):
+    usuario_db.foto == usuario.foto and usuario_db.nombreUsuario == usuario.nombreUsuario):
         raise HTTPException(status_code=400, detail="No se ha realizado ningún cambio")
     
     usuario_db.nombre = usuario.nombre
@@ -267,6 +306,7 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
     usuario_db.genero = usuario.genero
     usuario_db.direccionFacturacion = usuario.direccionFacturacion
     usuario_db.foto = usuario.foto
+    usuario_db.nombreUsuario = usuario.nombreUsuario
 
     db.commit()
     db.refresh(usuario_db)
