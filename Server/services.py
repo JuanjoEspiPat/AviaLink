@@ -14,6 +14,7 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from sqlalchemy import func
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -542,3 +543,75 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
 def obtener_vuelos(db: Session):
     vuelos = db.query(_models.Vuelo).all()
     return vuelos
+
+# Buscar un vuelo
+def buscar_vuelos(datos = _schemas.BuscarVuelo,
+                 db: Session = Depends(get_db)):
+    consulta = db.query(_models.Vuelo)
+    if datos.tipo_trayecto == None:
+        raise HTTPException(status_code=400, detail="Debe especificar el tipo de trayecto")
+    if datos.ciudadOrigen:
+        consulta = consulta.filter(_models.Vuelo.ciudadOrigen == datos.ciudadOrigen)
+    if datos.ciudadDestino:
+        consulta = consulta.filter(_models.Vuelo.ciudadDestino == datos.ciudadDestino)
+    if datos.fecha_ida:
+        if datos.fecha_vuelta:
+            if datos.fecha_ida > datos.fecha_vuelta:
+                raise HTTPException(status_code=400, detail="La fecha de ida no puede ser mayor a la de vuelta")
+        consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
+        if datos.tipo_trayecto == "Ida y vuelta":
+            if not datos.fecha_vuelta:
+                raise HTTPException(status_code=400, detail="Debe especificar la fecha de vuelta")
+            if datos.ciudadOrigen and datos.ciudadDestino:
+                consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
+                    _models.Vuelo.fecha == datos.fecha_vuelta,
+                    _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
+                    _models.Vuelo.ciudadDestino == datos.ciudadOrigen
+                )
+                consulta = consulta.union(consulta_vuelos_regreso)
+                consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
+    if datos.tipo_precio in ["Clase económica", "Primera clase"]:
+        clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
+        consulta = consulta.join(_models.Asiento).filter(
+            _models.Asiento.clase == clase_asiento,
+            _models.Asiento.estado == "Disponible"
+        ).group_by(_models.Vuelo.id)
+
+        # Verifica si hay un número de pasajeros especificado.
+        if datos.num_pasajeros:
+            try:
+                num_pasajeros = int(datos.num_pasajeros)
+                if num_pasajeros < 1:
+                    raise HTTPException(status_code=400, detail="El número de pasajeros debe ser al menos 1")
+            except ValueError:
+                raise HTTPException(status_code=400, detail="El número de pasajeros debe ser un número entero")
+            
+            # Filtra vuelos que tengan al menos el número de asientos disponibles especificado.
+            consulta = consulta.having(
+                        func.count(_models.Asiento.id) >= num_pasajeros
+                    )
+    else:
+        # Si no se especifica el tipo de precio, simplemente se filtra por asientos disponibles.
+        if datos.num_pasajeros:
+            try:
+                num_pasajeros = int(datos.num_pasajeros)
+                if num_pasajeros < 1:
+                    raise HTTPException(status_code=400, detail="El número de pasajeros debe ser al menos 1")
+            except ValueError:
+                raise HTTPException(status_code=400, detail="El número de pasajeros debe ser un número entero")
+
+            # Filtra vuelos con la cantidad de asientos disponibles para el número de pasajeros.
+            consulta = consulta.join(_models.Asiento).filter(
+                _models.Asiento.estado == "Disponible"
+            ).group_by(_models.Vuelo.id).having(
+                func.count(_models.Asiento.id) >= num_pasajeros
+            )
+
+    vuelos = consulta.all()
+    if len(vuelos) == 0:
+        raise HTTPException(status_code=404, detail="No se encontraron vuelos")
+
+    return vuelos
+
+
+

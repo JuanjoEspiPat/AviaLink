@@ -114,3 +114,14 @@ class EditarVuelo(BaseModel):
     ciudadDestino : str
     costoClaseEconomica : float
     costoPrimeraClase : float
+
+# Esquema para buscar vuelos
+class BuscarVuelo(BaseModel):
+    ciudadOrigen : Optional[str] = None 
+    ciudadDestino : Optional[str] = None 
+    fecha_ida : Optional[date] = None
+    tipo_trayecto: Optional[str] = None 
+    tipo_precio: Optional[str] = None 
+    fecha_vuelta : Optional[date] = None
+    num_pasajeros: Optional[str] = None
+

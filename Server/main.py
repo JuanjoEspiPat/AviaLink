@@ -358,6 +358,12 @@ async def editar_vuelo(
 def lista_vuelos(db: Session = Depends(_services.get_db)):
     return _services.obtener_vuelos(db)
 
+# Ruta para buscar vuelos
+@app.post("/api/buscar_vuelos")
+def buscar_vuelos(datos: _schemas.BuscarVuelo, 
+                  db: Session = Depends(_services.get_db)):
+    return _services.buscar_vuelos(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
