@@ -17,6 +17,8 @@ import Logout from './components/Logout'
 import ListadoAdmin from './views/ListadoAdmin';
 
 import './styles/Styles.css'
+import CrearAdmin from './views/CrearAdmin';
+import MainAdmin from './views/MainAdmin';
 
 function App() {
   const { token, tipoUsuario } = useContext(UserContext);
@@ -62,7 +64,7 @@ function App() {
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 
-              ? '/admin-dashboard' 
+              ? '/admin' 
               : '/'
             } />}/>
         <Route path="/login" element={!token ? <Login /> : <Navigate to="/" />}/>
@@ -82,6 +84,8 @@ function App() {
         <Route path="/cambio_contraseña_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioPasswordRoot/> : <Navigate to="/" />}/>
         <Route path="/cambio_usuario_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioUsuarioRoot/> : <Navigate to="/" />}/>
         <Route path="/listado_administradores" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <ListadoAdmin/> : <Navigate to="/" />}/>
+        <Route path="/crear_administrador" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CrearAdmin/> : <Navigate to="/" />}/>
+        <Route path="/admin" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Root' ? <MainAdmin/> : <Navigate to="/" />}/>
         <Route path="*" element={<PaginaNoValida/>} />
       </Routes>
     </>

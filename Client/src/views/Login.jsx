@@ -19,6 +19,7 @@ const Login = () => {
         };
         try {
             const response = await login(data);
+            console.log(response);
             setToken(response.data.access_token);
             setMensajeError('');
             navigate('/');
