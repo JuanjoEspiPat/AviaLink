@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from 'prop-types';
 import { 
@@ -9,8 +9,9 @@ import {
   useMediaQuery, 
   useTheme 
 } from "@mui/material";
-
 import Grid from '@mui/material/Grid2';
+import { deleteDataWithToken, getDataWithToken } from "../services/Api";
+import { UserContext } from "../context/UserContext";
 
 import '../styles/ListadoAdmin.css';
 
@@ -45,47 +46,51 @@ const a11yProps = (index) => {
   };
 };
 
-const administradores = [
-  {
-    id: 1,
-    nombre: "Juan",
-    apellido: "Pérez",
-    email: "juanespi@gmail.com",
-    dni: "12345678",
-    direccion: "Calle Falsa 123",
-    genero: "Masculino",
-    foto: "",
-  },
-  {
-    id: 2,
-    nombre: "María",
-    apellido: "Gómez",
-    email: "maria@gmail.com",
-    dni: "87654321",
-    direccion: "Calle Falsa 456",
-    genero: "Femenino",
-    foto: "",
-  },
-];
-
 const ListadoAdmin = () => {
+  const {token} = useContext(UserContext);
   const [value, setValue] = useState(0);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [administradores, setAdministradores] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await getDataWithToken("/api/administradores", token);
+        setAdministradores(response);
+      } catch (error) {
+        console.error("Error getting data:", error);
+      }
+    }
+    fetchData();
+  }, [token]);
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
-  const handleDelete = (id) => {
-    console.log(`Borrar administrador con ID: ${id}`);
+  const handleDelete = (nombreUsuario) => {
+    const deleteAdmin = async () => {
+      try {
+        console.log(nombreUsuario);
+        const response = await deleteDataWithToken(`/api/administrador/${nombreUsuario}` , token);
+        if (response) {
+          const newAdmins = administradores.filter((admin) => admin.nombreUsuario !== nombreUsuario);
+          setAdministradores(newAdmins);
+          setValue(0);
+        }
+      } catch (error) {
+        console.error("Error deleting data:", error);
+      }
+    }
+    deleteAdmin();
   };
 
   return (
     <section className="section-listado-admin">
       <h1 className="title">ADMINISTRADORES</h1>
       <div className="container">
-        <Link to="/crear-administrador" className="roboto-bold btn-password button-submit">
+        <Link to="/crear_administrador" className="roboto-bold btn-password button-submit">
             CREAR ADMINISTRADOR <img src="icons/add.svg" alt="Crear" />
         </Link>
         <Box 
@@ -125,7 +130,7 @@ const ListadoAdmin = () => {
             >
             {administradores.map((admin, index) => (
                 <Tab
-                key={admin.id}
+                key={admin.idUsuario}
                 label={
                     <div className="select-admin">
                     <Avatar 
@@ -133,8 +138,8 @@ const ListadoAdmin = () => {
                         src={admin.foto}
                         sx={{ width: 30, height: 30, marginRight: '10px' }}
                     />
-                    <span style={{color: value === index ? '#EF233C' : 'inherit', fontFamily:'roboto' }}>
-                        {admin.id} - {admin.nombre} {admin.apellido}
+                    <span style={{color: value === index ? '#EF233C' : 'inherit', fontWeight: 700 }}>
+                        {index + 1} - {admin.nombre ? `${admin.nombre} ${admin.apellido}` : "Admin pendiente"}
                     </span>
                     </div>
                 } 
@@ -146,7 +151,7 @@ const ListadoAdmin = () => {
             <TabPanel
                 value={value} 
                 index={index} 
-                key={admin.id}
+                key={admin.idUsuario}
             >
                 <Box
                 className="content-admin"
@@ -173,14 +178,14 @@ const ListadoAdmin = () => {
                         src={admin.foto}
                         sx={{ width: 50, height: 50, marginBottom: '10px' }}
                         />
-                        <p className="Roboto-bold title-item-admin">ADM - {admin.id}</p>
-                        <p className="Roboto-bold title-item-admin">{admin.nombre} {admin.apellido}</p>
+                        <p className="Roboto-bold title-item-admin">ADM - {index + 1}</p>
+                        <p className="Roboto-bold title-item-admin">{admin.nombre ? `${admin.nombre} ${admin.apellido}` : "Administrador pendiente por completar registro"}</p>
                     </Box>
                     <Grid container rowSpacing={3} columnSpacing={1}>
                         {[
-                        { label: "Correo Electrónico", value: admin.email },
+                        { label: "Correo Electrónico", value: admin.correoElectronico },
                         { label: "DNI", value: admin.dni },
-                        { label: "Dirección", value: admin.direccion },
+                        { label: "Dirección", value: admin.direccionFacturacion },
                         { label: "Género", value: admin.genero },
                         ].map((item, idx) => (
                         <React.Fragment key={idx}>
@@ -195,7 +200,7 @@ const ListadoAdmin = () => {
                         <Grid size={12}>
                             <button 
                                 type="button"
-                                onClick={() => handleDelete(admin.id)}
+                                onClick={() => handleDelete(admin.nombreUsuario)}
                                 className="roboto-bold btn-admin btn-cancel button-submit"
                             >
                                 BORRAR ADMINISTRADOR <img src="icons/trash.svg" alt="borrar" />

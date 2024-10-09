@@ -14,54 +14,19 @@ import MenuItem from '@mui/material/MenuItem';
 import { NavLink } from 'react-router-dom';
 import '../styles/Header.css';
 import { UserContext } from '../context/UserContext';
-import { fetchUser, getUser } from '../services/Api';
 
 function ResponsiveAppBar() {
-  const {token} = React.useContext(UserContext);
-  const [idUsuario, setIdUsuario] = React.useState(null);
-  const [tipoUsuario, setTipoUsuario] = React.useState(null);
-  const [imagenUsuario, setImagenUsuario] = React.useState(null);
-  const [nombreUsuario, setNombreUsuario] = React.useState(null);
+  const { token, tipoUsuario, userData, updateUserData } = React.useContext(UserContext);
   const [pages, setPages] = React.useState([]);
   const [pages2, setPages2] = React.useState([]);
 
   React.useEffect(() => {
-    const fetchData = async () => {
-      if (token) {
-        const userResponse = await fetchUser(token);
-        if (!userResponse) {
-          setTipoUsuario(null);
-          setIdUsuario(null);
-        } else {
-          setIdUsuario(userResponse.idUsuario);
-          setNombreUsuario(userResponse.nombreUsuario);
-          setTipoUsuario(userResponse.tipoUsuario);
-        }
-      } else {
-        setTipoUsuario(null);
-        setIdUsuario(null);
-      }
-    };
-
-    fetchData();
-  }, [token]);
-
-  React.useEffect(() => {
-    const fetchUserType = async () => {
-      if (idUsuario) {
-        const userTypeResponse = await getUser(idUsuario);
-        setImagenUsuario(userTypeResponse.foto);
-      } else {
-        setImagenUsuario(null);
-      }
-    };
-
-    fetchUserType();
-  }, [idUsuario]);
+    updateUserData();
+  }, []);
 
   React.useEffect(() => {
     const generatePages = () => {
-      if (tipoUsuario === 'Admin') {
+      if (tipoUsuario === 'Administrador') {
         setPages([
           { title: 'Gestionar Vuelos', link: '/gestion-vuelos' },
           { title: 'Foro', link: '/foro-adm' },
@@ -135,7 +100,7 @@ function ResponsiveAppBar() {
             tipoUsuario === 'Root' 
             ? '/listado_administradores'
             : tipoUsuario === 'Administrador' 
-            ? '/admin-dashboard' 
+            ? '/admin' 
             : '/'
           }>
             <Typography
@@ -222,7 +187,7 @@ function ResponsiveAppBar() {
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 
-              ? '/admin-dashboard' 
+              ? '/admin' 
               : '/'
             }>
               <img src="icons/home.svg" alt="Casa" />
@@ -289,8 +254,8 @@ function ResponsiveAppBar() {
             >
               {tipoUsuario && (
                 <div style={{ padding: '16px', textAlign: 'center', display:'flex', justifyContent:'center', flexDirection:'column', alignItems:'center' }}>
-                  <Avatar alt={nombreUsuario} src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
-                  <Typography variant="body1" sx={{fontSize:'20px'}}>¡Hola, {nombreUsuario}!</Typography>
+                  <Avatar alt={userData.nombreUsuario} src={userData.imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
+                  <Typography variant="body1" sx={{fontSize:'20px'}}>¡Hola, {userData.nombreUsuario}!</Typography>
                 </div>
               )}
               {pages2.map((page) => (

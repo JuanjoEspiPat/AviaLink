@@ -12,7 +12,7 @@ import SelectorCiudades from "../components/SelectorCiudades";
 import Alertas from "../components/Alertas";
 
 const Perfil = () => {
-    const {token} = useContext(UserContext);
+    const {token, updateUserData} = useContext(UserContext);
     const [idUsuario, setIdUsuario] = useState(null);
     const [edit, setEdit] = useState(false);
     const [success, setSuccess] = useState("");
@@ -211,7 +211,7 @@ const Perfil = () => {
         }
 
         const data = {
-            // "nombreUsuario": formData.nombreUsuario,
+            "nombreUsuario": formData.nombreUsuario,
             "nombre": formData.nombre,
             "apellido": formData.apellido,
             "fechaNacimiento": formData.fechaNacimiento,
@@ -224,7 +224,9 @@ const Perfil = () => {
         try {
             const response = await putDataWithToken(`/api/usuario/editar`, data, token);
             setSuccess("¡Cambios guardados con éxito!");
+            updateUserData();
         } catch (error) {
+            setEdit(true);
             if (foto) {
                 await deleteImage(fotoId);
             }
@@ -410,7 +412,7 @@ const Perfil = () => {
                         <label className="roboto-bold label-user">Lugar de nacimiento {edit && <img src="/icons/edit_black.svg" alt="editar" />}</label>
                         <SelectorCiudades lugarNacimiento={formData.lugarNacimiento} disabledSelector={!edit} setLugarNacimiento={(value) => setFormData(prevState => ({ ...prevState, lugarNacimiento: value }))} />
                     </Grid>
-                    <Grid size={6}>
+                    <Grid size={8}>
                         <label className="roboto-bold label-user">Contraseña</label>
                         <Link to={'/cambio_contraseña'} className='btn-edit-user roboto-bold btn-cancel button-submit '>Cambiar Contraseña</Link>
                     </Grid>

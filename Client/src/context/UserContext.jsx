@@ -1,3 +1,4 @@
+// UserContext.js
 import { createContext, useEffect, useState } from "react";
 import { fetchUser } from "../services/Api";
 
@@ -6,37 +7,42 @@ export const UserContext = createContext();
 export const UserProvider = (props) => {
     const [token, setToken] = useState(localStorage.getItem("TokenAccess"));
     const [tipoUsuario, setTipoUsuario] = useState(null);
+    const [userData, setUserData] = useState(null);
 
-    useEffect(() => {
-        const fetchUserData = async () => {
-            if (token) {
-                try {
-                    const response = await fetchUser(token);
-                    if (!response) {
-                        setToken(null);
-                        setTipoUsuario(null);
-                        localStorage.removeItem("TokenAccess");
-                    } else {
-                        setTipoUsuario(response.tipoUsuario);
-                        localStorage.setItem("TokenAccess", token);
-                    }
-                } catch (error) {
-                    console.error("Error fetching user data:", error);
+    const updateUserData = async () => {
+        if (token) {
+            try {
+                const response = await fetchUser(token);
+                if (!response) {
                     setToken(null);
                     setTipoUsuario(null);
+                    setUserData(null);
                     localStorage.removeItem("TokenAccess");
+                } else {
+                    setTipoUsuario(response.tipoUsuario);
+                    setUserData(response);
+                    localStorage.setItem("TokenAccess", token);
                 }
-            } else {
+            } catch (error) {
+                console.error("Error fetching user data:", error);
+                setToken(null);
                 setTipoUsuario(null);
+                setUserData(null);
                 localStorage.removeItem("TokenAccess");
             }
-        };
+        } else {
+            setTipoUsuario(null);
+            setUserData(null);
+            localStorage.removeItem("TokenAccess");
+        }
+    };
 
-        fetchUserData();
+    useEffect(() => {
+        updateUserData();
     }, [token]);
 
     return (
-        <UserContext.Provider value={{ token, setToken, tipoUsuario, setTipoUsuario }}>
+        <UserContext.Provider value={{ token, setToken, tipoUsuario, setTipoUsuario, userData, updateUserData }}>
             {props.children}
         </UserContext.Provider>
     );

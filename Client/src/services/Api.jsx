@@ -37,6 +37,20 @@ export const postDataWithToken = async (url, data, token) => {
     }
 }
 
+export const getDataWithToken = async (url, token) => {
+    try {
+        const response = await axios.get(`${API_URL}${url}`, {
+            headers: {
+                "Authorization": "Bearer " + token,
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error getting data with token:", error);
+        throw error;
+    }
+}
+
 export const putDataWithToken = async (url, data, token) => {
     try {
         const response = await axios.put(`${API_URL}${url}`, data, {
@@ -47,6 +61,20 @@ export const putDataWithToken = async (url, data, token) => {
         return response.data;
     } catch (error) {
         console.error("Error putting data with token:", error);
+        throw error;
+    }
+}
+
+export const deleteDataWithToken = async (url, token) => {
+    try {
+        const response = await axios.delete(`${API_URL}${url}`, {
+            headers: {
+                "Authorization": "Bearer " + token,
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error deleting data with token:", error);
         throw error;
     }
 }
