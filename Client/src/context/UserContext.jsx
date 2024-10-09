@@ -11,6 +11,7 @@ export const UserProvider = (props) => {
 
     const updateUserData = async () => {
         if (token) {
+            console.log(userData);
             try {
                 const response = await fetchUser(token);
                 if (!response) {

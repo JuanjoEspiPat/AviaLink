@@ -11,30 +11,76 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import '../styles/Header.css';
 import { UserContext } from '../context/UserContext';
+import { fetchData, getUser } from '../services/Api';
 
 function ResponsiveAppBar() {
   const { token, tipoUsuario, userData, updateUserData } = React.useContext(UserContext);
   const [pages, setPages] = React.useState([]);
   const [pages2, setPages2] = React.useState([]);
+  const [registroCompleto, setRegistroCompleto] = React.useState(false);
+  const [imagenUsuario, setImagenUsuario] = React.useState(null);
+  const location = useLocation();
+
+  const verificarRegistroCompleto = React.useCallback(async () => {
+    if (userData){
+      if (tipoUsuario === 'Administrador' && userData.idUsuario) {
+        try {
+          const response = await fetchData(`/api/administrador/verificar_registro?id_usuario=${userData.idUsuario}`);
+          setRegistroCompleto(response.mensaje !== "Aún no has completado tu registro");
+        } catch (error) {
+          console.error("Error al verificar el registro:", error);
+        }
+      }
+    }
+  }, [tipoUsuario, userData]);
+
+  React.useEffect(() => {
+    verificarRegistroCompleto();
+  }, [verificarRegistroCompleto, location]);
+
+  React.useEffect(() => {
+    if (token && userData) {
+      const fetchUserType = async () => {
+        try {
+          const userTypeResponse = await getUser(userData.idUsuario);
+          setImagenUsuario(userTypeResponse.foto);
+        } catch (error) {
+          console.error("Error al obtener datos del usuario:", error);
+          setImagenUsuario(null);
+        }
+      };
+
+      fetchUserType();
+    }
+  }, [token, userData]);
 
   React.useEffect(() => {
     updateUserData();
-  }, []);
+  }, [updateUserData]);
 
   React.useEffect(() => {
     const generatePages = () => {
       if (tipoUsuario === 'Administrador') {
-        setPages([
-          { title: 'Gestionar Vuelos', link: '/gestion-vuelos' },
-          { title: 'Foro', link: '/foro-adm' },
-        ]);
-        setPages2([
-          { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
-          { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
-        ]);
+        if (registroCompleto) {
+          setPages([
+            { title: 'Gestionar Vuelos', link: '/gestion_vuelos' },
+            { title: 'Foro', link: '/foro_adm' },
+          ]);
+          setPages2([
+            { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
+            { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
+          ]);
+        } else {
+          setPages([
+            { title: 'Completar Registro', link: '/admin' },
+          ]);
+          setPages2([
+            { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
+          ]);
+        }
       } else if (tipoUsuario === 'Cliente') {
         setPages([
           { title: 'Noticias', link: '/noticias' },
@@ -71,7 +117,7 @@ function ResponsiveAppBar() {
     };
 
     generatePages();
-  }, [tipoUsuario]);
+  }, [tipoUsuario, registroCompleto, userData, imagenUsuario]);
 
   const [anchorElNav, setAnchorElNav] = React.useState(null);
   const [anchorElUser, setAnchorElUser] = React.useState(null);
@@ -254,7 +300,7 @@ function ResponsiveAppBar() {
             >
               {tipoUsuario && (
                 <div style={{ padding: '16px', textAlign: 'center', display:'flex', justifyContent:'center', flexDirection:'column', alignItems:'center' }}>
-                  <Avatar alt={userData.nombreUsuario} src={userData.imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
+                  <Avatar alt={userData.nombreUsuario} src={imagenUsuario} sx={{ width: 80, height: 80, marginBottom: '8px' }} />
                   <Typography variant="body1" sx={{fontSize:'20px'}}>¡Hola, {userData.nombreUsuario}!</Typography>
                 </div>
               )}
@@ -277,7 +323,6 @@ function ResponsiveAppBar() {
                   </MenuItem>
                 </NavLink>
               ))}
-
             </Menu>
           </Box>
         </Toolbar>

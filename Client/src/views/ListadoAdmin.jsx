@@ -10,10 +10,12 @@ import {
   useTheme 
 } from "@mui/material";
 import Grid from '@mui/material/Grid2';
+import Alert from '@mui/material/Alert';
 import { deleteDataWithToken, getDataWithToken } from "../services/Api";
 import { UserContext } from "../context/UserContext";
 
 import '../styles/ListadoAdmin.css';
+import Alertas from "../components/Alertas";
 
 const TabPanel = ({ children, value, index, ...other }) => {
   return (
@@ -52,6 +54,8 @@ const ListadoAdmin = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [administradores, setAdministradores] = useState([]);
+  const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [adminToDelete, setAdminToDelete] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -70,29 +74,34 @@ const ListadoAdmin = () => {
   };
 
   const handleDelete = (nombreUsuario) => {
-    const deleteAdmin = async () => {
-      try {
-        console.log(nombreUsuario);
-        const response = await deleteDataWithToken(`/api/administrador/${nombreUsuario}` , token);
-        if (response) {
-          const newAdmins = administradores.filter((admin) => admin.nombreUsuario !== nombreUsuario);
-          setAdministradores(newAdmins);
-          setValue(0);
-        }
-      } catch (error) {
-        console.error("Error deleting data:", error);
-      }
-    }
-    deleteAdmin();
+    setAdminToDelete(nombreUsuario);
+    setShowDeleteAlert(true);
   };
+
+
+  const confirmDelete = async () => {
+    try {
+      const response = await deleteDataWithToken(`/api/administrador/${adminToDelete}`, token);
+      if (response) {
+        const newAdmins = administradores.filter((admin) => admin.nombreUsuario !== adminToDelete);
+        setAdministradores(newAdmins);
+        setValue(0);
+      }
+    } catch (error) {
+      console.error("Error deleting data:", error);
+    }
+    setShowDeleteAlert(false);
+  };
+  
 
   return (
     <section className="section-listado-admin">
       <h1 className="title">ADMINISTRADORES</h1>
       <div className="container">
-        <Link to="/crear_administrador" className="roboto-bold btn-password button-submit">
+        <Link to="/crear_administrador" className="roboto-bold btn-admin btn-password button-submit">
             CREAR ADMINISTRADOR <img src="icons/add.svg" alt="Crear" />
         </Link>
+        {administradores.length > 0 ? (
         <Box 
             sx={{ 
             flexGrow: 1, 
@@ -211,7 +220,17 @@ const ListadoAdmin = () => {
             </TabPanel>
             ))}
         </Box>
+        ) : (
+          <Alert severity="error">No hay administradores registrados</Alert>
+          )}
       </div>
+      {showDeleteAlert && (
+      <Alertas
+        mensaje={`¿Estás seguro de que quieres eliminar al administrador ${adminToDelete}?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setShowDeleteAlert(false)}
+      />
+    )}
     </section>
   );
 };

@@ -44,16 +44,16 @@ const Perfil = () => {
 
     useEffect(() => {
         const fetchData = async () => {
-          if (token) {
-            const userResponse = await fetchUser(token);
-            if (!userResponse) {
-              setIdUsuario(null);
+            if (token) {
+                const userResponse = await fetchUser(token);
+                if (!userResponse) {
+                    setIdUsuario(null);
+                } else {
+                setIdUsuario(userResponse.idUsuario);
+                }
             } else {
-              setIdUsuario(userResponse.idUsuario);
+                setIdUsuario(null);
             }
-          } else {
-            setIdUsuario(null);
-          }
         };
     
         fetchData();
@@ -236,6 +236,7 @@ const Perfil = () => {
                     setErrors(prevErrors => ({ ...prevErrors, nombreUsuario: "El nombre de usuario ya está en uso" }));
                 } else if (error.response.data.detail === "No se ha realizado ningún cambio"){
                     setSuccess("No se realizó ningún cambio");
+                    setEdit(false);
                 } else if (status === 400) {
                     setError("Error al editar el perfil. Por favor, inténtelo de nuevo.");
                 } else {

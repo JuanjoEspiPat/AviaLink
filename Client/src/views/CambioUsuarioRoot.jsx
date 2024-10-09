@@ -6,7 +6,7 @@ import Alertas from "../components/Alertas";
 
 
 const CambioUsuarioRoot = () => {
-    const { token} = useContext(UserContext);
+    const { token, updateUserData} = useContext(UserContext);
     const [success, setSuccess] = useState("");
 
     const [formData, setFormData] = useState({
@@ -56,7 +56,7 @@ const CambioUsuarioRoot = () => {
         }));
     };  
 
-    const submitChangePassword = async () => {
+    const submitChangeUser = async () => {
         const data = {
             "usuarioActual": formData.usuario,
             "contrasenaActual": formData.contraseña,
@@ -66,6 +66,7 @@ const CambioUsuarioRoot = () => {
         try {
             const response = await postDataWithToken("/api/cambiar_nombre_usuario_root", data,token );
             setSuccess("¡Cambio exitoso de nombre de usuario!");
+            updateUserData();
         } catch (error) {
             if (error.response) {
                 const status = error.response.status;
@@ -120,7 +121,7 @@ const CambioUsuarioRoot = () => {
         }
 
         if (!mensajeError.contraseña && !mensajeError.nuevoUsuario && !mensajeError.confirmarUsuario) {
-            submitChangePassword();
+            submitChangeUser();
         }
 
     };

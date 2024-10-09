@@ -77,8 +77,21 @@
     white-space: nowrap;
     border-width: 0;
 }
+.buttons-decisions{
+    width: 80%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width: 550px) {
+    .buttons-decisions{
+        display: flex;
+        flex-direction: column;
+    }
+    .btn-alerta {
+        margin-bottom: 10px;
+    }
     .alerta p {
         font-size: 22px;
     }

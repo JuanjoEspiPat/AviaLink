@@ -19,10 +19,27 @@ import ListadoAdmin from './views/ListadoAdmin';
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
 import MainAdmin from './views/MainAdmin';
+import { fetchData } from './services/Api';
 
 function App() {
-  const { token, tipoUsuario } = useContext(UserContext);
+  const { token, tipoUsuario, userData} = useContext(UserContext);
   const [loading, setLoading] = useState(true);
+  const [registroCompleto, setRegistroCompleto] = useState(true);
+
+  useEffect(() => {
+    if (tipoUsuario === 'Administrador') {
+      const verificarRegistroCompleto = async () => {
+          const response = await fetchData(`/api/administrador/verificar_registro?id_usuario=${userData.idUsuario}`);
+          if (response.mensaje === "Aún no has completado tu registro") {
+              setRegistroCompleto(false);
+          } else {
+              setRegistroCompleto(true); 
+          }
+      };
+
+      verificarRegistroCompleto();
+    }
+  }, [userData]);
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -69,14 +86,14 @@ function App() {
             } />}/>
         <Route path="/login" element={!token ? <Login /> : <Navigate to="/" />}/>
         <Route path="/registro" element={!token ? <Registro /> : <Navigate to="/" />}/>
-        <Route path="/perfil" element={token && tipoUsuario !== 'Root' ? <Perfil /> : <Navigate to={
+        <Route path="/perfil" element={token && tipoUsuario !== 'Root' && registroCompleto ? <Perfil /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : '/'
             } />}/>
         <Route path="/logout" element={token ? <Logout/> : <Navigate to="/login" />}/>
         <Route path="/recuperar_contraseña" element={!token ? <RecuperarContrasena/> : <Navigate to="/" />}/>
-        <Route path="/cambio_contraseña" element={token && tipoUsuario !== 'Root' ? <CambioPassword/> : <Navigate to={
+        <Route path="/cambio_contraseña" element={token && tipoUsuario !== 'Root' && registroCompleto ? <CambioPassword/> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : '/'
@@ -85,7 +102,11 @@ function App() {
         <Route path="/cambio_usuario_root" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CambioUsuarioRoot/> : <Navigate to="/" />}/>
         <Route path="/listado_administradores" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <ListadoAdmin/> : <Navigate to="/" />}/>
         <Route path="/crear_administrador" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Administrador' ? <CrearAdmin/> : <Navigate to="/" />}/>
-        <Route path="/admin" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Root' ? <MainAdmin/> : <Navigate to="/" />}/>
+        <Route path="/admin" element={token && tipoUsuario !== 'Cliente' && tipoUsuario !== 'Root' ? <MainAdmin/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : '/'
+            } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
       </Routes>
     </>
