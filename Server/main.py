@@ -107,14 +107,24 @@ async def completar_registro_administrador(
 
     if usuario_db.tipoUsuario != "Administrador":
         raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+
+    return _services.completar_registro_administrador(datos, usuario_actual, db)
+
+# Ruta para verificar si ya ha hecho el registro un administrador
+@app.get("/api/administrador/verificar_registro")
+async def verificar_registro_administrador(
+    id_usuario = int,
+    db: Session = Depends(_services.get_db)
+):
+    usuario_db = _services.get_usuario_by_id(db, id_usuario)
     
     if (usuario_db.nombre != None and usuario_db.apellido != None and
     usuario_db.dni != None and usuario_db.fechaNacimiento != None and 
     usuario_db.lugarNacimiento != None and usuario_db.genero != None and
     usuario_db.direccionFacturacion != None):
-        raise HTTPException(status_code=403, detail="Ya completaste tu registro")
-
-    return _services.completar_registro_administrador(datos, usuario_actual, db)
+        return {"mensaje": "Ya completaste tu registro"}
+    else:
+        return {"mensaje": "Aún no has completado tu registro"}
 
 # Ruta para obtener un usuario por ID
 @app.get("/api/usuarios/{idUsuario}")
@@ -189,7 +199,7 @@ async def cambiar_contrasena_root(
     return _services.cambiar_contrasena_root(datos_contrasena, usuario, db)
 
 # Ruta para eliminar un administrador
-@app.delete("/api/administrador/{idUsuario}")
+@app.delete("/api/administrador/{nombreUsuario}")
 async def eliminar_administrador(
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), 
     nombreUsuario: str = None,
