@@ -283,11 +283,11 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
     if usuario_db is None:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
-    usuario_igual = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
-
+    usuario_igual = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario, 
+                                                                _models.UsuarioGeneral.idUsuario != usuario_actual.idUsuario).first()
     if usuario_igual:
         if usuario_igual.idUsuario == usuario_actual.idUsuario:
-            raise HTTPException(status_code=400, detail="No puedes cambiar tu nombre de usuario po el mismo que ya tienes")
+            raise HTTPException(status_code=400, detail="No puedes cambiar tu nombre de usuario por el mismo que ya tienes")
         raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
     
     if (usuario_db.nombre == usuario.nombre and
