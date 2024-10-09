@@ -114,4 +114,3 @@ class EditarVuelo(BaseModel):
     ciudadDestino : str
     costoClaseEconomica : float
     costoPrimeraClase : float
-

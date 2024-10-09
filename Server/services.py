@@ -538,6 +538,7 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
 
         return {"vuelo": vuelo,"detail": "Vuelo editado correctamente"}
     
-
-
-    
+# Observar la lista de vuelos creados
+def obtener_vuelos(db: Session):
+    vuelos = db.query(_models.Vuelo).all()
+    return vuelos

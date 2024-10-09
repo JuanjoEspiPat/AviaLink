@@ -343,6 +343,11 @@ async def editar_vuelo(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
 
+# Ruta para observar los vuelos creados
+@app.get("/api/lista_vuelos", response_model=List[_schemas.CrearVuelo])
+def lista_vuelos(db: Session = Depends(_services.get_db)):
+    return _services.obtener_vuelos(db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
