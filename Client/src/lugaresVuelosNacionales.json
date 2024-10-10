@@ -1,0 +1,169 @@
+{
+    "LugaresNacionales": [
+        {
+            "id": 1,
+            "departamento": "Amazonas",
+            "capital": "Leticia"
+        },
+        {
+            "id": 2,
+            "departamento": "Antioquia",
+            "capital": "Medellín"
+        },
+        {
+            "id": 3,
+            "departamento": "Arauca",
+            "capital": "Arauca"
+        },
+        {
+            "id": 4,
+            "departamento": "Atlántico",
+            "capital": "Barranquilla"
+        },
+        {
+            "id": 5,
+            "departamento": "Bogotá D.C.",
+            "capital": "Bogotá"
+        },
+        {
+            "id": 6,
+            "departamento": "Bolívar",
+            "capital": "Cartagena"
+        },
+        {
+            "id": 7,
+            "departamento": "Boyacá",
+            "capital": "Tunja"
+        },
+        {
+            "id": 8,
+            "departamento": "Caldas",
+            "capital": "Manizales"
+        },
+        {
+            "id": 9,
+            "departamento": "Caquetá",
+            "capital": "Florencia"
+        },
+        {
+            "id": 10,
+            "departamento": "Casanare",
+            "capital": "Yopal"
+        },
+        {
+            "id": 11,
+            "departamento": "Cauca",
+            "capital": "Popayán"
+        },
+        {
+            "id": 12,
+            "departamento": "Cesar",
+            "capital": "Valledupar"
+        },
+        {
+            "id": 13,
+            "departamento": "Chocó",
+            "capital": "Quibdó"
+        },
+        {
+            "id": 14,
+            "departamento": "Córdoba",
+            "capital": "Montería"
+        },
+        {
+            "id": 15,
+            "departamento": "Cundinamarca",
+            "capital": "Bogotá"
+        },
+        {
+            "id": 16,
+            "departamento": "Guainía",
+            "capital": "Inírida"
+        },
+        {
+            "id": 17,
+            "departamento": "Guaviare",
+            "capital": "San José del Guaviare"
+        },
+        {
+            "id": 18,
+            "departamento": "Huila",
+            "capital": "Neiva"
+        },
+        {
+            "id": 19,
+            "departamento": "La Guajira",
+            "capital": "Riohacha"
+        },
+        {
+            "id": 20,
+            "departamento": "Magdalena",
+            "capital": "Santa Marta"
+        },
+        {
+            "id": 21,
+            "departamento": "Meta",
+            "capital": "Villavicencio"
+        },
+        {
+            "id": 22,
+            "departamento": "Nariño",
+            "capital": "Pasto"
+        },
+        {
+            "id": 23,
+            "departamento": "Norte de Santander",
+            "capital": "Cúcuta"
+        },
+        {
+            "id": 24,
+            "departamento": "Putumayo",
+            "capital": "Mocoa"
+        },
+        {
+            "id": 25,
+            "departamento": "Quindío",
+            "capital": "Armenia"
+        },
+        {
+            "id": 26,
+            "departamento": "Risaralda",
+            "capital": "Pereira"
+        },
+        {
+            "id": 27,
+            "departamento": "San Andrés y Providencia",
+            "capital": "San Andrés"
+        },
+        {
+            "id": 28,
+            "departamento": "Santander",
+            "capital": "Bucaramanga"
+        },
+        {
+            "id": 29,
+            "departamento": "Sucre",
+            "capital": "Sincelejo"
+        },
+        {
+            "id": 30,
+            "departamento": "Tolima",
+            "capital": "Ibagué"
+        },
+        {
+            "id": 31,
+            "departamento": "Valle del Cauca",
+            "capital": "Cali"
+        },
+        {
+            "id": 32,
+            "departamento": "Vaupés",
+            "capital": "Mitú"
+        },
+        {
+            "id": 33,
+            "departamento": "Vichada",
+            "capital": "Puerto Carreño"
+        }
+    ]
+}
