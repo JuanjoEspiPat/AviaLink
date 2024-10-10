@@ -192,6 +192,7 @@ const ListadoAdmin = () => {
                     </Box>
                     <Grid container rowSpacing={3} columnSpacing={1}>
                         {[
+                        { label: "Nombre de Usuario", value: admin.nombreUsuario },
                         { label: "Correo Electrónico", value: admin.correoElectronico },
                         { label: "DNI", value: admin.dni },
                         { label: "Dirección", value: admin.direccionFacturacion },

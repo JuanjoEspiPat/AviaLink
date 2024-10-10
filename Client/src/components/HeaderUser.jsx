@@ -59,7 +59,7 @@ function ResponsiveAppBar() {
 
   React.useEffect(() => {
     updateUserData();
-  }, [updateUserData]);
+  }, []);
 
   React.useEffect(() => {
     const generatePages = () => {
