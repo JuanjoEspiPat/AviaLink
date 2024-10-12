@@ -364,6 +364,11 @@ def buscar_vuelos(datos: _schemas.BuscarVuelo,
                   db: Session = Depends(_services.get_db)):
     return _services.buscar_vuelos(datos, db)
 
+# Ruta para devolver el número de vuelos actuales
+@app.get("/api/numero_vuelos")
+def numero_vuelos(db: Session = Depends(_services.get_db)):
+    return _services.numero_vuelos(db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

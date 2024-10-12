@@ -15,6 +15,7 @@ import CambioPasswordRoot from './views/CambioPasswordRoot';
 import CambioUsuarioRoot from './views/CambioUsuarioRoot';
 import Logout from './components/Logout'
 import ListadoAdmin from './views/ListadoAdmin';
+import CrearVuelos from './views/CrearVuelos';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
@@ -108,6 +109,14 @@ function App() {
               : '/'
             } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
+        <Route 
+          path="/crear-vuelos" 
+          element={
+            token && tipoUsuario === 'Administrador' 
+              ? <CrearVuelos /> 
+              : <Navigate to="/" />
+          } 
+        />
       </Routes>
     </>
   )

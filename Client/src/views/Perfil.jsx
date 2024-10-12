@@ -12,7 +12,7 @@ import SelectorCiudades from "../components/SelectorCiudades";
 import Alertas from "../components/Alertas";
 
 const Perfil = () => {
-    const {token, updateUserData} = useContext(UserContext);
+    const {token, updateUserData} = useContext(UserContext); 
     const [idUsuario, setIdUsuario] = useState(null);
     const [edit, setEdit] = useState(false);
     const [success, setSuccess] = useState("");
@@ -21,7 +21,7 @@ const Perfil = () => {
     const [maxDate, setMaxDate] = useState("");
     const [previewSrc, setPreviewSrc] = useState("");
     const [foto, setFoto] = useState(null);
-    const fileInputRef = useRef(null)
+    const fileInputRef = useRef(null) 
 
     const [formData, setFormData] = useState({
         nombreUsuario: "",

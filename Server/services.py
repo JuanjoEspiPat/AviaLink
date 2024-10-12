@@ -614,4 +614,9 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
     return vuelos
 
 
+# Número de vuelos
+def numero_vuelos(db: Session):
+    cantidad_vuelos = db.query(_models.Vuelo).count()
+    return {"codigoVuelo": f"VUELO-{cantidad_vuelos+1}"}
+
 

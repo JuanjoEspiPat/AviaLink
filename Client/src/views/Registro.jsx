@@ -53,7 +53,7 @@ const Registro = () => {
     };
 
     const validateField = (name, value) => {
-        let error = "";
+        let error = ""; 
 
         switch (name) {
             case "nombre":
