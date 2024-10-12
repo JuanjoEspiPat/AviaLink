@@ -150,7 +150,12 @@ const CrearVuelos = () => {
                     
                     if (horas && minutos) {
                         return `${horas}h ${minutos}min`;
+                    } else if (horas === 0){
+                        return `${minutos}min`;
+                    } else if (!horas && !minutos){
+                        return "0h 0min";
                     }
+
                 };
 
                 setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
@@ -161,7 +166,7 @@ const CrearVuelos = () => {
         };
     
         fetchTiempoVuelo();
-    }, [formData.ciudadOrigen, formData.ciudadDestino]);
+    }, [ formData.ciudadOrigen, formData.ciudadDestino]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;

@@ -379,12 +379,10 @@ def obtener_tiempo_vuelo(origen: str, destino: str):
         raise HTTPException(status_code=404, detail=f"Ciudad origen '{origen}' no encontrada.")
     if not coords_destino:
         raise HTTPException(status_code=404, detail=f"Ciudad destino '{destino}' no encontrada.")
+    if coords_origen == coords_destino:
+        raise HTTPException(status_code=400, detail="El origen y el destino no pueden ser iguales.")
 
     tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
-
-    if not tiempo_vuelo:
-        #Volver a intentar 
-        tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
 
     return {
         "tiempo_vuelo_horas": tiempo_vuelo
