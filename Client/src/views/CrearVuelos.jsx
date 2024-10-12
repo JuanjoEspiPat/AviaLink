@@ -32,6 +32,7 @@ const CrearVuelos = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [codigoVuelo, setCodigoVuelo] = useState("");
+    const [tiempoVuelo, setTiempoVuelo] = useState("");
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
     const {token, updateUserData} = useContext(UserContext); 
@@ -129,6 +130,38 @@ const CrearVuelos = () => {
 
         fetchCodigoVuelo();
     }, [success]);
+
+    useEffect(() => {
+        const fetchTiempoVuelo = async () => {
+            try {
+                // Define los valores de las ciudades de origen y destino
+                const origen = formData.ciudadOrigen; 
+                const destino = formData.ciudadDestino; 
+    
+                // Construye la URL con los parámetros de consulta
+                const url = `http://localhost:8000/api/tiempo-vuelo?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`;
+    
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const convertirAHorasYMinutos = (tiempoEnHoras) => {
+                    const horas = Math.floor(tiempoEnHoras); // Parte entera: horas
+                    const minutos = Math.round((tiempoEnHoras - horas) * 60); // Parte decimal convertida a minutos
+                    
+                    if (horas && minutos) {
+                        return `${horas}h ${minutos}min`;
+                    }
+                };
+
+                setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
+                setFormData((prev) => ({ ...prev, tiempoVuelo: convertirAHorasYMinutos(data.tiempo_vuelo_horas) })); 
+            } catch (error) {
+                console.error("Error al obtener el tiempo de vuelo:", error);
+            }
+        };
+    
+        fetchTiempoVuelo();
+    }, [formData.ciudadOrigen, formData.ciudadDestino]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -384,6 +417,21 @@ const CrearVuelos = () => {
                     </div>
                 </div>
                 <p className="roboto-bold error-message">{errors.ciudadDestino}</p>
+                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px' }}>
+                    <label id="tiempo_vuelo" className="roboto-bold label-vuelo" style={{width: '20%'}}s>Tiempo de vuelo</label>
+                    <div className="control-vuelo" style={{width: '100%'}}>
+                        <input
+                            id = "tiempo_vuelo"
+                            type="text"
+                            name="tiempoVuelo"
+                            placeholder={tiempoVuelo || "Cargando..."}
+                            onChange={handleChange}
+                            value={formData.tiempoVuelo}
+                            className="input-password"
+                            readOnly
+                        />
+                    </div>
+                </div>
                 <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
                     <label id="costoClaseEconomica" className="roboto-bold label-vuelo" style={{width: '20%'}}>Costo clase económica</label>
                     <div className="control-vuelo" style={{width: '100%'}}>

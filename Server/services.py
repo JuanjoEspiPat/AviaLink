@@ -15,6 +15,8 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sqlalchemy import func
+from geopy.geocoders import Nominatim
+from geopy.distance import geodesic
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -619,4 +621,28 @@ def numero_vuelos(db: Session):
     cantidad_vuelos = db.query(_models.Vuelo).count()
     return {"codigoVuelo": f"VUELO-{cantidad_vuelos+1}"}
 
+
+# Velocidad promedio de un avión comercial (en km/h)
+VELOCIDAD_PROMEDIO_AVION = 900
+geolocator = Nominatim(user_agent="flight_time_calculator")
+
+# Obtener las coordenadas de una ciudad
+def obtener_coordenadas(ciudad: str):
+    """
+    Devuelve las coordenadas de una ciudad usando el servicio de geopy.
+    """
+    location = geolocator.geocode(ciudad)
+    if location:
+        return (location.latitude, location.longitude)
+    else:
+        return None
+
+# Calcular la distancia entre dos coordenadas
+def calcular_tiempo_vuelo(origen_coords, destino_coords):
+    """
+    Calcula el tiempo de vuelo basado en la distancia entre dos coordenadas.
+    """
+    distancia = geodesic(origen_coords, destino_coords).kilometers
+    tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
+    return round(tiempo_vuelo, 2)
 

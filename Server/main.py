@@ -369,6 +369,27 @@ def buscar_vuelos(datos: _schemas.BuscarVuelo,
 def numero_vuelos(db: Session = Depends(_services.get_db)):
     return _services.numero_vuelos(db)
 
+#Ruta para llamar a la api de calculo de tiempo de vuelo
+@app.get("/api/tiempo-vuelo")
+def obtener_tiempo_vuelo(origen: str, destino: str):
+    coords_origen = _services.obtener_coordenadas(origen)
+    coords_destino = _services.obtener_coordenadas(destino)
+
+    if not coords_origen:
+        raise HTTPException(status_code=404, detail=f"Ciudad origen '{origen}' no encontrada.")
+    if not coords_destino:
+        raise HTTPException(status_code=404, detail=f"Ciudad destino '{destino}' no encontrada.")
+
+    tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
+
+    if not tiempo_vuelo:
+        #Volver a intentar 
+        tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
+
+    return {
+        "tiempo_vuelo_horas": tiempo_vuelo
+    }
+
 # Ruta principal
 @app.get("/api")
 async def root():
