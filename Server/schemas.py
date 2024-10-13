@@ -125,3 +125,8 @@ class BuscarVuelo(BaseModel):
     fecha_vuelta : Optional[date] = None
     num_pasajeros: Optional[str] = None
 
+# Esquema para seleccionar vuelo
+class SeleccionarVuelo(BaseModel):
+    idVuelo: str
+    tipoVuelo: str
+    numPasajeros: int

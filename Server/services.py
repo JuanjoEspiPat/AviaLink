@@ -646,3 +646,24 @@ def calcular_tiempo_vuelo(origen_coords, destino_coords):
     tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
     return round(tiempo_vuelo, 2)
 
+#Seleccionar un vuelo
+def seleccionar_vuelo(vuelo: _schemas.SeleccionarVuelo, db: Session = Depends(get_db)):
+    vuelo_db = db.query(_models.Vuelo).filter(_models.Vuelo.id == vuelo.idVuelo).first()
+    
+    if vuelo_db is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    if vuelo.tipoVuelo == "ClaseEconomica":
+        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "ClaseEconomica", _models.Asiento.estado == "Disponible").count()
+    else:
+        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "PrimeraClase", _models.Asiento.estado == "Disponible").count()
+    
+    if asientos_disponibles < vuelo.numPasajeros:
+        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
+    
+    origen_coords = obtener_coordenadas(vuelo_db.ciudadOrigen)
+    destino_coords = obtener_coordenadas(vuelo_db.ciudadDestino)
+    
+    tiempo_vuelo = calcular_tiempo_vuelo(origen_coords, destino_coords)
+    
+    return {"vuelo": vuelo_db, "tiempoVuelo": tiempo_vuelo}
