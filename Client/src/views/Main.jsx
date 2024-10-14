@@ -4,7 +4,14 @@ import { Link } from 'react-router-dom';
 
 const Main = () => {
     const promoImage = "/img/promo.png";
+    const logoImage = "/icons/logo.png";
+    const facebookImage = "/icons/facebook.png";
+    const instagramImage = "/icons/instagram.png";
+    const twitterImage = "/icons/twitter.png";
+    const youtubeImage = "/icons/youtube.png";
+
     const [isHovered, setIsHovered] = useState(false);
+    const [isHoveredCorreo, setIsHoveredCorreo] = useState(false);
 
     const [formData, setFormData] = useState({
         ciudadOrigen: "",
@@ -159,7 +166,7 @@ const Main = () => {
 
     return (
         <div style={{display:'flex', flexDirection:'column'}}>
-            <div className="big-container">
+            <div className="big-container sticky-div">
                 <div className="big-container-container">
                     <label className="roboto" style={{padding:'2%'}}>Busca el viaje de tus sueños</label>
                     <div className="field-container-vuelo">
@@ -305,7 +312,50 @@ const Main = () => {
                         Compra ya
                     </button>
                 </Link>
-            </div>
+            </div> 
+            <footer className="footer">
+                <div style={{display:'flex'}}>
+                    <div style={{width:'30%', textAlign:'center'}}>
+                        <img src={logoImage} alt="Logo" style={{width: '80%', marginLeft:'10%', marginTop:'30px', height:'auto'}}/>
+                        <p className="roboto-bold">Contáctanos: 01800-123-4567</p>
+                        <p className="roboto-bold">Correo: soporte.avialink@gmail.com</p>
+                    </div>
+                    <div style={{width:'40%', textAlign:'center', marginTop:'60px'}}>
+                        <label className="roboto-bold">Suscribete a nuestro canal de noticias</label>
+                        <div style={{display:'flex', justifyContent:'center'}}>
+                            <input type="email" placeholder="Correo electrónico" className="input-password" style={{width:'60%', height:'40px', backgroundColor:'white', marginTop:'10px'}}/>
+                            <button className="button-submit roboto-bold" 
+                                style={{width:'20%', 
+                                        height:'40px', 
+                                        marginTop:'10px', 
+                                        marginLeft:'10px', 
+                                        fontSize:'20px', 
+                                        backgroundColor: isHoveredCorreo ? 'var(--blanco)' : 'var(--color5)',
+                                        cursor:'pointer', 
+                                        color: isHoveredCorreo ? 'var(--color5)' : 'var(--blanco)',
+                                    }}
+                                    onMouseEnter={() => setIsHoveredCorreo(true)}
+                                    onMouseLeave={() => setIsHoveredCorreo(false)}
+                            >
+                                Enviar
+                            </button>
+                        </div>
+                        <p className="roboto" style={{fontSize:'12px'}}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
+                    </div>
+                    <div style={{width:'30%', textAlign:'center', marginTop:'60px'}}>
+                        <p className= 'roboto-bold'>Siguenos en:</p>
+                        <div style={{display:'flex', justifyContent:'center'}}>
+                            <img src={facebookImage} alt="Facebook" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
+                            <img src={instagramImage} alt="Instagram" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
+                            <img src={twitterImage} alt="Twitter" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
+                            <img src={youtubeImage} alt="Youtube" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <footer className="footer" style={{textAlign:'center'}}>
+                <p className="roboto-bold">© 2024 Avialink. Todos los derechos reservados.</p>
+            </footer>
         </div>                    
     );
 };

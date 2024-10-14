@@ -17,6 +17,12 @@
     flex-wrap: wrap;
 }
 
+.sticky-div {
+    position: sticky;
+    top: 10px; /* El `div` se mantendrá a 10px del borde superior de la ventana */
+    z-index: 100; /* Asegúrate de que esté por encima de otros elementos si es necesario */
+}
+
 .big-container-container{
     width:65%; 
     margin-top:10px;
@@ -78,6 +84,11 @@
     background-size: contain;
     background-position: center;
     background-color: white; 
+}
+
+.footer {
+    background-color: var(--color4);
+    border-top: 1px solid var(--blanco);
 }
 
 /* Vuelos.css */
