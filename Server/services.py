@@ -667,3 +667,12 @@ def seleccionar_vuelo(vuelo: _schemas.SeleccionarVuelo, db: Session = Depends(ge
     tiempo_vuelo = calcular_tiempo_vuelo(origen_coords, destino_coords)
     
     return {"vuelo": vuelo_db, "tiempoVuelo": tiempo_vuelo}
+
+# Obtener un vuelo
+def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
+    
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    return vuelo

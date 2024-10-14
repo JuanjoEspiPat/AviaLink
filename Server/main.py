@@ -394,6 +394,11 @@ def seleccionar_vuelo(datos: _schemas.SeleccionarVuelo,
                       db: Session = Depends(_services.get_db)):
     return _services.seleccionar_vuelo(datos, db)
 
+#Ruta para obtener un vuelo específico
+@app.get("/api/vuelo/{idVuelo}")
+def obtener_vuelo(idVuelo: str, db: Session = Depends(_services.get_db)):
+    return _services.obtener_vuelo(idVuelo, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
