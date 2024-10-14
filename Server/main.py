@@ -388,6 +388,12 @@ def obtener_tiempo_vuelo(origen: str, destino: str):
         "tiempo_vuelo_horas": tiempo_vuelo
     }
 
+#Ruta para que un cliente o visitante pueda seleccionar un vuelo
+@app.post("/api/seleccionar_vuelo")
+def seleccionar_vuelo(datos: _schemas.SeleccionarVuelo, 
+                      db: Session = Depends(_services.get_db)):
+    return _services.seleccionar_vuelo(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
