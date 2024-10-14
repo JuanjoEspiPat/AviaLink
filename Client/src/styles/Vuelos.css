@@ -87,8 +87,12 @@
 }
 
 .footer {
-    background-color: var(--color4);
+    background-color: var(--color5);
     border-top: 1px solid var(--blanco);
+}
+
+.p-color {
+    color: var(--blanco);
 }
 
 /* Vuelos.css */

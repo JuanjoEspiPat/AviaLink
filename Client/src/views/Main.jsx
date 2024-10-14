@@ -317,11 +317,11 @@ const Main = () => {
                 <div style={{display:'flex'}}>
                     <div style={{width:'30%', textAlign:'center'}}>
                         <img src={logoImage} alt="Logo" style={{width: '80%', marginLeft:'10%', marginTop:'30px', height:'auto'}}/>
-                        <p className="roboto-bold">Contáctanos: 01800-123-4567</p>
-                        <p className="roboto-bold">Correo: soporte.avialink@gmail.com</p>
+                        <p className="roboto-bold p-color">Contáctanos: 01800-123-4567</p>
+                        <p className="roboto-bold p-color">Correo: soporte.avialink@gmail.com</p>
                     </div>
                     <div style={{width:'40%', textAlign:'center', marginTop:'60px'}}>
-                        <label className="roboto-bold">Suscribete a nuestro canal de noticias</label>
+                        <label className="roboto-bold p-color">Suscribete a nuestro canal de noticias</label>
                         <div style={{display:'flex', justifyContent:'center'}}>
                             <input type="email" placeholder="Correo electrónico" className="input-password" style={{width:'60%', height:'40px', backgroundColor:'white', marginTop:'10px'}}/>
                             <button className="button-submit roboto-bold" 
@@ -330,9 +330,8 @@ const Main = () => {
                                         marginTop:'10px', 
                                         marginLeft:'10px', 
                                         fontSize:'20px', 
-                                        backgroundColor: isHoveredCorreo ? 'var(--blanco)' : 'var(--color5)',
+                                        backgroundColor: isHoveredCorreo ? 'var(--color6)' : 'var(--color4)',
                                         cursor:'pointer', 
-                                        color: isHoveredCorreo ? 'var(--color5)' : 'var(--blanco)',
                                     }}
                                     onMouseEnter={() => setIsHoveredCorreo(true)}
                                     onMouseLeave={() => setIsHoveredCorreo(false)}
@@ -340,10 +339,10 @@ const Main = () => {
                                 Enviar
                             </button>
                         </div>
-                        <p className="roboto" style={{fontSize:'12px'}}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
+                        <p className="roboto p-color" style={{fontSize:'12px'}}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
                     </div>
                     <div style={{width:'30%', textAlign:'center', marginTop:'60px'}}>
-                        <p className= 'roboto-bold'>Siguenos en:</p>
+                        <p className= 'roboto-bold p-color'>Siguenos en:</p>
                         <div style={{display:'flex', justifyContent:'center'}}>
                             <img src={facebookImage} alt="Facebook" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
                             <img src={instagramImage} alt="Instagram" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
@@ -354,7 +353,7 @@ const Main = () => {
                 </div>
             </footer>
             <footer className="footer" style={{textAlign:'center'}}>
-                <p className="roboto-bold">© 2024 Avialink. Todos los derechos reservados.</p>
+                <p className="roboto-bold p-color">© 2024 Avialink. Todos los derechos reservados.</p>
             </footer>
         </div>                    
     );
