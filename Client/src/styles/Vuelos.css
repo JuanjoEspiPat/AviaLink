@@ -4,6 +4,24 @@
     padding: 20px;
 }
 
+
+.big-container {
+    margin-top: 20px;
+    margin-left: 2%;
+    margin-right: 2%;
+    display: flex; 
+    align-items: center; 
+    background-color: var(--color3);
+    border-radius: 10px;
+    border: 2px solid var(--color5);
+    flex-wrap: wrap;
+}
+
+.big-container-container{
+    width:65%; 
+    margin-top:10px;
+}
+
 .field-container-vuelo {
     display: flex;
     align-items: center;
@@ -11,10 +29,11 @@
     margin-bottom: 10px;
 }
 
-.input-password {
-    width: 100%;
-    padding: 8px;
-    margin-top: 5px;
+.field-container-vuelo-container{
+    display: flex; 
+    flex-direction:column;
+    align-items:center;
+    width: 33.3%;
 }
 
 .button-submit-vuelo {
@@ -36,13 +55,46 @@
     transition: background-color 0.35s; 
 }
 
+
 .form-row {
     display: flex;
     gap: 16px;
 }
 
-@media (max-width: 768px) {
-    .form-row {
-        flex-direction: column;
+.image-container {
+    position: relative; /* Establece el contenedor como relativo */
+}
+
+.promo-image {
+    height: auto; /* Mantiene la proporción de la imagen */
+}
+
+.user-black {
+    max-width: 100px; /* Ajusta el tamaño máximo */
+    width: 100%; /* Se ajusta al ancho del contenedor */
+    height: 40px;
+    background-image: url('/icons/user_black.svg');
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    background-color: white; 
+}
+
+/* Vuelos.css */
+
+/* Estilos para pantallas pequeñas */
+@media screen and (max-width: 768px) {
+    .big-container {
+        flex-direction: column; /* Cambia la dirección del flex a columna */
+        align-items: center; /* Centrar los elementos */
+        align-self: center;
+    }
+
+    .big-container-container {
+        width: auto;
+    }
+    
+    .user-black {
+        width: 100%;
     }
 }

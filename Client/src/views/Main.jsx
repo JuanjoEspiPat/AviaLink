@@ -1,24 +1,313 @@
-import { useEffect, useState } from "react";
-import { fetchData } from "../services/Api";
+import { useState, useEffect } from "react";
+import "../styles/Vuelos.css"
+import { Link } from 'react-router-dom';
 
 const Main = () => {
-    const [message, setMessage] = useState("Loading...");
-    
-    const getWelcomeMessage = async () => {
-        const data = await fetchData("/api");
-        setMessage(data.message);
-    }
+    const promoImage = "/img/promo.png";
+    const [isHovered, setIsHovered] = useState(false);
+
+    const [formData, setFormData] = useState({
+        ciudadOrigen: "",
+        ciudadDestino: "",
+        fechaIda: "",
+        tipoTrayecto: "",
+        tipoPrecio: "",
+        fechaVuelta: "",
+        numPasajeros: 0
+    });
+
+    const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
+    const [ciudadesDestino, setCiudadesDestino] = useState([]);
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
-        getWelcomeMessage();
+        // Limpiar campos cuando hay un éxito
+        setFormData({
+            ciudadOrigen: "",
+            ciudadDestino: "",
+            fechaIda: "",
+            tipoTrayecto: "",
+            tipoPrecio: "",
+            fechaVuelta: "",
+            numPasajeros: 0
+        });
+
     }, []);
 
+    useEffect(() => {
+        const fetchCiudades = async () => {
+            try {
+                const ciudadesOrigenList = [
+                    "Leticia",
+                    "Medellín",
+                    "Arauca",
+                    "Barranquilla",
+                    "Cartagena de Indias",
+                    "Tunja",
+                    "Manizales",
+                    "Florencia",
+                    "Yopal",
+                    "Popayán",
+                    "Valledupar",
+                    "Quibdó",
+                    "Montería",
+                    "Bogotá",
+                    "Puerto Inírida",
+                    "San José del Guaviare",
+                    "Neiva",
+                    "Riohacha",
+                    "Santa Marta",
+                    "Villavicencio",
+                    "Pasto",
+                    "Cúcuta",
+                    "Mocoa",
+                    "Armenia",
+                    "Pereira",
+                    "San Andrés",
+                    "Bucaramanga",
+                    "Sincelejo",
+                    "Ibagué",
+                    "Cali",
+                    "Mitú",
+                    "Puerto Carreño"
+                ];
+                
+                setCiudadesOrigen(ciudadesOrigenList);
+                setCiudadesDestino(ciudadesOrigenList); 
+
+            } catch (error) {
+                console.error("Error al obtener las ciudades:", error);
+            }
+        };
+
+        fetchCiudades(); 
+    }, []);
+
+    useEffect(() => {
+        // Actualizar ciudades destino dependiendo de la ciudad de origen seleccionada
+        if (formData.ciudadOrigen) {
+            let ciudadesDestinoList = ciudadesOrigen;
+
+            if (["Pereira", "Bogotá", "Medellín", "Cali", "Cartagena de Indias"].includes(formData.ciudadOrigen)) {
+                ciudadesDestinoList = [
+                    "Madrid",
+                    "Londres",
+                    "New York",
+                    "Buenos Aires",
+                    "Miami",
+                    ...ciudadesOrigen
+                ];
+            }
+
+            setCiudadesDestino(ciudadesDestinoList);
+        }
+    }, [formData.ciudadOrigen, ciudadesOrigen]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value
+        }));
+    };
+
+    useEffect(() => {
+        if (formData.ciudadOrigen || formData.ciudadDestino || formData.fechaIda || formData.tipoTrayecto || formData.tipoPrecio || formData.fechaVuelta || formData.numPasajeros) {
+            setError("");
+        }
+    }, [formData]);
+
+    const handleSearch = async () => {
+        setLoading(true); 
+        setError(null); 
+        
+        try {
+            if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros) {
+                throw new Error('Por favor, llene algunos de los campos');
+            }else{
+                console.log(formData);
+                const response = await fetch('http://localhost:8000/api/buscar_vuelos', {
+                    method: 'POST', 
+                    headers: {
+                        'Content-Type': 'application/json', 
+                    },
+                    body: JSON.stringify({
+                        ciudadOrigen: formData.ciudadOrigen,
+                        ciudadDestino: formData.ciudadDestino,
+                        fecha_ida: formData.fechaIda,
+                        tipo_trayecto: formData.tipoTrayecto,
+                        tipo_precio: formData.tipoPrecio,
+                        fecha_vuelta: formData.fechaVuelta,
+                        num_pasajeros: formData.numPasajeros
+                    }) 
+                });               
+                if (!response.ok) {
+                    throw new Error('No se encontraron vuelos');
+                }
+                const result = await response.json();
+                setData(result); 
+            }
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setLoading(false); 
+        }
+    };
+
     return (
-        <div>
-        <h1>Main</h1>
-        <p>{message}</p>
-        </div>
+        <div style={{display:'flex', flexDirection:'column'}}>
+            <div className="big-container">
+                <div className="big-container-container">
+                    <label className="roboto" style={{padding:'2%'}}>Busca el viaje de tus sueños</label>
+                    <div className="field-container-vuelo">
+                        <div className="field-container-vuelo-container">
+                            <label id="ciudadOrigen" className="roboto-bold">Origen</label>
+                            <select
+                                id="ciudadOrigen"
+                                name="ciudadOrigen"
+                                onChange={handleChange}
+                                value={formData.ciudadOrigen}
+                                className="input-password"
+                                style={{width: '70%', backgroundColor: 'white'}}
+                            >
+                                <option value="">Seleccione</option>
+                                {ciudadesOrigen.map((ciudad, index) => (
+                                    <option key={index} value={ciudad}>
+                                        {ciudad}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="ciudadDestino" className="roboto-bold">Destino</label>
+                            <select
+                                id="ciudadDestino"
+                                name="ciudadDestino"
+                                onChange={handleChange}
+                                value={formData.ciudadDestino}
+                                className="input-password"
+                                style={{width: '70%', backgroundColor: 'white'}}
+                            >
+                                <option value="">Seleccione</option>
+                                {ciudadesDestino.map((ciudad, index) => (
+                                    <option key={index} value={ciudad}>
+                                        {ciudad}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="fechaIda" className="roboto-bold">Fecha de ida</label>
+                            <input
+                                type="date"
+                                id="fechaIda"
+                                name="fechaIda"
+                                onChange={handleChange}
+                                value={formData.fechaIda}
+                                className="input-password"
+                                style={{width: '68%', backgroundColor: 'white', height: '40px'}}
+                            />
+                        </div>
+                    </div>
+                    <div className="field-container-vuelo">
+                        <div className="field-container-vuelo-container">
+                            <label id="tipoTrayecto" className="roboto-bold">Tipo de trayecto</label>
+                            <select
+                                id="tipoTrayecto"
+                                name="tipoTrayecto"
+                                onChange={handleChange}
+                                value={formData.tipoTrayecto}
+                                className="input-password"
+                                style={{width: '70%', backgroundColor: 'white'}}
+                            >
+                                <option value="">Seleccione</option>
+                                <option value="Ida">Solo ida</option>
+                                <option value="Ida y vuelta">Ida y vuelta</option>
+                            </select>
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="tipoPrecio" className="roboto-bold">Tipo de precio</label>
+                            <select
+                                id="tipoPrecio"
+                                name="tipoPrecio"
+                                onChange={handleChange}
+                                value={formData.tipoPrecio}
+                                className="input-password"
+                                style={{width: '70%', backgroundColor: 'white'}}
+                            >
+                                <option value="">Seleccione</option>
+                                <option value="Clase económica">Económico</option>
+                                <option value="Primera Clase">Ejecutivo</option>
+                            </select>
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="fechaVuelta" className="roboto-bold">Fecha de vuelta</label>
+                            <input
+                                type="date"
+                                id="fechaVuelta"
+                                name="fechaVuelta"
+                                onChange={handleChange}
+                                value={formData.fechaVuelta}
+                                className="input-password"
+                                style={{width: '68%', backgroundColor: 'white', height: '40px'}}
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div style={{display:'flex', width:'30%'}}>
+                    <div className="field-container-vuelo" style={{width: '50%', marginLeft: '2%'}}>
+                        <div className="field-container-vuelo" style={{width: '40%'}}>
+                            <select
+                                id="numPasajeros"
+                                name="numPasajeros"
+                                onChange={handleChange}
+                                value={formData.numPasajeros}
+                                className="input-password user-black"
+                            >
+                            <option value="0">+</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div className="field-container-vuelo" style={{width: '50%', display:'flex', flexDirection:'column'}}>
+                        <button className="button-submit row roboto-bold button" type="submit" onClick={handleSearch} style={{width:'100%'}}>
+                            Buscar
+                        </button>
+                        {loading && <p>Cargando...</p>}
+                        {error && <p>{error}</p>}
+                    </div> 
+                </div>
+            </div>
+            <div className="image-container">
+                <img src={promoImage} alt="Promo" style={{width: '96%', marginLeft:'2%', marginTop: '10px'}} className="promo-image"/>
+                <Link to="/login">
+                    <button className="button-submit" style={{
+                        backgroundColor: isHovered ? 'var(--color5)' : 'var(--blanco)',
+                        cursor:'pointer', 
+                        color: isHovered ? 'var(--blanco)' : 'var(--color5)', 
+                        fontWeight: 'bold',
+                        width: '15%',
+                        position: 'absolute',
+                        top: '85%',
+                        left: '84%',
+                        transform: 'translate(-50%, -50%)'
+                        }}
+                        onMouseEnter={() => setIsHovered(true)}
+                        onMouseLeave={() => setIsHovered(false)}
+                    >
+                        Compra ya
+                    </button>
+                </Link>
+            </div>
+        </div>                    
     );
-}
+};
 
 export default Main;

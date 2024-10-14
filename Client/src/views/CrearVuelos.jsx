@@ -83,8 +83,40 @@ const CrearVuelos = () => {
         const fetchCiudades = async () => {
             try {
                 if (formData.tipoVuelo === "Nacional") {
-                    const data = await getCities();
-                    const ciudades = data.map((dpto) => dpto.ciudades).flat();
+                    const ciudades = [
+                        "Leticia",
+                        "Medellín",
+                        "Arauca",
+                        "Barranquilla",
+                        "Cartagena de Indias",
+                        "Tunja",
+                        "Manizales",
+                        "Florencia",
+                        "Yopal",
+                        "Popayán",
+                        "Valledupar",
+                        "Quibdó",
+                        "Montería",
+                        "Bogotá",
+                        "Puerto Inírida",
+                        "San José del Guaviare",
+                        "Neiva",
+                        "Riohacha",
+                        "Santa Marta",
+                        "Villavicencio",
+                        "Pasto",
+                        "Cúcuta",
+                        "Mocoa",
+                        "Armenia",
+                        "Pereira",
+                        "San Andrés",
+                        "Bucaramanga",
+                        "Sincelejo",
+                        "Ibagué",
+                        "Cali",
+                        "Mitú",
+                        "Puerto Carreño"
+                    ];                    
                     setCiudadesOrigen(ciudades);
                     setCiudadesDestino(ciudades);
                 } else if (formData.tipoVuelo === "Internacional") {
