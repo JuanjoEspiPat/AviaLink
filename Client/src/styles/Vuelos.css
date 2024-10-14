@@ -134,4 +134,15 @@
     .image-susc-footer{
         margin-top: 30px;
     }
+
+    .field-container-fecha-hora{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .label-vuelo-min {
+        margin-left: 105px;
+    }
 }

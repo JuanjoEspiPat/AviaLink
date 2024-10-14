@@ -368,8 +368,8 @@ const CrearVuelos = () => {
                         />
                     </div>
                 </div>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginTop: '10px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', marginRight: '30%' }}>
+                <div className="field-container-vuelo field-container-fecha-hora" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginTop: '10px' }}>
+                    <div className='label-vuelo-min' style={{ display: 'flex', alignItems: 'center', marginRight: '30%' }}>
                         <label id="fecha" className="roboto-bold label-vuelo" style={{ marginRight: '30%'}}>Fecha</label>
                         <div className="control-vuelo">
                             <input
