@@ -95,7 +95,13 @@
     color: var(--blanco);
 }
 
-/* Vuelos.css */
+.responsive-margin{
+    margin-top: 60px;
+}
+
+.image-susc-footer{
+    margin-top: 60px;
+}
 
 /* Estilos para pantallas pequeñas */
 @media screen and (max-width: 768px) {
@@ -111,5 +117,21 @@
     
     .user-black {
         width: 100%;
+    }
+
+    .footer-div {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .responsive-margin {
+        margin-top: 0px; /* Ajusta este valor según sea necesario */
+        margin-bottom: 20px;
+    }
+
+    .image-susc-footer{
+        margin-top: 30px;
     }
 }

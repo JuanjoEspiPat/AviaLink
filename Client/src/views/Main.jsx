@@ -314,40 +314,48 @@ const Main = () => {
                 </Link>
             </div> 
             <footer className="footer">
-                <div style={{display:'flex'}}>
-                    <div style={{width:'30%', textAlign:'center'}}>
-                        <img src={logoImage} alt="Logo" style={{width: '80%', marginLeft:'10%', marginTop:'30px', height:'auto'}}/>
+                <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+                    <div style={{ flex: '1 1 30%', textAlign: 'center', minWidth: '250px' }}>
+                        <img src={logoImage} alt="Logo" style={{ width: '80%', marginLeft: '10%', marginTop: '30px', height: 'auto' }} />
                         <p className="roboto-bold p-color">Contáctanos: 01800-123-4567</p>
                         <p className="roboto-bold p-color">Correo: soporte.avialink@gmail.com</p>
                     </div>
-                    <div style={{width:'40%', textAlign:'center', marginTop:'60px'}}>
+                    <div className='image-susc-footer' style={{ flex: '1 1 40%', textAlign: 'center', minWidth: '300px' }}>
                         <label className="roboto-bold p-color">Suscribete a nuestro canal de noticias</label>
-                        <div style={{display:'flex', justifyContent:'center'}}>
-                            <input type="email" placeholder="Correo electrónico" className="input-password" style={{width:'60%', height:'40px', backgroundColor:'white', marginTop:'10px'}}/>
-                            <button className="button-submit roboto-bold" 
-                                style={{width:'20%', 
-                                        height:'40px', 
-                                        marginTop:'10px', 
-                                        marginLeft:'10px', 
-                                        fontSize:'20px', 
-                                        backgroundColor: isHoveredCorreo ? 'var(--color6)' : 'var(--color4)',
-                                        cursor:'pointer', 
-                                    }}
-                                    onMouseEnter={() => setIsHoveredCorreo(true)}
-                                    onMouseLeave={() => setIsHoveredCorreo(false)}
+                        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap' }}>
+                            <input
+                                type="email"
+                                placeholder="Correo electrónico"
+                                className="input-password"
+                                style={{ width: '60%', height: '40px', backgroundColor: 'white', marginTop: '10px', minWidth: '200px' }}
+                            />
+                            <button
+                                className="button-submit roboto-bold"
+                                style={{
+                                    width: '20%',
+                                    height: '40px',
+                                    marginTop: '10px',
+                                    marginLeft: '10px',
+                                    fontSize: '20px',
+                                    backgroundColor: isHoveredCorreo ? 'var(--color6)' : 'var(--color4)',
+                                    cursor: 'pointer',
+                                    minWidth: '80px',
+                                }}
+                                onMouseEnter={() => setIsHoveredCorreo(true)}
+                                onMouseLeave={() => setIsHoveredCorreo(false)}
                             >
                                 Enviar
                             </button>
                         </div>
-                        <p className="roboto p-color" style={{fontSize:'12px'}}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
+                        <p className="roboto p-color" style={{ fontSize: '12px' }}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
                     </div>
-                    <div style={{width:'30%', textAlign:'center', marginTop:'60px'}}>
-                        <p className= 'roboto-bold p-color'>Siguenos en:</p>
-                        <div style={{display:'flex', justifyContent:'center'}}>
-                            <img src={facebookImage} alt="Facebook" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
-                            <img src={instagramImage} alt="Instagram" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
-                            <img src={twitterImage} alt="Twitter" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
-                            <img src={youtubeImage} alt="Youtube" style={{width: '30px', height:'30px', marginRight:'10px'}}/>
+                    <div className="responsive-margin" style={{ flex: '1 1 30%', textAlign: 'center', minWidth: '250px' }}>
+                        <p className="roboto-bold p-color">Siguenos en:</p>
+                        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap' }}>
+                            <img src={facebookImage} alt="Facebook" style={{ width: '30px', height: '30px', marginRight: '10px' }} />
+                            <img src={instagramImage} alt="Instagram" style={{ width: '30px', height: '30px', marginRight: '10px' }} />
+                            <img src={twitterImage} alt="Twitter" style={{ width: '30px', height: '30px', marginRight: '10px' }} />
+                            <img src={youtubeImage} alt="Youtube" style={{ width: '30px', height: '30px', marginRight: '10px' }} />
                         </div>
                     </div>
                 </div>
