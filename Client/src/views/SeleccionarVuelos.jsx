@@ -7,8 +7,6 @@ const SeleccionarVuelos = () => {
     const location = useLocation();
     const { data, busqueda } = location.state || {};
 
-    console.log(busqueda.ciudadOrigen, busqueda.ciudadDestino, busqueda.fecha);
-
     return (
         <div className="seleccionar-vuelos">
             {data ? (

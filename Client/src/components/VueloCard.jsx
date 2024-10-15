@@ -110,14 +110,24 @@ const VueloCard = ({ vuelo, busqueda }) => {
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} COP`;
         }
     };
-
+    
     return (
         <div className='square'>
-            <div style={{ width: '50%'}}>
-                <p className='roboto-bold' style={{ color: 'var(--blanco)', marginBottom: '10px', marginTop: '0px', textAlign: 'left', marginLeft: '5%', padding: '10px' }}>
+            <div className='image-container' style={{ 
+                width: '50%',
+                position: 'relative', // Asegura que los elementos internos estén posicionados correctamente
+                backgroundImage: `
+                    url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png), 
+                    url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
+                backgroundSize: '50% 100%, 50% 100%',
+                backgroundPosition: 'left, right',
+                backgroundRepeat: 'no-repeat',
+                borderRadius: '10px',
+                }}>
+                <p className='roboto-bold content' style={{ color: 'var(--blanco)', marginBottom: '10px', marginTop: '0px', textAlign: 'left', marginLeft: '5%', padding: '10px' }}>
                     {"Vuelo " + vuelo.tipoVuelo}
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+                <div className='content' style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
                     <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px'}}>
                         <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '14px', textAlign: 'left', marginLeft: '5%', paddingLeft: '10px', paddingBottom:'0px', marginBottom:'0px'}}>
                             {vuelo.hora.split(':').slice(0, 2).join(':')}
@@ -146,21 +156,21 @@ const VueloCard = ({ vuelo, busqueda }) => {
                 </div>
             </div>
             <div style={{width:'30%'}}>
-                <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'cecenter', marginBottom: '0px', marginTop: '45px', paddingBottom:'0px', marginBottom:'0px'  }}>
+                <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'cecenter', marginTop: '45px', paddingBottom:'0px', marginBottom:'0px'  }}>
                     Precio
                 </p>
                 <div style={{display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center'}}>
-                    <p className='roboto' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginBottom: '0px', marginTop: '0px', paddingBottom:'0px', marginBottom:'0px'  }}>
+                    <p className='roboto' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '0px', paddingBottom:'0px', marginBottom:'0px'  }}>
                         {handlePrice()}
                     </p>
                 </div>
             </div>
             <div style={{width:'20%'}}>
-                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginBottom: '0px', marginTop: '15px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
+                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '15px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
                     Reservar
                     <img src={clockImage} alt='Clock' style={{ width: '20px', marginLeft: '5px' }} />
                 </button>
-                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginBottom: '0px', marginTop: '10px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
+                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '10px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
                     Comprar
                     <img src={shopImage} alt='Shop' style={{ width: '20px', marginLeft: '5px' }} />
                 </button>
