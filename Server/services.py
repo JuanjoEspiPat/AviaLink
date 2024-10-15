@@ -561,17 +561,23 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
             if datos.fecha_ida > datos.fecha_vuelta:
                 raise HTTPException(status_code=400, detail="La fecha de ida no puede ser mayor a la de vuelta")
         consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
-        if datos.tipo_trayecto == "Ida y vuelta":
-            if not datos.fecha_vuelta:
-                raise HTTPException(status_code=400, detail="Debe especificar la fecha de vuelta")
+    if datos.tipo_trayecto == "Ida y vuelta":
+        if not datos.fecha_vuelta:
             if datos.ciudadOrigen and datos.ciudadDestino:
                 consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
-                    _models.Vuelo.fecha == datos.fecha_vuelta,
                     _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
                     _models.Vuelo.ciudadDestino == datos.ciudadOrigen
                 )
                 consulta = consulta.union(consulta_vuelos_regreso)
                 consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
+        if datos.ciudadOrigen and datos.ciudadDestino:
+            consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
+                _models.Vuelo.fecha == datos.fecha_vuelta,
+                _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
+                _models.Vuelo.ciudadDestino == datos.ciudadOrigen
+            )
+            consulta = consulta.union(consulta_vuelos_regreso)
+            consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
     if datos.tipo_precio in ["Clase económica", "Primera clase"]:
         clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
         consulta = consulta.join(_models.Asiento).filter(
@@ -608,6 +614,11 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
             ).group_by(_models.Vuelo.id).having(
                 func.count(_models.Asiento.id) >= num_pasajeros
             )
+        else:
+            # Si no se especifica el número de pasajeros, simplemente se filtra por asientos disponibles.
+            consulta = consulta.join(_models.Asiento).filter(
+                _models.Asiento.estado == "Disponible"
+            ).group_by(_models.Vuelo.id)
 
     vuelos = consulta.all()
     if len(vuelos) == 0:

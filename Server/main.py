@@ -384,6 +384,11 @@ def obtener_tiempo_vuelo(origen: str, destino: str):
 
     tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
 
+    while not tiempo_vuelo:
+        coords_origen = _services.obtener_coordenadas(origen)
+        coords_destino = _services.obtener_coordenadas(destino)
+        tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
+
     return {
         "tiempo_vuelo_horas": tiempo_vuelo
     }

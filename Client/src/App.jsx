@@ -16,6 +16,7 @@ import CambioUsuarioRoot from './views/CambioUsuarioRoot';
 import Logout from './components/Logout'
 import ListadoAdmin from './views/ListadoAdmin';
 import CrearVuelos from './views/CrearVuelos';
+import SeleccionarVuelo from './views/SeleccionarVuelos';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
@@ -117,6 +118,13 @@ function App() {
               : <Navigate to="/" />
           } 
         />
+        <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
       </Routes>
     </>
   )

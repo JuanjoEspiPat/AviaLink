@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "../styles/Vuelos.css"
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Main = () => {
     const promoImage = "/img/promo.png";
@@ -25,20 +25,24 @@ const Main = () => {
 
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
-    const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+
+    const navigate = useNavigate();
+    const handleNavigate = (result, buscado) => {
+        navigate('/seleccionar-vuelo', { state: { data: result, busqueda: buscado } });
+    };
 
     useEffect(() => {
         // Limpiar campos cuando hay un éxito
         setFormData({
-            ciudadOrigen: "",
-            ciudadDestino: "",
-            fechaIda: "",
-            tipoTrayecto: "",
-            tipoPrecio: "",
-            fechaVuelta: "",
-            numPasajeros: 0
+            ciudadOrigen: null,
+            ciudadDestino: null,
+            fechaIda: null,
+            tipoTrayecto: null,
+            tipoPrecio: null,
+            fechaVuelta: null,
+            numPasajeros: null
         });
 
     }, []);
@@ -133,7 +137,7 @@ const Main = () => {
         
         try {
             if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros) {
-                throw new Error('Por favor, llene algunos de los campos');
+                throw new Error('Por favor, llene alguno de los campos');
             }else{
                 console.log(formData);
                 const response = await fetch('http://localhost:8000/api/buscar_vuelos', {
@@ -150,12 +154,17 @@ const Main = () => {
                         fecha_vuelta: formData.fechaVuelta,
                         num_pasajeros: formData.numPasajeros
                     }) 
-                });               
+                });  
+                
+                if (!response.ok && !formData.tipoTrayecto) {
+                    throw new Error('Por favor, seleccione un tipo de trayecto');
+                } 
                 if (!response.ok) {
                     throw new Error('No se encontraron vuelos');
-                }
+                }   
+
                 const result = await response.json();
-                setData(result); 
+                handleNavigate(result, formData); 
             }
         } catch (error) {
             setError(error.message);

@@ -1,0 +1,14 @@
+.seleccionar-vuelos{
+    text-align: center;
+}
+
+.square{
+    width: 70%;
+    height: 140px;
+    background-color: var(--color1);
+    border-radius: 10px;
+    margin-left: 15%;
+    margin-top: 10px;
+    display: flex; 
+    flex-direction:row;
+}
