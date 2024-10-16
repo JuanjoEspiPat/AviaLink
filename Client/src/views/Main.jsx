@@ -292,53 +292,39 @@ const Main = () => {
                         </div>
                     </div>
                 </div>
-                <div style={{display:'flex', width:'30%'}}>
-                    <div className="field-container-vuelo" style={{width: '50%', marginLeft: '2%'}}>
-                        <div className="field-container-vuelo" style={{width: '40%'}}>
-                            <select
-                                id="numPasajeros"
-                                name="numPasajeros"
-                                onChange={handleChange}
-                                value={formData.numPasajeros}
-                                className="input-password user-black"
-                            >
-                            <option value="0">+</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div className="field-container-vuelo" style={{width: '50%', display:'flex', flexDirection:'column'}}>
-                        <button className="button-submit row roboto-bold button" type="submit" onClick={handleSearch} style={{width:'100%'}}>
+                <div className="search-container">
+                    <select
+                        id="numPasajeros"
+                        name="numPasajeros"
+                        onChange={handleChange}
+                        value={formData.numPasajeros}
+                        className="input-password user-black"
+                    >
+                        <option value="0">+</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                    <button className="roboto-bold button-submit btn-edit-user" type="submit" onClick={handleSearch} style={{marginLeft:'10px'}}>
                             Buscar
-                        </button>
-                        <p className="roboto-bold error-message">{errors.tipoVuelo}</p>
-                    </div> 
+                    </button>
                 </div>
+                <p style={{paddingLeft:'2%'}} className="roboto-bold error-message">{errors.tipoVuelo}</p>
             </div>
+            
             <div className="image-container">
-                <img src={promoImage} alt="Promo" style={{width: '96%', marginLeft:'2%', marginTop: '10px'}} className="promo-image"/>
+                <img src={promoImage} alt="Promo" style={{}} className="promo-image"/>
                 <Link to="/login">
-                    <button className="button-submit" style={{
-                        backgroundColor: isHovered ? 'var(--color5)' : 'var(--blanco)',
-                        cursor:'pointer', 
-                        color: isHovered ? 'var(--blanco)' : 'var(--color5)', 
-                        fontWeight: 'bold',
-                        width: '15%',
-                        position: 'absolute',
-                        top: '85%',
-                        left: '84%',
-                        transform: 'translate(-50%, -50%)'
-                        }}
+                    <button className="button-promo roboto-bold "
                         onMouseEnter={() => setIsHovered(true)}
                         onMouseLeave={() => setIsHovered(false)}
                     >
                         Compra ya
                     </button>
                 </Link>
+            
             </div> 
             <footer className="footer">
                 <div style={{ display: 'flex', flexWrap: 'wrap' }}>

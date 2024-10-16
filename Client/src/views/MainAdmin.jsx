@@ -4,7 +4,7 @@ import RegistroAdmin from "./RegistroAdmin";
 import { fetchData } from "../services/Api";
 
 const MainAdmin = () => {
-    const { tipoUsuario, userData } = useContext(UserContext);
+    const { tipoUsuario, userData, updateUserData} = useContext(UserContext);
     const [registroCompleto, setRegistroCompleto] = useState(true);
 
     useEffect(() => {
@@ -19,6 +19,10 @@ const MainAdmin = () => {
     
         verificarRegistroCompleto();
     }, [userData]);
+
+    useEffect(() => {
+        updateUserData();
+    }, [registroCompleto]);
 
     return (
         <section>
