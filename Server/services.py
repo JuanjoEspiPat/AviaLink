@@ -504,6 +504,10 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
 
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    #Si el vuelo tiene algún asiento reservado o comprado, no se puede editar
+    consulta_asientos_ocupados = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.estado != "Disponible").count()
+    if consulta_asientos_ocupados > 0:
+        raise HTTPException(status_code=400, detail="No se puede editar un vuelo que tenga asientos reservados o comprados")
     if vuelo.estado != "Programado":
         raise HTTPException(status_code=400, detail="No se puede editar un vuelo que no esté programado")
     if (vuelo.fecha == datos.fecha and 
