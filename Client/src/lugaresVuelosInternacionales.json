@@ -2,5 +2,6 @@
     "vuelos_internacionales":{
         "origen": ["Pereira","Bogotá","Medellín","Cali","Cartagena"] ,
         "destino": ["Madrid", "Londres", "New York", "Buenos Aires", "Miami"]
+        
     }
 }
