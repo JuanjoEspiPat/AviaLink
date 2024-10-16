@@ -130,3 +130,17 @@ class SeleccionarVuelo(BaseModel):
     idVuelo: str
     tipoVuelo: str
     numPasajeros: int
+
+# Esquema para comprar tiquetes
+class ComprarTiquetes(BaseModel):
+    idVuelo: str
+    tipoVuelo: str
+    numPasajeros: int
+    clase: str
+
+# Esquema para reservar tiquetes
+class ReservarTiquetes(BaseModel):
+    idVuelo: str
+    tipoVuelo: str
+    numPasajeros: int
+    clase: str

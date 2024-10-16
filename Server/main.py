@@ -405,6 +405,20 @@ def seleccionar_vuelo(datos: _schemas.SeleccionarVuelo,
 def obtener_vuelo(idVuelo: str, db: Session = Depends(_services.get_db)):
     return _services.obtener_vuelo(idVuelo, db)
 
+#Ruta para comprar tiquetes
+@app.post("/api/comprar_tiquetes")
+def comprar_tiquetes(datos: _schemas.ComprarTiquetes, 
+                     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.comprar_tiquetes(datos, usuario, db)
+
+#Ruta para reservar tiquetes
+@app.post("/api/reservar_tiquetes")
+def reservar_tiquetes(datos: _schemas.ReservarTiquetes, 
+                      usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.reservar_tiquetes(datos, usuario, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

@@ -1,9 +1,50 @@
-.container-vuelo {
+.form-vuelo {
     max-width: 600px;
     margin: 0 auto;
     padding: 20px;
 }
 
+.title-vuelo{
+    text-align: center; 
+    color: red;
+}
+
+.field-container-vuelo {
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+    margin-top: 10px;
+}
+
+.label-vuelo{
+    width: 20%;
+}
+
+.control-vuelo{
+    width: 100%;
+}
+
+.field-container-vuelo-fecha{
+    display: flex; 
+    align-items: center; 
+    margin-right: 30%;
+}
+
+.label-vuelo-hora{
+    width: 24%;
+    margin-right: 30%;
+}
+
+.field-container-vuelo-codigo{
+    display: flex; 
+    align-items: center; 
+    margin-right: 20px;
+}
+
+.link_button_reset{
+    color: var(--blanco); 
+    text-decoration: none;
+}
 
 .big-container {
     margin-top: 20px;
@@ -28,12 +69,6 @@
     margin-top:10px;
 }
 
-.field-container-vuelo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-}
 
 .field-container-vuelo-container{
     display: flex; 
@@ -134,6 +169,10 @@
     align-items: center;
 }
 
+.button-reset{
+    margin-left: 30px;
+}
+
 /* Estilos para pantallas pequeñas */
 
 @media screen and (max-width: 1164px) {
@@ -191,9 +230,10 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        margin-top: 10px;
     }
 
-    .label-vuelo-min {
+    .label-vuelo-fecha {
         margin-left: 105px;
     }
 }
