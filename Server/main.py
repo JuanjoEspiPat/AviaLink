@@ -38,6 +38,7 @@ async def startup_event():
     db = next(_services.get_db())  # Usa next para obtener la sesión
     try:
         _services.crear_root(db)  # Llama a la función para crear el usuario root
+        _services.actualizar_estado_vuelos(db)  # Llama a la función para actualizar el estado de los vuelos
     finally:
         db.close()  # Asegúrate de cerrar la sesión al finalizar
 
@@ -354,7 +355,7 @@ async def editar_vuelo(
         raise HTTPException(status_code=500, detail=f"Error inesperado: {str(e)}")
 
 # Ruta para observar los vuelos creados
-@app.get("/api/lista_vuelos", response_model=List[_schemas.CrearVuelo])
+@app.get("/api/lista_vuelos")
 def lista_vuelos(db: Session = Depends(_services.get_db)):
     return _services.obtener_vuelos(db)
 
@@ -363,6 +364,46 @@ def lista_vuelos(db: Session = Depends(_services.get_db)):
 def buscar_vuelos(datos: _schemas.BuscarVuelo, 
                   db: Session = Depends(_services.get_db)):
     return _services.buscar_vuelos(datos, db)
+
+# Ruta para devolver el número de vuelos actuales
+@app.get("/api/numero_vuelos")
+def numero_vuelos(db: Session = Depends(_services.get_db)):
+    return _services.numero_vuelos(db)
+
+#Ruta para llamar a la api de calculo de tiempo de vuelo
+@app.get("/api/tiempo-vuelo")
+def obtener_tiempo_vuelo(origen: str, destino: str):
+    coords_origen = _services.obtener_coordenadas(origen)
+    coords_destino = _services.obtener_coordenadas(destino)
+
+    if not coords_origen:
+        raise HTTPException(status_code=404, detail=f"Ciudad origen '{origen}' no encontrada.")
+    if not coords_destino:
+        raise HTTPException(status_code=404, detail=f"Ciudad destino '{destino}' no encontrada.")
+    if coords_origen == coords_destino:
+        raise HTTPException(status_code=400, detail="El origen y el destino no pueden ser iguales.")
+
+    tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
+
+    while not tiempo_vuelo:
+        coords_origen = _services.obtener_coordenadas(origen)
+        coords_destino = _services.obtener_coordenadas(destino)
+        tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
+
+    return {
+        "tiempo_vuelo_horas": tiempo_vuelo
+    }
+
+#Ruta para que un cliente o visitante pueda seleccionar un vuelo
+@app.post("/api/seleccionar_vuelo")
+def seleccionar_vuelo(datos: _schemas.SeleccionarVuelo, 
+                      db: Session = Depends(_services.get_db)):
+    return _services.seleccionar_vuelo(datos, db)
+
+#Ruta para obtener un vuelo específico
+@app.get("/api/vuelo/{idVuelo}")
+def obtener_vuelo(idVuelo: str, db: Session = Depends(_services.get_db)):
+    return _services.obtener_vuelo(idVuelo, db)
 
 # Ruta principal
 @app.get("/api")

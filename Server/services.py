@@ -12,9 +12,12 @@ from cloudinary.uploader import upload
 from typing import List
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 import smtplib
+from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sqlalchemy import func
+from geopy.geocoders import Nominatim
+from geopy.distance import geodesic
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -502,6 +505,10 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
 
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    #Si el vuelo tiene algún asiento reservado o comprado, no se puede editar
+    consulta_asientos_ocupados = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.estado != "Disponible").count()
+    if consulta_asientos_ocupados > 0:
+        raise HTTPException(status_code=400, detail="No se puede editar un vuelo que tenga asientos reservados o comprados")
     if vuelo.estado != "Programado":
         raise HTTPException(status_code=400, detail="No se puede editar un vuelo que no esté programado")
     if (vuelo.fecha == datos.fecha and 
@@ -541,13 +548,15 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
     
 # Observar la lista de vuelos creados
 def obtener_vuelos(db: Session):
-    vuelos = db.query(_models.Vuelo).all()
+    vuelos = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado").all()
+    if len(vuelos) == 0:
+        raise HTTPException(status_code=404, detail="No se encontraron vuelos programados")
     return vuelos
 
 # Buscar un vuelo
 def buscar_vuelos(datos = _schemas.BuscarVuelo,
                  db: Session = Depends(get_db)):
-    consulta = db.query(_models.Vuelo)
+    consulta = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado")
     if datos.tipo_trayecto == None:
         raise HTTPException(status_code=400, detail="Debe especificar el tipo de trayecto")
     if datos.ciudadOrigen:
@@ -559,17 +568,23 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
             if datos.fecha_ida > datos.fecha_vuelta:
                 raise HTTPException(status_code=400, detail="La fecha de ida no puede ser mayor a la de vuelta")
         consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
-        if datos.tipo_trayecto == "Ida y vuelta":
-            if not datos.fecha_vuelta:
-                raise HTTPException(status_code=400, detail="Debe especificar la fecha de vuelta")
+    if datos.tipo_trayecto == "Ida y vuelta":
+        if not datos.fecha_vuelta:
             if datos.ciudadOrigen and datos.ciudadDestino:
                 consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
-                    _models.Vuelo.fecha == datos.fecha_vuelta,
                     _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
                     _models.Vuelo.ciudadDestino == datos.ciudadOrigen
                 )
                 consulta = consulta.union(consulta_vuelos_regreso)
                 consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
+        if datos.ciudadOrigen and datos.ciudadDestino:
+            consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
+                _models.Vuelo.fecha == datos.fecha_vuelta,
+                _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
+                _models.Vuelo.ciudadDestino == datos.ciudadOrigen
+            )
+            consulta = consulta.union(consulta_vuelos_regreso)
+            consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
     if datos.tipo_precio in ["Clase económica", "Primera clase"]:
         clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
         consulta = consulta.join(_models.Asiento).filter(
@@ -606,6 +621,11 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
             ).group_by(_models.Vuelo.id).having(
                 func.count(_models.Asiento.id) >= num_pasajeros
             )
+        else:
+            # Si no se especifica el número de pasajeros, simplemente se filtra por asientos disponibles.
+            consulta = consulta.join(_models.Asiento).filter(
+                _models.Asiento.estado == "Disponible"
+            ).group_by(_models.Vuelo.id)
 
     vuelos = consulta.all()
     if len(vuelos) == 0:
@@ -614,4 +634,74 @@ def buscar_vuelos(datos = _schemas.BuscarVuelo,
     return vuelos
 
 
+# Número de vuelos
+def numero_vuelos(db: Session):
+    cantidad_vuelos = db.query(_models.Vuelo).count()
+    return {"codigoVuelo": f"VUELO-{cantidad_vuelos+1}"}
 
+
+# Velocidad promedio de un avión comercial (en km/h)
+VELOCIDAD_PROMEDIO_AVION = 900
+geolocator = Nominatim(user_agent="flight_time_calculator")
+
+# Obtener las coordenadas de una ciudad
+def obtener_coordenadas(ciudad: str):
+    """
+    Devuelve las coordenadas de una ciudad usando el servicio de geopy.
+    """
+    location = geolocator.geocode(ciudad)
+    if location:
+        return (location.latitude, location.longitude)
+    else:
+        return None
+
+# Calcular la distancia entre dos coordenadas
+def calcular_tiempo_vuelo(origen_coords, destino_coords):
+    """
+    Calcula el tiempo de vuelo basado en la distancia entre dos coordenadas.
+    """
+    distancia = geodesic(origen_coords, destino_coords).kilometers
+    tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
+    return round(tiempo_vuelo, 2)
+
+#Seleccionar un vuelo
+def seleccionar_vuelo(vuelo: _schemas.SeleccionarVuelo, db: Session = Depends(get_db)):
+    vuelo_db = db.query(_models.Vuelo).filter(_models.Vuelo.id == vuelo.idVuelo).first()
+    
+    if vuelo_db is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    if vuelo.tipoVuelo == "ClaseEconomica":
+        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "ClaseEconomica", _models.Asiento.estado == "Disponible").count()
+    else:
+        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "PrimeraClase", _models.Asiento.estado == "Disponible").count()
+    
+    if asientos_disponibles < vuelo.numPasajeros:
+        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
+    
+    origen_coords = obtener_coordenadas(vuelo_db.ciudadOrigen)
+    destino_coords = obtener_coordenadas(vuelo_db.ciudadDestino)
+    
+    tiempo_vuelo = calcular_tiempo_vuelo(origen_coords, destino_coords)
+    
+    return {"vuelo": vuelo_db, "tiempoVuelo": tiempo_vuelo}
+
+# Obtener un vuelo
+def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
+    
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    return vuelo
+
+# Actualizar el estado de los vuelos
+def actualizar_estado_vuelos(db: Session):
+    vuelos = db.query(_models.Vuelo).all()
+    
+    for vuelo in vuelos:
+        if vuelo.fecha < datetime.now().date():
+            vuelo.estado = "Realizado"
+    
+    db.commit()
+    return {"detail": "Estados de los vuelos actualizados correctamente"}

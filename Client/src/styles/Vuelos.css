@@ -1,0 +1,148 @@
+.container-vuelo {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+
+.big-container {
+    margin-top: 20px;
+    margin-left: 2%;
+    margin-right: 2%;
+    display: flex; 
+    align-items: center; 
+    background-color: var(--color3);
+    border-radius: 10px;
+    border: 2px solid var(--color5);
+    flex-wrap: wrap;
+}
+
+.sticky-div {
+    position: sticky;
+    top: 10px; /* El `div` se mantendrá a 10px del borde superior de la ventana */
+    z-index: 100; /* Asegúrate de que esté por encima de otros elementos si es necesario */
+}
+
+.big-container-container{
+    width:65%; 
+    margin-top:10px;
+}
+
+.field-container-vuelo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.field-container-vuelo-container{
+    display: flex; 
+    flex-direction:column;
+    align-items:center;
+    width: 33.3%;
+}
+
+.button-submit-vuelo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color4);
+    color: var(--blanco);
+    border: none;
+    padding: 10px 0px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 25px;
+    text-decoration: none;
+}
+
+.button-submit-vuelo:hover {
+    background-color: var(--color6);
+    transition: background-color 0.35s; 
+}
+
+
+.form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.image-container {
+    position: relative; /* Establece el contenedor como relativo */
+}
+
+.promo-image {
+    height: auto; /* Mantiene la proporción de la imagen */
+}
+
+.user-black {
+    max-width: 100px; /* Ajusta el tamaño máximo */
+    width: 100%; /* Se ajusta al ancho del contenedor */
+    height: 40px;
+    background-image: url('/icons/user_black.svg');
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    background-color: white; 
+}
+
+.footer {
+    background-color: var(--color5);
+    border-top: 1px solid var(--blanco);
+}
+
+.p-color {
+    color: var(--blanco);
+}
+
+.responsive-margin{
+    margin-top: 60px;
+}
+
+.image-susc-footer{
+    margin-top: 60px;
+}
+
+/* Estilos para pantallas pequeñas */
+@media screen and (max-width: 768px) {
+    .big-container {
+        flex-direction: column; /* Cambia la dirección del flex a columna */
+        align-items: center; /* Centrar los elementos */
+        align-self: center;
+    }
+
+    .big-container-container {
+        width: auto;
+    }
+    
+    .user-black {
+        width: 100%;
+    }
+
+    .footer-div {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .responsive-margin {
+        margin-top: 0px; /* Ajusta este valor según sea necesario */
+        margin-bottom: 20px;
+    }
+
+    .image-susc-footer{
+        margin-top: 30px;
+    }
+
+    .field-container-fecha-hora{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .label-vuelo-min {
+        margin-left: 105px;
+    }
+}

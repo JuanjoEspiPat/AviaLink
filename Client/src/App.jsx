@@ -15,6 +15,10 @@ import CambioPasswordRoot from './views/CambioPasswordRoot';
 import CambioUsuarioRoot from './views/CambioUsuarioRoot';
 import Logout from './components/Logout'
 import ListadoAdmin from './views/ListadoAdmin';
+import CrearVuelos from './views/CrearVuelos';
+import SeleccionarVuelo from './views/SeleccionarVuelos';
+import { GestionarVuelos } from './views/GestionarVuelos';
+import EditarVuelos from './views/EditarVuelos';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
@@ -108,9 +112,32 @@ function App() {
               : '/'
             } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
+        <Route 
+          path="/crear-vuelos" 
+          element={
+            token && tipoUsuario === 'Administrador' 
+              ? <CrearVuelos /> 
+              : <Navigate to="/" />
+          } 
+        />
+        <Route 
+          path="/gestion_vuelos" 
+          element={
+            token && tipoUsuario === 'Administrador' 
+              ? <GestionarVuelos /> 
+              : <Navigate to="/" />
+          }
+        />
+        <Route path='/EditarVuelos' element={token && tipoUsuario === 'Administrador' ? <EditarVuelos /> : <Navigate to="/" />}/>
+        <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
       </Routes>
     </>
   )
 }
-
 export default App
