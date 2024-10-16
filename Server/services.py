@@ -12,6 +12,7 @@ from cloudinary.uploader import upload
 from typing import List
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 import smtplib
+from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sqlalchemy import func
@@ -547,7 +548,9 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
     
 # Observar la lista de vuelos creados
 def obtener_vuelos(db: Session):
-    vuelos = db.query(_models.Vuelo).all()
+    vuelos = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado").all()
+    if len(vuelos) == 0:
+        raise HTTPException(status_code=404, detail="No se encontraron vuelos programados")
     return vuelos
 
 # Buscar un vuelo
@@ -691,3 +694,14 @@ def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
     
     return vuelo
+
+# Actualizar el estado de los vuelos
+def actualizar_estado_vuelos(db: Session):
+    vuelos = db.query(_models.Vuelo).all()
+    
+    for vuelo in vuelos:
+        if vuelo.fecha < datetime.now().date():
+            vuelo.estado = "Realizado"
+    
+    db.commit()
+    return {"detail": "Estados de los vuelos actualizados correctamente"}

@@ -38,6 +38,7 @@ async def startup_event():
     db = next(_services.get_db())  # Usa next para obtener la sesión
     try:
         _services.crear_root(db)  # Llama a la función para crear el usuario root
+        _services.actualizar_estado_vuelos(db)  # Llama a la función para actualizar el estado de los vuelos
     finally:
         db.close()  # Asegúrate de cerrar la sesión al finalizar
 
