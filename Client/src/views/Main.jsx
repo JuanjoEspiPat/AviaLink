@@ -23,9 +23,18 @@ const Main = () => {
         numPasajeros: 0
     });
 
+    const [errors, setErrors] = useState({
+        ciudadOrigen: "",
+        ciudadDestino: "",
+        fechaIda: "",
+        tipoTrayecto: "",
+        tipoPrecio: "",
+        fechaVuelta: "",
+        numPasajeros: ""
+    });
+
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
     const navigate = useNavigate();
@@ -132,14 +141,12 @@ const Main = () => {
     }, [formData]);
 
     const handleSearch = async () => {
-        setLoading(true); 
         setError(null); 
-        
-        try {
-            if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros) {
-                throw new Error('Por favor, llene alguno de los campos');
-            }else{
-                console.log(formData);
+    
+        if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros) {
+            setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, llene alguno de los campos" }));
+        } else {
+            try {
                 const response = await fetch('http://localhost:8000/api/buscar_vuelos', {
                     method: 'POST', 
                     headers: {
@@ -153,25 +160,37 @@ const Main = () => {
                         tipo_precio: formData.tipoPrecio,
                         fecha_vuelta: formData.fechaVuelta,
                         num_pasajeros: formData.numPasajeros
-                    }) 
-                });  
-                
-                if (!response.ok && !formData.tipoTrayecto) {
-                    throw new Error('Por favor, seleccione un tipo de trayecto');
-                } 
+                    })
+                });
+    
+                // Si la respuesta no es exitosa, lanza un error para que sea capturado en el catch.
                 if (!response.ok) {
-                    throw new Error('No se encontraron vuelos');
-                }   
-
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Error desconocido');
+                }
+    
                 const result = await response.json();
                 handleNavigate(result, formData); 
+            } catch (error) {
+                const errorMessage = error.message || 'Ocurrió un error al buscar los vuelos';
+                
+                if (errorMessage === 'Debe especificar el tipo de trayecto') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione un tipo de trayecto" }));
+                } else if (errorMessage === 'La fecha de ida no puede ser mayor a la de vuelta') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se puede seleccionar una fecha de vuelta anterior a la de ida" }));
+                } else if (errorMessage === 'El número de pasajeros debe ser al menos 1') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Debe seleccionar al menos un pasajero" }));
+                } else if (errorMessage === 'El número de pasajeros debe ser un número entero') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Hubo un error con el número de pasajeros" }));
+                } else if (errorMessage === 'No se encontraron vuelos') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se encontraron vuelos disponibles" }));
+                } else {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: errorMessage }));
+                }
             }
-        } catch (error) {
-            setError(error.message);
-        } finally {
-            setLoading(false); 
-        }
+        } 
     };
+    
 
     return (
         <div style={{display:'flex', flexDirection:'column'}}>
@@ -296,8 +315,7 @@ const Main = () => {
                         <button className="button-submit row roboto-bold button" type="submit" onClick={handleSearch} style={{width:'100%'}}>
                             Buscar
                         </button>
-                        {loading && <p>Cargando...</p>}
-                        {error && <p>{error}</p>}
+                        <p className="roboto-bold error-message">{errors.tipoVuelo}</p>
                     </div> 
                 </div>
             </div>

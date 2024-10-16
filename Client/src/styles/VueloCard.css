@@ -14,13 +14,13 @@
     filter: brightness(0.9); 
 }
 
-.image-container {
+.image-container-card {
     position: relative;
     width: 100%;
     height: 100%; /* Asegúrate de que esto se ajuste al tamaño que necesites */
 }
 
-.image-container::before {
+.image-container-card::before {
     content: '';
     position: absolute;
     top: 0;

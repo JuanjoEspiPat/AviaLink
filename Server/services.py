@@ -556,7 +556,7 @@ def obtener_vuelos(db: Session):
 # Buscar un vuelo
 def buscar_vuelos(datos = _schemas.BuscarVuelo,
                  db: Session = Depends(get_db)):
-    consulta = db.query(_models.Vuelo)
+    consulta = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado")
     if datos.tipo_trayecto == None:
         raise HTTPException(status_code=400, detail="Debe especificar el tipo de trayecto")
     if datos.ciudadOrigen:

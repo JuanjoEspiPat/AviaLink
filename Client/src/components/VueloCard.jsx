@@ -113,7 +113,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
     
     return (
         <div className='square'>
-            <div className='image-container' style={{ 
+            <div className='image-container-card' style={{ 
                 width: '50%',
                 position: 'relative', // Asegura que los elementos internos estén posicionados correctamente
                 backgroundImage: `

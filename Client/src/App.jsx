@@ -18,6 +18,7 @@ import ListadoAdmin from './views/ListadoAdmin';
 import CrearVuelos from './views/CrearVuelos';
 import SeleccionarVuelo from './views/SeleccionarVuelos';
 import { GestionarVuelos } from './views/GestionarVuelos';
+import EditarVuelos from './views/EditarVuelos';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
@@ -127,6 +128,7 @@ function App() {
               : <Navigate to="/" />
           }
         />
+        <Route path='/EditarVuelos' element={token && tipoUsuario === 'Administrador' ? <EditarVuelos /> : <Navigate to="/" />}/>
         <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
