@@ -1,0 +1,36 @@
+.section-gestion-vuelos{
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    margin: 0 auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.container-gestion-vuelos{
+    width: 100%;
+}
+
+.acciones-vuelo{
+    display: flex;
+}
+
+.button-vuelo-opcion{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50px;
+    margin-left: 5px;
+}
+
+.button-vuelo-opcion img{
+    width: 35px;
+    margin: 0px;
+    padding: 0px;
+}
+
+@media screen and (max-width: 1604px) {
+    .section-gestion-vuelos{
+        width: 98%;
+    }
+}
