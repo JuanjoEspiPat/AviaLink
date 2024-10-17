@@ -141,3 +141,13 @@ export const deleteImage = async(id) => {
         throw error;
     }
 }
+
+export const getVuelo = async(id) => {
+    try {
+        const response = await axios.get(`${API_URL}/api/vuelo/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error getting user:", error);
+        throw error;
+    }
+}
