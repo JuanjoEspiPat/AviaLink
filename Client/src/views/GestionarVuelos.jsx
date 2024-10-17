@@ -72,8 +72,6 @@ const columns = [
 export default function GestionarVuelos() {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [showDeleteAlert, setShowDeleteAlert] = useState(false);
-    const [vueloToDelete, setVueloToDelete] = useState(null);
     const [vuelos, setVuelos] = useState([]);
 
     useEffect(() => {
@@ -97,13 +95,9 @@ export default function GestionarVuelos() {
             <Link to={`/editar_vuelos?id=${vuelo.id}`} className="roboto-bold button-vuelo-opcion btn-cancel button-submit">
               <img src="icons/edit.svg" alt="editar" />
             </Link>
-            <button 
-              type="button"
-              onClick={() => handleDelete(vuelo.id)}
-              className="roboto-bold button-vuelo-opcion button-submit"
-            >
+            <Link to={`/cancelar_vuelo?id=${vuelo.id}`} className="roboto-bold button-vuelo-opcion button-submit">
               <img src="icons/trash.svg" alt="borrar" />
-            </button>
+            </Link>
           </div>
         )
       }));
@@ -116,15 +110,6 @@ export default function GestionarVuelos() {
         setRowsPerPage(+event.target.value);
         setPage(0);
     };
-
-    const handleDelete = (idVuelo) => {
-        setVueloToDelete(idVuelo);
-        setShowDeleteAlert(true);
-    };
-
-    const confirmDelete = async () => {
-        console.log('Vuelo a cancelar', vueloToDelete);
-      };
 
     return (
         <section className="section-gestion-vuelos">
@@ -182,13 +167,6 @@ export default function GestionarVuelos() {
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Paper>
-            {showDeleteAlert && (
-            <Alertas
-                mensaje={`¿Estás seguro de que quieres cancelar el vuelo ${vueloToDelete}?`}
-                onConfirm={confirmDelete}
-                onCancel={() => setShowDeleteAlert(false)}
-            />
-            )}
         </section>
     );
-    }
+}

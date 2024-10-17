@@ -24,6 +24,7 @@ import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
 import MainAdmin from './views/MainAdmin';
 import { fetchData } from './services/Api';
+import CancelarVuelo from './views/CancelarVuelos';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -129,6 +130,7 @@ function App() {
           }
         />
         <Route path='/editar_vuelos' element={token && tipoUsuario === 'Administrador' ? <EditarVuelos /> : <Navigate to="/" />}/>
+        <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' ? <CancelarVuelo /> : <Navigate to="/" />}/>
         <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
