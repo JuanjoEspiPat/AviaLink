@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import '../styles/VueloCard.css';
+import Grid from '@mui/material/Grid2';
 
 const VueloCard = ({ vuelo, busqueda }) => {
     const rutaImage = '/icons/Ruta.png';
@@ -112,70 +113,66 @@ const VueloCard = ({ vuelo, busqueda }) => {
     };
     
     return (
-        <div className='square'>
-            <div className='image-container-card' style={{ 
-                width: '50%',
-                position: 'relative', // Asegura que los elementos internos estén posicionados correctamente
-                backgroundImage: `
-                    url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png), 
-                    url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
-                backgroundSize: '50% 100%, 50% 100%',
-                backgroundPosition: 'left, right',
-                backgroundRepeat: 'no-repeat',
-                borderRadius: '10px',
-                }}>
-                <p className='roboto-bold content' style={{ color: 'var(--blanco)', marginBottom: '10px', marginTop: '0px', textAlign: 'left', marginLeft: '5%', padding: '10px' }}>
-                    {"Vuelo " + vuelo.tipoVuelo}
-                </p>
-                <div className='content' style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
-                    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px'}}>
-                        <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '14px', textAlign: 'left', marginLeft: '5%', paddingLeft: '10px', paddingBottom:'0px', marginBottom:'0px'}}>
-                            {vuelo.hora.split(':').slice(0, 2).join(':')}
-                        </p>
-                        <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '14px', textAlign: 'left', marginLeft: '5%', paddingLeft: '10px', paddingTop:'0px', marginTop:'0px' }}>
-                            {ciudades[vuelo.ciudadOrigen]}
-                        </p>
-                    </div>
-                    <div style={{display:'flex', flexDirection:'column', width:'80%'}}>
-                        <p style={{margin:'0px', color:'var(--blanco)', fontSize:'12px'}}>
-                            {busqueda.tipoTrayecto}
-                        </p>
-                        <img src={rutaImage} alt='Ruta' style={{ width: '100%' }} />
-                        <p style={{margin:'0px', color:'var(--blanco)', fontSize:'12px'}}>
-                            {`${tiempoVuelo.split(':')[0]}h ${parseInt(tiempoVuelo.split(':')[1], 10)}m`}
-                        </p>
-                    </div>
-                    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px'}}>
-                        <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '14px', textAlign: 'left', marginLeft: '0%', paddingLeft: '10px', paddingBottom:'0px', marginBottom:'0px' }}>
-                            {obtenerHoraLlegada()}
-                        </p>
-                        <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '14px', textAlign: 'left', marginLeft: '5%', paddingLeft: '10px', paddingTop:'0px', marginTop:'0px' }}>
-                            {ciudades[vuelo.ciudadDestino]}
-                        </p>
+        <Grid className='square' container rowSpacing={1} columnSpacing={1}>
+            <Grid size={{ xs: 8, md: 6 }}>
+                <div className='image-container-card' style={{ 
+                    backgroundImage: `
+                        url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png), 
+                        url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
+                    }}>
+                    <p className='roboto-bold content vuelo-tipo'>
+                        {"Vuelo " + vuelo.tipoVuelo}
+                    </p>
+                    <div className='content vuelo-info'>
+                        <div className='vuelo-ciudad'>
+                            <p className='roboto-bold vuelo-hora'>
+                                {vuelo.hora.split(':').slice(0, 2).join(':')}
+                            </p>
+                            <p className='roboto-bold vuelo-codigo'>
+                                {ciudades[vuelo.ciudadOrigen]}
+                            </p>
+                        </div>
+                        <div className='vuelo-ruta'>
+                            <p className='vuelo-trayecto'>
+                                {busqueda.tipoTrayecto}
+                            </p>
+                            <img src={rutaImage} alt='Ruta' className='ruta-imagen' />
+                            <p className='vuelo-duracion'>
+                                {`${tiempoVuelo.split(':')[0]}h ${parseInt(tiempoVuelo.split(':')[1], 10)}m`}
+                            </p>
+                        </div>
+                        <div className='vuelo-ciudad'>
+                            <p className='roboto-bold vuelo-hora'>
+                                {obtenerHoraLlegada()}
+                            </p>
+                            <p className='roboto-bold vuelo-codigo'>
+                                {ciudades[vuelo.ciudadDestino]}
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div style={{width:'30%'}}>
-                <p className='roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'cecenter', marginTop: '45px', paddingBottom:'0px', marginBottom:'0px'  }}>
+            </Grid>
+            <Grid size={{ xs: 3.9, md: 3 }} className='vuelo-precio'>
+                <p className='roboto-bold precio-titulo'>
                     Precio
                 </p>
-                <div style={{display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center'}}>
-                    <p className='roboto' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '0px', paddingBottom:'0px', marginBottom:'0px'  }}>
+                <div className='precio-valor'>
+                    <p className='roboto precio-monto'>
                         {handlePrice()}
                     </p>
                 </div>
-            </div>
-            <div style={{width:'20%'}}>
-                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '15px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+                <button className='button-card-vuelos button-submit roboto-bold'>
                     Reservar
-                    <img src={clockImage} alt='Clock' style={{ width: '20px', marginLeft: '5px' }} />
+                    <img src={clockImage} alt='Clock' className='button-icon' />
                 </button>
-                <button className='button-submit roboto-bold' style={{ color: 'var(--blanco)', fontSize: '20px', textAlign: 'center', marginTop: '10px', marginBottom:'0px', borderRadius:'5px', marginLeft:'20%'}}>
+                <button className='button-card-vuelos button-submit roboto-bold'>
                     Comprar
-                    <img src={shopImage} alt='Shop' style={{ width: '20px', marginLeft: '5px' }} />
+                    <img src={shopImage} alt='Shop' className='button-icon' />
                 </button>
-            </div>
-        </div>
+            </Grid>
+        </Grid>
     );
 };
 

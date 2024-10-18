@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "../styles/Vuelos.css"
 import { Link, useNavigate } from 'react-router-dom';
 
+
 const Main = () => {
     const promoImage = "/img/promo.png";
     const logoImage = "/icons/logo.png";
@@ -39,7 +40,7 @@ const Main = () => {
 
     const navigate = useNavigate();
     const handleNavigate = (result, buscado) => {
-        navigate('/seleccionar-vuelo', { state: { data: result, busqueda: buscado } });
+        navigate('/seleccionar_vuelo', { state: { data: result, busqueda: buscado } });
     };
 
     useEffect(() => {

@@ -131,7 +131,7 @@ function App() {
         />
         <Route path='/editar_vuelos' element={token && tipoUsuario === 'Administrador' ? <EditarVuelos /> : <Navigate to="/" />}/>
         <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' ? <CancelarVuelo /> : <Navigate to="/" />}/>
-        <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
+        <Route path="/seleccionar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 

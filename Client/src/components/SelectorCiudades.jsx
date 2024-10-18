@@ -5,9 +5,22 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { InputsSelectsStyles } from '../styles/inputsSelects';
 import { getCities, getState, getCountries, getToken } from '../services/CiudadesMundo';
 
+const TOKEN_KEY = 'citySelector_token';
+const TOKEN_EXPIRY_KEY = 'citySelector_tokenExpiry';
+
+const getStoredTokenInfo = () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const expiryTimestamp = localStorage.getItem(TOKEN_EXPIRY_KEY);
+  return { token, expiryTimestamp: expiryTimestamp ? parseInt(expiryTimestamp, 10) : null };
+};
+
+const storeTokenInfo = (token, expiryTimestamp) => {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(TOKEN_EXPIRY_KEY, expiryTimestamp.toString());
+};
+
 export default function SelectorCiudades({ setLugarNacimiento, lugarNacimiento = '', disabledSelector = false }) {
     const [token, setToken] = useState(null);
-    const [dateToken, setDateToken] = useState(null);
     const [cities, setCities] = useState([]);
     const [countries, setCountries] = useState([]);
     const [states, setStates] = useState([]);
@@ -20,13 +33,26 @@ export default function SelectorCiudades({ setLugarNacimiento, lugarNacimiento =
     const [initialLoad, setInitialLoad] = useState(true);
 
     useEffect(() => {
-        if (dateToken === null || new Date().getTime() - dateToken > 86400000) {
-            getToken().then(token => {
-                setToken(token);
-                setDateToken(new Date().getTime());
-            });
-        }
-    }, [dateToken]);
+        const fetchToken = async () => {
+            const { token: storedToken, expiryTimestamp } = getStoredTokenInfo();
+            const now = new Date().getTime();
+
+            if (!storedToken || !expiryTimestamp || now >= expiryTimestamp) {
+                try {
+                    const newToken = await getToken();
+                    const newExpiryTimestamp = now + 24 * 60 * 60 * 1000; // 24 hours from now
+                    storeTokenInfo(newToken, newExpiryTimestamp);
+                    setToken(newToken);
+                } catch (error) {
+                    console.error('Error fetching token:', error);
+                }
+            } else {
+                setToken(storedToken);
+            }
+        };
+
+        fetchToken();
+    }, []);
 
     useEffect(() => {
         if (token && countries.length === 0) {
