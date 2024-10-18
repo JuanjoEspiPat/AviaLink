@@ -6,7 +6,7 @@ import { fetchBuscarVuelos } from "../services/Api";
 
 
 const Main = () => {
-    const promoImage = "/img/promo.png";
+    const promoImage = "/img/promo.svg";
     const logoImage = "/icons/logo.png";
     const facebookImage = "/icons/facebook.png";
     const instagramImage = "/icons/instagram.png";

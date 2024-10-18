@@ -22,7 +22,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
                 const minutos = Math.round((tiempoEnHoras - horas) * 60);
                 return `${horas}:${minutos.toString().padStart(2, '0')}`;
             };
-
+            setTimeout(50);
             setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
         } catch (error) {
             console.error("Error al obtener el tiempo de vuelo:", error);
@@ -78,7 +78,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
             <Grid size={{ xs: 12, md: 6 }}>
                 <div className='image-container-card' style={{ 
                     backgroundImage: `
-                        url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png), 
+                        url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png),
                         url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
                     }}>
                     <p className='roboto-bold content vuelo-tipo'>

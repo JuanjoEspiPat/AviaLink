@@ -25,7 +25,8 @@
 }
 
 .button-card-vuelos{
-    margin: 10px auto;
+    margin-bottom: 10px;
+    margin-right: 10px;
 }
 
 .square{
@@ -45,7 +46,11 @@
     background-position: left, right;
     background-repeat: no-repeat;
     border-radius: 10px;
+    box-shadow: 0px 1px 42px 7px var(--color2) inset;
+    -webkit-box-shadow: 0px 1px 42px 7px var(--color2) inset;
+    -moz-box-shadow: 0px 1px 42px 7px var(--color2) inset;
 }
+
 
 .image-container-card::before {
     content: '';
@@ -216,6 +221,7 @@
 
     .button-card-vuelos{
         font-size: 18px;
+        margin-right: 10px;
     }
 
     .button-icon{
@@ -228,5 +234,12 @@
 
     .precio-tipo{
         font-size: 12px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+
+    .button-card-vuelos {
+        width: 90%;
     }
 }
