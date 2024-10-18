@@ -1,10 +1,11 @@
-import { useContext, useState, useEffect } from "react";
-import { UserContext } from "../context/UserContext";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom"; 
 import { postDataWithToken } from "../services/Api";
 import Alertas from "../components/Alertas";
 import ciudadesJSON from '../lugaresVuelosNacionales.json';
 import ciudadesIJSON from '../lugaresVuelosInternacionales.json';
+import { fetchTiempoVuelo } from "../services/Api";
+import { fetchCodigoVuelo } from "../services/Api";
 import "../styles/Vuelos.css";
 
 const CrearVuelos = () => {
@@ -29,31 +30,12 @@ const CrearVuelos = () => {
         fechaHora: ""
     });
 
-    const [mensajeError, setMensajeError] = useState({});
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [codigoVuelo, setCodigoVuelo] = useState("");
     const [tiempoVuelo, setTiempoVuelo] = useState("");
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
-    const {token, updateUserData} = useContext(UserContext); 
-    
-    useEffect(() => {
-        const fetchData = async () => {
-            if (token) {
-                const userResponse = await fetchUser(token);
-                if (!userResponse) {
-                    setIdUsuario(null);
-                } else {
-                setIdUsuario(userResponse.idUsuario);
-                }
-            } else {
-                setIdUsuario(null);
-            }
-        };
-    
-        fetchData();
-    }, [token]);
 
     useEffect(() => {
         //Limpiar campos
@@ -101,39 +83,30 @@ const CrearVuelos = () => {
                 console.error("Error al obtener las ciudades:", error);
             }
         };
-    
-        if (formData.tipoVuelo) {
-            getCiudades();
-        }
+        getCiudades();
     }, [formData.tipoVuelo]);
 
     useEffect(() => {
-        const fetchCodigoVuelo = async () => {
+        const fetchCodigoVueloData = async () => {
             try {
-                const response = await fetch("http://localhost:8000/api/numero_vuelos"); // Cambia esto por tu endpoint
-                const data = await response.json();
+                const data = await fetchCodigoVuelo();
                 setCodigoVuelo(data.codigoVuelo); // Suponiendo que el dato deseado es data.codigoVuelo
                 setFormData((prev) => ({ ...prev, codigoVuelo: data.codigoVuelo })); // Almacena en formData si es necesario
             } catch (error) {
                 console.error("Error al obtener el código de vuelo:", error);
             }
         };
-
-        fetchCodigoVuelo();
+        fetchCodigoVueloData();
     }, [success]);
 
     useEffect(() => {
-        const fetchTiempoVuelo = async () => {
+        const fetchTiempoVueloData = async () => {
             try {
                 // Define los valores de las ciudades de origen y destino
                 const origen = formData.ciudadOrigen; 
                 const destino = formData.ciudadDestino; 
     
-                // Construye la URL con los parámetros de consulta
-                const url = `http://localhost:8000/api/tiempo-vuelo?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`;
-    
-                const response = await fetch(url);
-                const data = await response.json();
+                const data = await fetchTiempoVuelo(origen, destino);
                 
                 const convertirAHorasYMinutos = (tiempoEnHoras) => {
                     const horas = Math.floor(tiempoEnHoras); // Parte entera: horas
@@ -156,12 +129,11 @@ const CrearVuelos = () => {
             }
         };
     
-        fetchTiempoVuelo();
+        fetchTiempoVueloData();
     }, [ formData.ciudadOrigen, formData.ciudadDestino]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setMensajeError((prev) => ({ ...prev, [name]: error }));
         setFormData({ ...formData, [name]: value });
 
         const error = validateFields(name, value);
@@ -173,7 +145,6 @@ const CrearVuelos = () => {
 
     const handleDateTimeChange = (e) => {
         const { name, value } = e.target;
-        setMensajeError((prev) => ({ ...prev, [name]: error }));
         setFormData({ ...formData, [name]: value });
         
         let error = ""; 
