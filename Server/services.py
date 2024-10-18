@@ -555,7 +555,7 @@ def obtener_vuelos(db: Session):
 
 # Buscar un vuelo
 def buscar_vuelos(datos = _schemas.BuscarVuelo,
-                 db: Session = Depends(get_db)):
+                db: Session = Depends(get_db)):
     consulta = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado")
     if datos.ciudadOrigen:
         consulta = consulta.filter(_models.Vuelo.ciudadOrigen == datos.ciudadOrigen)
@@ -662,28 +662,6 @@ def calcular_tiempo_vuelo(origen_coords, destino_coords):
     tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
     return round(tiempo_vuelo, 2)
 
-#Seleccionar un vuelo
-def seleccionar_vuelo(vuelo: _schemas.SeleccionarVuelo, db: Session = Depends(get_db)):
-    vuelo_db = db.query(_models.Vuelo).filter(_models.Vuelo.id == vuelo.idVuelo).first()
-    
-    if vuelo_db is None:
-        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
-    
-    if vuelo.tipoVuelo == "ClaseEconomica":
-        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "ClaseEconomica", _models.Asiento.estado == "Disponible").count()
-    else:
-        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo_db.id, _models.Asiento.clase == "PrimeraClase", _models.Asiento.estado == "Disponible").count()
-    
-    if asientos_disponibles < vuelo.numPasajeros:
-        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-    
-    origen_coords = obtener_coordenadas(vuelo_db.ciudadOrigen)
-    destino_coords = obtener_coordenadas(vuelo_db.ciudadDestino)
-    
-    tiempo_vuelo = calcular_tiempo_vuelo(origen_coords, destino_coords)
-    
-    return {"vuelo": vuelo_db, "tiempoVuelo": tiempo_vuelo}
-
 # Obtener un vuelo
 def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
@@ -704,84 +682,30 @@ def actualizar_estado_vuelos(db: Session):
     db.commit()
     return {"detail": "Estados de los vuelos actualizados correctamente"}
 
-# Comprar tiquetes
-def comprar_tiquetes(tiquetes: _schemas.ComprarTiquetes, usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
-    vuelo_db = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquetes.idVuelo).first()
-    
-    if vuelo_db is None:
+#Un cliente puede seleccionar tiquetes
+def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.UsuarioLogin, db: Session):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
+    if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
-    
-    if vuelo_db.estado != "Programado":
-        raise HTTPException(status_code=400, detail="No se puede comprar tiquetes de un vuelo que no esté programado")
-    
-    if tiquetes.numPasajeros < 1:
-        raise HTTPException(status_code=400, detail="Debes comprar al menos un tiquete")
-
-    if tiquetes.numPasajeros > 5:
-        raise HTTPException(status_code=400, detail="No se pueden comprar más de 5 tiquetes")
-    
-    if tiquetes.clase not in ["ClaseEconomica", "PrimeraClase"]:
-        raise HTTPException(status_code=400, detail="Clase de vuelo no válida")
-    
-    asientos_disponibles = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo_db.id,
-        _models.Asiento.clase == tiquetes.clase,
-        _models.Asiento.estado == "Disponible"
-    ).count()
-    
-    if asientos_disponibles < tiquetes.numPasajeros:
+    if vuelo.estado != "Programado":
+        raise HTTPException(status_code=400, detail="No se puede seleccionar un vuelo que no esté programado")
+    if datos.numAsientos < 1 or datos.numAsientos > 5:
+        raise HTTPException(status_code=400, detail="El número de pasajeros debe estar entre 1 y 5")
+    if datos.tipoClase not in ["ClaseEconomica", "PrimeraClase"]:
+        raise HTTPException(status_code=400, detail="El tipo de asiento debe ser 'ClaseEconomica' o 'PrimeraClase'")
+    if datos.tipoOperacion not in ["Reservar", "Comprar"]:
+        raise HTTPException(status_code=400, detail="El tipo de operación debe ser 'Reservar' o 'Comprar'")
+    if datos.tipoClase == "ClaseEconomica":
+        costo = vuelo.costoClaseEconomica
+    else:
+        costo = vuelo.costoPrimeraClase
+    if datos.tipoOperacion == "Comprar":
+        costo *= datos.numAsientos
+    asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.clase == datos.tipoClase, _models.Asiento.estado == "Disponible").count()
+    if asientos_disponibles < datos.numAsientos:
         raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-    
-    asientos = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo_db.id,
-        _models.Asiento.clase == tiquetes.clase,
-        _models.Asiento.estado == "Disponible"
-    ).limit(tiquetes.numPasajeros).all()
-    
+    asientos = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.clase == datos.tipoClase, _models.Asiento.estado == "Disponible").limit(datos.numAsientos).all()
     for asiento in asientos:
-        asiento.estado = "Reservado"
-    
+        asiento.estado = "Reservado" if datos.tipoOperacion == "Reservar" else "Comprado"
     db.commit()
-    
-    return {"detail": "Tiquetes comprados correctamente"}
-
-# Reservar tiquetes 
-def reservar_tiquetes(tiquetes: _schemas.ReservarTiquetes, usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
-    vuelo_db = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquetes.idVuelo).first()
-    
-    if vuelo_db is None:
-        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
-    
-    if vuelo_db.estado != "Programado":
-        raise HTTPException(status_code=400, detail="No se puede reservar tiquetes de un vuelo que no esté programado")
-    
-    if tiquetes.numPasajeros < 1:
-        raise HTTPException(status_code=400, detail="Debes reservar al menos un tiquete")
-
-    if tiquetes.numPasajeros > 5:
-        raise HTTPException(status_code=400, detail="No se pueden reservar más de 5 tiquetes")
-    
-    if tiquetes.clase not in ["ClaseEconomica", "PrimeraClase"]:
-        raise HTTPException(status_code=400, detail="Clase de vuelo no válida")
-    
-    asientos_disponibles = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo_db.id,
-        _models.Asiento.clase == tiquetes.clase,
-        _models.Asiento.estado == "Disponible"
-    ).count()
-    
-    if asientos_disponibles < tiquetes.numPasajeros:
-        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-    
-    asientos = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo_db.id,
-        _models.Asiento.clase == tiquetes.clase,
-        _models.Asiento.estado == "Disponible"
-    ).limit(tiquetes.numPasajeros).all()
-    
-    for asiento in asientos:
-        asiento.estado = "Reservado"
-    
-    db.commit()
-    
-    return {"detail": "Tiquetes reservados correctamente"}
+    return {"detail": "Tiquete seleccionado correctamente", "costo": costo}

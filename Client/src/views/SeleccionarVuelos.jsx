@@ -1,56 +1,80 @@
 import React from "react";
 import { Link, useLocation } from 'react-router-dom';
 import VueloCard from "../components/VueloCard";
-import "../styles/VueloCard.css";
-import Grid from '@mui/material/Grid2';
-
-const formatDate = (dateString) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const options = { month: 'short', day: 'numeric', year: 'numeric' };
-  return date.toLocaleDateString('en-US', options).replace(',', ',');
-};
-
-const SearchSummary = ({ busqueda }) => {
-  const { ciudadOrigen, ciudadDestino, fechaIda, fechaVuelta } = busqueda;
-  
-  const getOriginText = () => ciudadOrigen || "cualquier ciudad";
-  const getDestinationText = () => ciudadDestino || "cualquier ciudad";
-  const getDepartureText = () => fechaIda ? ` - Ida: ${formatDate(fechaIda)}` : "";
-  const getReturnText = () => fechaVuelta ? ` - Vuelta: ${formatDate(fechaVuelta)}` : "";
-
-  let summaryText = `Salida de ${getOriginText()} a ${getDestinationText()}${getDepartureText()}${getReturnText()}`;
-
-  return (
-    <Grid className="div-seleccionar-vuelos" container rowSpacing={1} columnSpacing={1}>
-        <Grid size={{ xs: 12, md: 8 }}>
-            <p className='roboto-bold p-seleccionar-vuelos'>{summaryText}</p>
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-            <Link to='/' className="button-seleccionar-vuelos button-submit roboto-bold">
-                Volver a buscar
-            </Link>
-        </Grid>
-    </Grid>
-  );
-};
+import { useEffect, useState } from "react";
 
 const SeleccionarVuelos = () => {
-  const location = useLocation();
-  const { data, busqueda } = location.state || {};
+    const location = useLocation();
+    const { data, busqueda } = location.state || {};
 
-  if (!data || data.length === 0) {
-    return <p>No hay resultados disponibles</p>;
-  }
+    const [busqueda1, setBusqueda1] = useState("");
+    const [busqueda2, setBusqueda2] = useState("");
 
-  return (
-    <div className="seleccionar-vuelos">
-        <SearchSummary busqueda={busqueda} />
-        {data.map((vuelo, index) => (
-            <VueloCard key={index} vuelo={vuelo} busqueda={busqueda} />
-        ))}
-    </div>
-  );
+    const renderBusquedaInfo = () => {
+        if (!busqueda) return null;
+
+        const { ciudadOrigen, ciudadDestino, fecha } = busqueda;
+        let mensaje = '';
+
+        if (ciudadOrigen && !ciudadDestino && !fecha) {
+            mensaje = `Salida de ${ciudadOrigen} a cualquier ciudad:`;
+        } else if (ciudadOrigen && ciudadDestino && !fecha) {
+            mensaje = `Salida de ${ciudadOrigen} a ${ciudadDestino}:`;
+        } else if (ciudadOrigen && !ciudadDestino && fecha) {
+            mensaje = `Salida de ${ciudadOrigen} a cualquier ciudad / ${fecha}:`;
+        } else if (ciudadOrigen && ciudadDestino && fecha) {
+            mensaje = `Salida de ${ciudadOrigen} a ${ciudadDestino} / ${fecha}:`;
+        }
+
+        return (
+            <div className="div-seleccionar-vuelos">
+                <p className='roboto-bold p-seleccionar-vuelos'>{mensaje}</p>
+                <button className='button-submit roboto-bold button-seleccionar-vuelos'>
+                    <Link to='/' className="link-seleccionar-vuelos">Volver a buscar</Link>
+                </button>
+            </div>
+        );
+    };
+    
+    useEffect(() => {
+        const fetchData = async () => {
+            if (busqueda && (busqueda.tipoPrecio === null || !busqueda.tipoPrecio)) {
+                try {
+                    setBusqueda1({ ...busqueda, tipoPrecio: "Clase económica" });
+                    setBusqueda2({ ...busqueda, tipoPrecio: "Primera Clase" });
+                } catch (error) {
+                    console.error('Error fetching flight data:', error);
+                }
+            }
+        };
+    
+        fetchData();
+    }, [busqueda]);
+    
+    
+    
+
+    return (
+        <div className="seleccionar-vuelos">
+            {data ? (
+                data.map((vuelo, index) => (
+                    <div key={index}>
+                        {index === 0 && renderBusquedaInfo()}
+                        {busqueda.tipoPrecio === null ? (
+                            <>
+                                <VueloCard vuelo={vuelo} busqueda={busqueda1} />
+                                <VueloCard vuelo={vuelo} busqueda={busqueda2} />
+                            </>
+                        ) : (
+                            <VueloCard vuelo={vuelo} busqueda={busqueda} />
+                        )}
+                    </div>
+                ))
+            ) : (
+                <p>No hay resultados disponibles</p>
+            )}
+        </div>
+    );
 };
 
 export default SeleccionarVuelos;

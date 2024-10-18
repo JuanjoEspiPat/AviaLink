@@ -394,30 +394,22 @@ def obtener_tiempo_vuelo(origen: str, destino: str):
         "tiempo_vuelo_horas": tiempo_vuelo
     }
 
-#Ruta para que un cliente o visitante pueda seleccionar un vuelo
-@app.post("/api/seleccionar_vuelo")
-def seleccionar_vuelo(datos: _schemas.SeleccionarVuelo, 
-                      db: Session = Depends(_services.get_db)):
-    return _services.seleccionar_vuelo(datos, db)
-
 #Ruta para obtener un vuelo específico
 @app.get("/api/vuelo/{idVuelo}")
 def obtener_vuelo(idVuelo: str, db: Session = Depends(_services.get_db)):
     return _services.obtener_vuelo(idVuelo, db)
 
-#Ruta para comprar tiquetes
-@app.post("/api/comprar_tiquetes")
-def comprar_tiquetes(datos: _schemas.ComprarTiquetes, 
-                     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-                     db: Session = Depends(_services.get_db)):
-    return _services.comprar_tiquetes(datos, usuario, db)
-
-#Ruta para reservar tiquetes
-@app.post("/api/reservar_tiquetes")
-def reservar_tiquetes(datos: _schemas.ReservarTiquetes, 
-                      usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-                      db: Session = Depends(_services.get_db)):
-    return _services.reservar_tiquetes(datos, usuario, db)
+#Ruta para que un cliente pueda seleccionar tiquetes
+@app.post("/api/seleccionar_tiquetes")
+def seleccionar_tiquetes(datos: _schemas.SeleccionarTiquete, 
+                              usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                              db: Session = Depends(_services.get_db)):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    return _services.seleccionar_tiquete(datos, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

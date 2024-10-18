@@ -1,12 +1,17 @@
 import { useContext, useState, useEffect } from "react";
 import { UserContext } from "../context/UserContext";
-import { useParams, useNavigate } from "react-router-dom";
-import { getDataWithToken, putDataWithToken } from "../services/Api";
+import { Link } from "react-router-dom"; 
+import { putDataWithToken } from "../services/Api";
 import Alertas from "../components/Alertas";
+import ciudadesJSON from '../lugaresVuelosNacionales.json';
+import ciudadesIJSON from '../lugaresVuelosInternacionales.json';
+import { getVuelo } from "../services/Api";
+import "../styles/Vuelos.css";
 
 const EditarVuelos = () => {
-    const { id } = useParams();
-    const navigate = useNavigate();
+
+    const id = new URLSearchParams(location.search).get('id');
+
     const [formData, setFormData] = useState({
         fecha: "",
         hora: "",
@@ -14,8 +19,7 @@ const EditarVuelos = () => {
         ciudadDestino: "",
         tipoVuelo: "",
         costoClaseEconomica: 0,
-        costoPrimeraClase: 0,
-        codigoVuelo: "",
+        costoPrimeraClase: 0
     });
 
     const [errors, setErrors] = useState({
@@ -23,7 +27,6 @@ const EditarVuelos = () => {
         hora: "",
         ciudadOrigen: "",
         ciudadDestino: "",
-        tipoVuelo: "",
         costoClaseEconomica: "",
         costoPrimeraClase: "",
         fechaHora: ""
@@ -32,57 +35,58 @@ const EditarVuelos = () => {
     const [mensajeError, setMensajeError] = useState({});
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [codigoVuelo, setCodigoVuelo] = useState("");
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
-    const { token } = useContext(UserContext);
+    const {token, updateUserData} = useContext(UserContext); 
+
 
     useEffect(() => {
-        const fetchVueloData = async () => {
+        const getVueloData = async () => {
             try {
-                const response = await getDataWithToken(`/api/vuelos/${id}`, token);
-                const vueloData = response.data;
+                const response = await getVuelo(id);
                 setFormData({
-                    fecha: vueloData.fecha,
-                    hora: vueloData.hora,
-                    ciudadOrigen: vueloData.ciudadOrigen,
-                    ciudadDestino: vueloData.ciudadDestino,
-                    tipoVuelo: vueloData.tipoVuelo,
-                    costoClaseEconomica: vueloData.costoClaseEconomica,
-                    costoPrimeraClase: vueloData.costoPrimeraClase,
-                    codigoVuelo: vueloData.codigoVuelo,
+                    fecha: response.fecha,
+                    hora: response.hora,
+                    ciudadOrigen: response.ciudadOrigen,
+                    ciudadDestino: response.ciudadDestino,
+                    costoClaseEconomica: response.costoClaseEconomica,
+                    costoPrimeraClase: response.costoPrimeraClase,
+                    tipoVuelo: response.tipoVuelo
                 });
             } catch (error) {
-                console.error("Error al obtener los datos del vuelo:", error);
-                setError("No se pudo cargar la información del vuelo");
+                console.log("Error al obtener los datos del vuelo:", error);
+                setError("Error al obtener los datos del vuelo");
             }
-        };
-
-        if (id) {
-            fetchVueloData();
         }
-    }, [id, token]);
+        getVueloData();
+
+        setErrors({
+            fecha: "",
+            hora: "",
+            ciudadOrigen: "",
+            ciudadDestino: "",
+            costoClaseEconomica: "",
+            costoPrimeraClase: "",
+            fechaHora: ""
+        });
+    }, [success]);
+    
 
     useEffect(() => {
-        const fetchCiudades = async () => {
+        const getCiudades = () => {
             try {
+                const data = ciudadesJSON.LugaresNacionales;
+                const ciudades = data.map(departamento => departamento.capital);
+    
                 if (formData.tipoVuelo === "Nacional") {
-                    const ciudades = [
-                        "Leticia", "Medellín", "Arauca", "Barranquilla", "Cartagena de Indias",
-                        "Tunja", "Manizales", "Florencia", "Yopal", "Popayán", "Valledupar",
-                        "Quibdó", "Montería", "Bogotá", "Puerto Inírida", "San José del Guaviare",
-                        "Neiva", "Riohacha", "Santa Marta", "Villavicencio", "Pasto", "Cúcuta",
-                        "Mocoa", "Armenia", "Pereira", "San Andrés", "Bucaramanga", "Sincelejo",
-                        "Ibagué", "Cali", "Mitú", "Puerto Carreño"
-                    ];
                     setCiudadesOrigen(ciudades);
                     setCiudadesDestino(ciudades);
                 } else if (formData.tipoVuelo === "Internacional") {
-                    const ciudadesOrigen = [
-                        "Pereira", "Bogotá", "Medellín", "Cali", "Cartagena de Indias"
-                    ];
-                    const ciudadesDestino = [
-                        "Madrid", "Londres", "New York", "Buenos Aires", "Miami"
-                    ];
+                    const data = ciudadesIJSON.vuelos_internacionales;
+                    const ciudadesOrigen = data.origen;
+                    const ciudadesDestino = data.destino;
+
                     setCiudadesOrigen(ciudadesOrigen);
                     setCiudadesDestino(ciudadesDestino);
                 }
@@ -90,15 +94,18 @@ const EditarVuelos = () => {
                 console.error("Error al obtener las ciudades:", error);
             }
         };
-
-        if (formData.tipoVuelo) {
-            fetchCiudades();
-        }
+    
+        getCiudades();
     }, [formData.tipoVuelo]);
+
+    useEffect(() => {
+        setCodigoVuelo(id); // Suponiendo que el dato deseado es data.codigoVuelo
+        setFormData((prev) => ({ ...prev, id: id })); // Almacena en formData si es necesario
+    }, [success]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setMensajeError((prev) => ({ ...prev, [name]: "" }));
+        setMensajeError((prev) => ({ ...prev, [name]: error }));
         setFormData({ ...formData, [name]: value });
 
         const error = validateFields(name, value);
@@ -110,7 +117,7 @@ const EditarVuelos = () => {
 
     const handleDateTimeChange = (e) => {
         const { name, value } = e.target;
-        setMensajeError((prev) => ({ ...prev, [name]: "" }));
+        setMensajeError((prev) => ({ ...prev, [name]: error }));
         setFormData({ ...formData, [name]: value });
         
         let error = ""; 
@@ -118,6 +125,8 @@ const EditarVuelos = () => {
         const fecha = name === "fecha" ? value : formData.fecha;
         const hora = name === "hora" ? value : formData.hora;
         
+        
+        // Solo valida si ambos campos tienen valor
         if (fecha && hora) {
             error = validateFields("fechaHora", {
                 fecha,
@@ -136,33 +145,38 @@ const EditarVuelos = () => {
     };
     
     const validateFields = (name, value) => {
-        let error = "";
+        let error = ""; //Almacena el mensaje de error
         switch (name) {
             case "costoPrimeraClase":
+                if (value <= 0 || isNaN(value)) {
+                    error = "El costo debe ser mayor a 0";
+                }
+                break;
             case "costoClaseEconomica":
                 if (value <= 0 || isNaN(value)) {
                     error = "El costo debe ser mayor a 0";
                 }
                 break;
             case "fechaHora":
-                const { fecha, hora } = value;
+                const { fecha, hora } = value; // Asumiendo que `value` es un objeto con `fecha` y `hora`
                 if (fecha && hora) {
+                    // Crear una fecha a partir de los valores de `fecha` y `hora`
                     const fechaHoraIngresada = new Date(`${fecha}T${hora}`);
                     const fechaHoraActual = new Date();
+            
                     if (fechaHoraIngresada < fechaHoraActual) {
                         error = "La fecha y la hora no pueden ser anteriores a la actual";
                     }
                 }
                 break;
             case "ciudadOrigen":
-            case "ciudadDestino":
                 if (!value) {
-                    error = `La ciudad de ${name === "ciudadOrigen" ? "origen" : "destino"} es requerida`;
+                    error = "La ciudad de origen es requerida";
                 }
                 break;
-            case "tipoVuelo":
+            case "ciudadDestino":
                 if (!value) {
-                    error = "El tipo de vuelo es requerido";
+                    error = "La ciudad de destino es requerida";
                 }
                 break;
             default:
@@ -171,25 +185,29 @@ const EditarVuelos = () => {
         return error;
     };
 
-    const submitUpdate = async () => {
+
+    const submitRegistration = async () => {
         const data = {
-            fecha: formData.fecha,
-            hora: formData.hora,
-            ciudadOrigen: formData.ciudadOrigen,
-            ciudadDestino: formData.ciudadDestino,
-            tipoVuelo: formData.tipoVuelo,
-            costoClaseEconomica: formData.costoClaseEconomica,
-            costoPrimeraClase: formData.costoPrimeraClase
+            "id": id,
+            "fecha": formData.fecha,
+            "hora": formData.hora,
+            "ciudadOrigen": formData.ciudadOrigen,
+            "ciudadDestino": formData.ciudadDestino,
+            "costoClaseEconomica": formData.costoClaseEconomica,
+            "costoPrimeraClase": formData.costoPrimeraClase
         };
 
         try {
-            await putDataWithToken(`/api/vuelos/${id}`, data, token);
-            setSuccess('Vuelo actualizado con éxito');
-            setTimeout(() => navigate('/lista-vuelos'), 2000);
+            const response = await putDataWithToken("/api/editar_vuelo", data, token); 
+            setSuccess('Vuelo editado con éxito');
         } catch (error) {
             setSuccess("");
             if (error.response) {
-                setError(error.response.data.detail || 'Error en la solicitud');
+                if (error.response.data.detail === "Tipo de vuelo no válido") {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Elija una opción de vuelo válida" }));
+                }else {
+                    setError(error.response.data.detail);
+                }
             } else if (error.request) {
                 setError('No se recibió respuesta del servidor');
             } else {
@@ -197,6 +215,7 @@ const EditarVuelos = () => {
             }
         }
     };
+
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -208,7 +227,7 @@ const EditarVuelos = () => {
             const error = validateFields(key, formData[key]);
             if (error) newErrors[key] = error;
         });
-
+        // Validar la combinación de fecha y hora
         const fecha = formData.fecha;
         const hora = formData.hora;
         if (fecha && hora) {
@@ -221,156 +240,139 @@ const EditarVuelos = () => {
         }
         
         if (Object.keys(newErrors).length === 0) {
-            submitUpdate();
+            submitRegistration();
         } else {
             setErrors(newErrors);
         }
     };
 
     return (
-        <section className="section-vuelo" style={{ backgroundImage: "none" }}>
-            <form className='container-vuelo' onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
-                <h1 style={{ textAlign: 'center', color: 'red' }} className='title'>EDITAR VUELO</h1>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px' }}>
-                    <label id="codigo_vuelo" className="roboto-bold label-vuelo" style={{width: '20%'}}>Código de vuelo</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
+        <section>
+            <form className='form-vuelo' onSubmit={handleSubmit}>
+                <h1 className='title-vuelo'>EDITAR VUELO</h1>
+                <div className="field-container-vuelo">
+                    <label id="codigo_vuelo" className="roboto-bold label-vuelo" >Código de vuelo</label>
+                    <input
+                        id = "codigo_vuelo"
+                        type="text"
+                        name="codigoVuelo"
+                        placeholder={codigoVuelo || "Cargando..."}
+                        onChange={handleChange}
+                        value={formData.codigoVuelo}
+                        className="input-password control-vuelo"
+                        readOnly
+                    />
+                </div>
+                <div className="field-container-vuelo field-container-fecha-hora">
+                    <div className='field-container-vuelo-fecha'>
+                        <label id="fecha" className="roboto-bold label-vuelo-hora">Fecha</label>
                         <input
-                            id="codigo_vuelo"
-                            type="text"
-                            name="codigoVuelo"
-                            value={formData.codigoVuelo}
+                            id = "fecha"
+                            type="date"
+                            name="fecha"
+                            onChange={handleDateTimeChange}
+                            value={formData.fecha}
                             className="input-password"
-                            readOnly
                         />
                     </div>
-                </div>
-                <div className="field-container-vuelo field-container-fecha-hora" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginTop: '10px' }}>
-                    <div className='label-vuelo-min' style={{ display: 'flex', alignItems: 'center', marginRight: '30%' }}>
-                        <label id="fecha" className="roboto-bold label-vuelo" style={{ marginRight: '30%'}}>Fecha</label>
-                        <div className="control-vuelo">
-                            <input
-                                id="fecha"
-                                type="date"
-                                name="fecha"
-                                onChange={handleDateTimeChange}
-                                value={formData.fecha}
-                                className="input-password"
-                            />
-                        </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <label id="hora" className="roboto-bold label-vuelo" style={{ marginRight: '30%'}}>Hora</label>
-                        <div className="control-vuelo">
-                            <input
-                                id="hora"
-                                type="time"
-                                name="hora"
-                                onChange={handleDateTimeChange}
-                                value={formData.hora} 
-                                className="input-password"
-                            />
-                        </div> 
+                    <div className='field-container-vuelo-fecha'>
+                        <label id="hora" className="roboto-bold label-vuelo-hora">Hora</label>
+                        <input
+                            id = "hora"
+                            type="time"
+                            name="hora"
+                            onChange={handleDateTimeChange}
+                            value={formData.hora} 
+                            className="input-password"
+                        />
                     </div>
                 </div>
                 <p className="roboto-bold error-message">{errors.fechaHora}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
-                    <label id="tipoVuelo" className="roboto-bold label-vuelo" style={{width: '20%'}}>Tipo Vuelo</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
-                        <select
-                            id="tipoVuelo"
-                            name="tipoVuelo"
-                            onChange={handleChange}
-                            value={formData.tipoVuelo} 
-                            className="input-password"
-                        >
-                            <option value="">Seleccione un tipo</option>
-                            <option value="Nacional">Nacional</option>
-                            <option value="Internacional">Internacional</option>
-                        </select>
-                    </div>
+                <div className="field-container-vuelo">
+                    <label id="tipoVuelo" className="roboto-bold label-vuelo">Tipo Vuelo</label>
+                    <select
+                        id = "tipoVuelo"
+                        name="tipoVuelo"
+                        onChange={handleChange}
+                        value={formData.tipoVuelo} 
+                        className="input-password"
+                    >
+                        <option value={formData.tipoVuelo}>{formData.tipoVuelo}</option>
+                        {formData.tipoVuelo === "Nacional" ? <option value="Internacional">Internacional</option> : <option value="Nacional">Nacional</option>}
+                    </select>
                 </div>
                 <p className="roboto-bold error-message">{errors.tipoVuelo}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
-                    <label id="ciudadOrigen" className="roboto-bold label-vuelo" style={{width: '20%'}}>Ciudad de origen</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
-                        <select
-                            id="ciudadOrigen"
-                            name="ciudadOrigen"
-                            onChange={handleChange}
-                            value={formData.ciudadOrigen}
-                            className="input-password"
-                        >
-                            <option value="">Seleccione una ciudad</option>
-                            {ciudadesOrigen.map((ciudad, index) => (
-                                <option key={index} value={ciudad}>
-                                    {ciudad}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                <div className="field-container-vuelo" >
+                    <label id="ciudadOrigen" className="roboto-bold label-vuelo">Ciudad de origen</label>
+                    <select
+                        id="ciudadOrigen"
+                        name="ciudadOrigen"
+                        onChange={handleChange}
+                        value={formData.ciudadOrigen}
+                        className="input-password"
+                    >
+                        <option value="">Seleccione una ciudad</option>
+                        {ciudadesOrigen.map((ciudad, index) => (
+                            <option key={index} value={ciudad}>
+                                {ciudad}
+                            </option>
+                        ))}
+                    </select>
                 </div>
                 <p className="roboto-bold error-message">{errors.ciudadOrigen}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
-                    <label id="ciudadDestino" className="roboto-bold label-vuelo" style={{width: '20%'}}>Ciudad de destino</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
-                        <select
-                            id="ciudadDestino"
-                            name="ciudadDestino"
-                            onChange={handleChange}
-                            value={formData.ciudadDestino}
-                            className="input-password"
-                        >
-                            <option value="">Seleccione una ciudad</option>
-                            {ciudadesDestino.map((ciudad, index) => (
-                                <option key={index} value={ciudad}>
-                                    {ciudad}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                <div className="field-container-vuelo">
+                    <label id="ciudadDestino" className="roboto-bold label-vuelo">Ciudad de destino</label>
+                    <select
+                        id = "ciudadDestino"
+                        name="ciudadDestino"
+                        onChange={handleChange}
+                        value={formData.ciudadDestino}
+                        className="input-password"
+                    >
+                        <option value="">Seleccione una ciudad</option>
+                        {ciudadesDestino.map((ciudad, index) => (
+                            <option key={index} value={ciudad}>
+                                {ciudad}
+                            </option>
+                        ))}
+                    </select>
                 </div>
                 <p className="roboto-bold error-message">{errors.ciudadDestino}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
-                    <label id="costoClaseEconomica" className="roboto-bold label-vuelo" style={{width: '20%'}}>Costo clase económica</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
-                        <input
-                            id="costoClaseEconomica"
-                            type="number"
-                            name="costoClaseEconomica"
-                            onChange={handleChange}
-                            value={formData.costoClaseEconomica}
-                            className="input-password"
-                            style={{ width: '100%' }} 
-                            placeholder="Ingrese el costo de la clase económica"
-                        />
-                    </div>
+                <div className="field-container-vuelo">
+                    <label id="costoClaseEconomica" className="roboto-bold label-vuelo">Costo clase económica</label>
+                    <input
+                        id = "costoClaseEconomica"
+                        type="text"
+                        name="costoClaseEconomica"
+                        onChange={handleChange}
+                        value={formData.costoClaseEconomica}
+                        className="input-password"
+                        placeholder="Ingrese el costo de la clase económica"
+                    />
                 </div>
                 <p className="roboto-bold error-message">{errors.costoClaseEconomica}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', marginRight: '20px', marginTop: '10px' }}>
-                    <label id="costoPrimeraClase" className="roboto-bold label-vuelo" style={{width: '20%'}}>Costo primera clase</label>
-                    <div className="control-vuelo" style={{width: '100%'}}>
-                        <input
-                            id="costoPrimeraClase"
-                            type="number"
-                            name="costoPrimeraClase"
-                            onChange={handleChange}
-                            value={formData.costoPrimeraClase}
-                            className="input-password"
-                            style={{ width: '100%' }} 
-                            placeholder="Ingrese el costo de la primera clase"
-                        />
-                    </div>
+                <div className="field-container-vuelo">
+                    <label id="costoPrimeraClase" className="roboto-bold label-vuelo">Costo primera clase</label>
+                    <input
+                        id = "costoPrimeraClase"
+                        type="text"
+                        name="costoPrimeraClase"
+                        onChange={handleChange}
+                        value={formData.costoPrimeraClase}
+                        className="input-password"
+                        placeholder="Ingrese el costo de la primera clase"
+                    />
                 </div>
                 <p className="roboto-bold error-message">{errors.costoPrimeraClase}</p>
-                <div className="field-container-vuelo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginTop: '10px' }}>
+                <div className="field-container-vuelo">
                     <button className="button-submit row roboto-bold" type="submit">
-                        ACTUALIZAR VUELO
+                            EDITAR VUELO
                     </button>
-                    <button className="button-reset row roboto-bold" type="button" onClick={() => navigate('/lista-vuelos')} style={{ marginLeft: '30px'}}>
-                        CANCELAR
+                    <button className="button-reset row roboto-bold" type="reset">
+                        <Link to="/gestion_vuelos" className="link_button_reset">CANCELAR</Link>
                     </button>
                 </div>
-                {success && (<Alertas mensaje={success} tipo="success"/>)} 
+                {success && (<Alertas mensaje={success} tipo="success" redirige={true} link="/gestion_vuelos" />)} 
                 {error && <Alertas mensaje={error} tipo="error"/>} 
             </form>
         </section>
