@@ -1,7 +1,14 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from 'react-router-dom';
 import VueloCard from "../components/VueloCard";
-import { useEffect, useState } from "react";
+import Grid from '@mui/material/Grid2';
+
+const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const options = { month: 'short', day: 'numeric', year: 'numeric' };
+  return date.toLocaleDateString('en-US', options).replace(',', ',');
+};
 
 const SeleccionarVuelos = () => {
     const location = useLocation();
@@ -13,26 +20,31 @@ const SeleccionarVuelos = () => {
     const renderBusquedaInfo = () => {
         if (!busqueda) return null;
 
-        const { ciudadOrigen, ciudadDestino, fecha } = busqueda;
-        let mensaje = '';
+        const { ciudadOrigen, ciudadDestino, fechaIda, fechaVuelta } = busqueda;
+        let mensaje = 'Salida de ';
 
-        if (ciudadOrigen && !ciudadDestino && !fecha) {
-            mensaje = `Salida de ${ciudadOrigen} a cualquier ciudad:`;
-        } else if (ciudadOrigen && ciudadDestino && !fecha) {
-            mensaje = `Salida de ${ciudadOrigen} a ${ciudadDestino}:`;
-        } else if (ciudadOrigen && !ciudadDestino && fecha) {
-            mensaje = `Salida de ${ciudadOrigen} a cualquier ciudad / ${fecha}:`;
-        } else if (ciudadOrigen && ciudadDestino && fecha) {
-            mensaje = `Salida de ${ciudadOrigen} a ${ciudadDestino} / ${fecha}:`;
+        mensaje += ciudadOrigen || "cualquier ciudad";
+        mensaje += ' a ';
+        mensaje += ciudadDestino || "cualquier ciudad";
+
+        if (fechaIda) {
+            mensaje += ` - Ida: ${formatDate(fechaIda)}`;
+        }
+        if (fechaVuelta) {
+            mensaje += ` - Vuelta: ${formatDate(fechaVuelta)}`;
         }
 
         return (
-            <div className="div-seleccionar-vuelos">
-                <p className='roboto-bold p-seleccionar-vuelos'>{mensaje}</p>
-                <button className='button-submit roboto-bold button-seleccionar-vuelos'>
-                    <Link to='/' className="link-seleccionar-vuelos">Volver a buscar</Link>
-                </button>
-            </div>
+            <Grid className="div-seleccionar-vuelos" container rowSpacing={1} columnSpacing={1}>
+                <Grid size={{ xs: 12, md: 4 }} order={{ xs: 1, md: 2 }}>
+                    <Link to='/' className="button-seleccionar-vuelos button-submit roboto-bold">
+                        Volver a buscar
+                    </Link>
+                </Grid>
+                <Grid size={{ xs: 12, md: 8 }} order={{ xs: 2, md: 1 }}>
+                    <p className='roboto-bold p-seleccionar-vuelos'>{mensaje}</p>
+                </Grid>
+            </Grid>
         );
     };
     
@@ -50,9 +62,6 @@ const SeleccionarVuelos = () => {
     
         fetchData();
     }, [busqueda]);
-    
-    
-    
 
     return (
         <div className="seleccionar-vuelos">

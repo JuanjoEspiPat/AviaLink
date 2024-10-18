@@ -16,11 +16,12 @@
     color: black; 
     font-size: 20px; 
     text-align: left;
+    margin: 10px 0px;
 }
 
 .button-seleccionar-vuelos{
     font-size: 20px;
-    width: 100%;
+    width: 100%
 }
 
 .button-card-vuelos{
@@ -65,17 +66,20 @@
 
 .vuelo-tipo {
     color: var(--blanco);
-    margin-bottom: 10px;
-    margin-top: 0px;
+    margin: 0px;
+    padding: 0px;
     text-align: left;
     margin-left: 5%;
-    padding: 10px;
+    padding-top: 10px;
+    font-size: 25px;
 }
 
 .vuelo-info {
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: center;
+    min-height: 120px;
 }
 
 .vuelo-ciudad {
@@ -83,16 +87,18 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    margin: 0px;
+    margin-right: 10px;
+    margin-bottom: 10px;
 }
 
 .vuelo-hora, .vuelo-codigo {
     color: var(--blanco);
-    font-size: 14px;
+    font-size: 20px;
     text-align: left;
-    margin-left: 5%;
     padding-left: 10px;
-    padding-bottom: 0px;
-    margin-bottom: 0px;
+    margin: 0px;
+
 }
 
 .vuelo-ruta {
@@ -104,7 +110,7 @@
 .vuelo-trayecto, .vuelo-duracion {
     margin: 0px;
     color: var(--blanco);
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .ruta-imagen {
@@ -120,26 +126,36 @@
 
 .precio-titulo {
     color: var(--blanco);
-    font-size: 20px;
+    font-size: 25px;
     text-align: center;
-    padding-bottom: 0px;
-    margin-bottom: 0px;
+    margin: 0px;
+    padding: 0px;
 }
 
 .precio-valor {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
-    align-items: center;
+    align-items: baseline;
+}
+
+.precio-tipo{
+    color: var(--blanco);
+    font-size: 14px;
+    text-align: center;
+    margin: 0px;
+    padding: 0px;
+    margin-right: 5px;
 }
 
 .precio-monto {
     color: var(--blanco);
-    font-size: 20px;
+    font-size: 25px;
     text-align: center;
     margin-top: 0px;
     padding-bottom: 0px;
     margin-bottom: 0px;
+    font-weight: 700;
 }
 
 .button-icon {
@@ -147,7 +163,45 @@
     margin-left: 5px;
 }
 
-@media screen and (max-width: 1000px) {
+.responsive-flight-route {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+  }
+  
+  .route-container {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    margin: 0 5px;
+  }
+  
+  .route-rectangle {
+    height: 4px;
+    background-color: var(--blanco);
+    flex-grow: 1;
+    margin: 0 2px;
+  }
+  
+  .flight-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  
+  .takeoff-icon,
+  .landing-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+
+@media screen and (max-width: 899px) {
+    .route-container {
+        margin: 0 2px;
+    }
+
     .div-seleccionar-vuelos{
         width: 95%;
     }
@@ -158,5 +212,21 @@
 
     .button-seleccionar-vuelos{
         margin: 0px;
+    }
+
+    .button-card-vuelos{
+        font-size: 18px;
+    }
+
+    .button-icon{
+        width: 18px;
+    }
+
+    .precio-titulo, .precio-monto{
+        font-size: 20px;
+    }
+
+    .precio-tipo{
+        font-size: 12px;
     }
 }

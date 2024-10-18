@@ -3,6 +3,7 @@ import '../styles/VueloCard.css';
 import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import { fetchTiempoVuelo } from "../services/Api";
+import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 
 const VueloCard = ({ vuelo, busqueda }) => {
     const rutaImage = '/icons/Ruta.png';
@@ -65,16 +66,16 @@ const VueloCard = ({ vuelo, busqueda }) => {
         }
         if (busqueda.tipoPrecio === "Clase económica") {
             const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} COP`;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         } else {
             const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} COP`;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         }
     };
     
     return (
         <Grid className='square' container rowSpacing={1} columnSpacing={1}>
-            <Grid size={{ xs: 8, md: 6 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <div className='image-container-card' style={{ 
                     backgroundImage: `
                         url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png), 
@@ -96,7 +97,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
                             <p className='vuelo-trayecto'>
                                 {busqueda.tipoTrayecto}
                             </p>
-                            <img src={rutaImage} alt='Ruta' className='ruta-imagen' />
+                            <ResponsiveFlightRoute/>
                             <p className='vuelo-duracion'>
                                 {`${tiempoVuelo.split(':')[0]}h ${parseInt(tiempoVuelo.split(':')[1], 10)}m`}
                             </p>
@@ -112,17 +113,20 @@ const VueloCard = ({ vuelo, busqueda }) => {
                     </div>
                 </div>
             </Grid>
-            <Grid size={{ xs: 3.9, md: 3 }} className='vuelo-precio'>
+            <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
-                    Precio
+                    Precio {busqueda.tipoPrecio}
                 </p>
                 <div className='precio-valor'>
+                    <p className="precio-tipo">
+                        COP
+                    </p>
                     <p className='roboto precio-monto'>
                         {handlePrice()}
                     </p>
                 </div>
             </Grid>
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <button className='button-card-vuelos button-submit roboto-bold'>
                     Reservar
                     <img src={clockImage} alt='Clock' className='button-icon' />
