@@ -141,3 +141,34 @@ export const deleteImage = async(id) => {
         throw error;
     }
 }
+
+export const getVuelo = async(id) => {
+    try {
+        const response = await axios.get(`${API_URL}/api/vuelo/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error getting user:", error);
+        throw error;
+    }
+}
+
+export const fetchCodigoVuelo = async () => {
+    try {
+        const response = await fetch(`${API_URL}/api/numero_vuelos`); // Cambia esto por tu endpoint
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error("Error al obtener el código de vuelo:", error);
+    }
+};
+
+
+export const fetchTiempoVuelo = async (origen, destino) => {
+    try{
+        const response = await fetch(`${API_URL}/api/tiempo-vuelo?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`); // Cambia esto por tu endpoint
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error("Error al obtener el tiempo de vuelo:", error);
+    }
+}

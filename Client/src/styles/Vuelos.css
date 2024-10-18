@@ -67,6 +67,7 @@
 .big-container-container{
     width:65%; 
     margin-top:10px;
+    margin-bottom: 10px;
 }
 
 
@@ -78,6 +79,7 @@
 }
 
 .button-submit-vuelo {
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -107,7 +109,31 @@
 }
 
 .promo-image {
-    height: auto; /* Mantiene la proporción de la imagen */
+    width: 96%;
+    margin-left:2%; 
+    margin-top: 10px;
+    height: auto;
+}
+
+.button-promo{
+    border:none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    background-color: var(--blanco);
+    cursor:'pointer';
+    color: var(--color5);
+    position: absolute;
+    font-size: 40px;
+    width: 20%;
+    top: 75%;
+    left: 82%;
+    transform: translate(-50%, -50%);
+}
+
+.button-promo:hover{
+    background-color: var(--color4);
+    color: var(--blanco);
+    transition: background-color 0.35s; 
 }
 
 .user-black {
@@ -138,12 +164,38 @@
     margin-top: 60px;
 }
 
+.search-container{
+    display: flex;
+    min-width: 30%;
+    align-items: center;
+}
+
 .button-reset{
     margin-left: 30px;
 }
 
 /* Estilos para pantallas pequeñas */
+
+@media screen and (max-width: 1164px) {
+    .button-promo{
+        font-size: 30px;
+    }
+}
+@media screen and (max-width: 922px) {
+    .button-promo{
+        font-size: 20px;
+    }
+}
 @media screen and (max-width: 768px) {
+    .button-promo{
+        width: 25%;
+        padding: 10px 5px;
+        top: 80%;
+        left: 84%;
+    }
+    .search-container{
+        width: 90%;
+    }
     .big-container {
         flex-direction: column; /* Cambia la dirección del flex a columna */
         align-items: center; /* Centrar los elementos */
@@ -155,7 +207,7 @@
     }
     
     .user-black {
-        width: 100%;
+        background-size: 40%;
     }
 
     .footer-div {
@@ -184,5 +236,14 @@
 
     .label-vuelo-fecha {
         margin-left: 105px;
+    }
+}
+@media screen and (max-width: 480px) {
+    .button-promo{
+        font-size: 12px;
+        width: 25%;
+        padding: 10px 1px;
+        top: 80%;
+        left: 84%;
     }
 }

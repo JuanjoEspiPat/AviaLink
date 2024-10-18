@@ -555,7 +555,7 @@ def obtener_vuelos(db: Session):
 
 # Buscar un vuelo
 def buscar_vuelos(datos = _schemas.BuscarVuelo,
-                 db: Session = Depends(get_db)):
+                db: Session = Depends(get_db)):
     consulta = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado")
     if datos.ciudadOrigen:
         consulta = consulta.filter(_models.Vuelo.ciudadOrigen == datos.ciudadOrigen)

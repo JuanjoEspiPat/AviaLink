@@ -17,13 +17,14 @@ import Logout from './components/Logout'
 import ListadoAdmin from './views/ListadoAdmin';
 import CrearVuelos from './views/CrearVuelos';
 import SeleccionarVuelo from './views/SeleccionarVuelos';
-import { GestionarVuelos } from './views/GestionarVuelos';
+import GestionarVuelos  from './views/GestionarVuelos';
 import EditarVuelos from './views/EditarVuelos';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
 import MainAdmin from './views/MainAdmin';
 import { fetchData } from './services/Api';
+import CancelarVuelo from './views/CancelarVuelos';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -113,11 +114,11 @@ function App() {
             } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
         <Route 
-          path="/crear-vuelos" 
+          path="/crear_vuelos" 
           element={
             token && tipoUsuario === 'Administrador' 
               ? <CrearVuelos /> 
-              : <Navigate to="/" />
+              : <Navigate to="/gestion_vuelos" />
           } 
         />
         <Route 
@@ -128,7 +129,15 @@ function App() {
               : <Navigate to="/" />
           }
         />
-        <Route path='/EditarVuelos' element={token && tipoUsuario === 'Administrador' ? <EditarVuelos /> : <Navigate to="/" />}/>
+        <Route 
+          path="/editar_vuelos" 
+          element={
+            token && tipoUsuario === 'Administrador' 
+              ? <EditarVuelos /> 
+              : <Navigate to="/gestion_vuelos" />
+          } 
+        />
+        <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' ? <CancelarVuelo /> : <Navigate to="/" />}/>
         <Route path="/seleccionar-vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
