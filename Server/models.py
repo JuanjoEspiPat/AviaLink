@@ -68,3 +68,4 @@ class Vuelo(_database.Base):
     estado = _sql.Column(_sql.String) # Programado, realizado o cancelado
     capacidad = _sql.Column(_sql.Integer)
     asientos = relationship("Asiento", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de asientos
+    

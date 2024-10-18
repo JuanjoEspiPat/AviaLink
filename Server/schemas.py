@@ -125,22 +125,9 @@ class BuscarVuelo(BaseModel):
     fecha_vuelta : Optional[date] = None
     num_pasajeros: Optional[str] = None
 
-# Esquema para seleccionar vuelo
-class SeleccionarVuelo(BaseModel):
+# Esquema para que un cliente pueda seleccionar tiquetes
+class SeleccionarTiquete(BaseModel):
     idVuelo: str
-    tipoVuelo: str
-    numPasajeros: int
-
-# Esquema para comprar tiquetes
-class ComprarTiquetes(BaseModel):
-    idVuelo: str
-    tipoVuelo: str
-    numPasajeros: int
-    clase: str
-
-# Esquema para reservar tiquetes
-class ReservarTiquetes(BaseModel):
-    idVuelo: str
-    tipoVuelo: str
-    numPasajeros: int
-    clase: str
+    numAsientos: int
+    tipoClase: str # ClaseEconomica o PrimeraClase
+    tipoOperacion: str # Comprar o Reservar
