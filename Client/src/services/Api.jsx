@@ -172,3 +172,34 @@ export const fetchTiempoVuelo = async (origen, destino) => {
         console.error("Error al obtener el tiempo de vuelo:", error);
     }
 }
+
+export const fetchBuscarVuelos = async (formData) => {
+    try {
+        const response = await fetch(`${API_URL}/api/buscar_vuelos`, {
+            method: 'POST', 
+            headers: {
+                'Content-Type': 'application/json', 
+            },
+            body: JSON.stringify({
+                ciudadOrigen: formData.ciudadOrigen,
+                ciudadDestino: formData.ciudadDestino,
+                fecha_ida: formData.fechaIda,
+                tipo_trayecto: formData.tipoTrayecto,
+                tipo_precio: formData.tipoPrecio,
+                fecha_vuelta: formData.fechaVuelta,
+                num_pasajeros: formData.numPasajeros
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || 'Error al buscar vuelos');
+        }
+
+        const result = await response.json();
+        return result;
+    } catch (error) {
+        console.error("Error al buscar vuelos:", error);
+        throw error; 
+    }
+};

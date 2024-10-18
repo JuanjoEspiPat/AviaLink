@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import "../styles/Vuelos.css"
 import { Link, useNavigate } from 'react-router-dom';
+import ciudadesJSON from '../lugaresVuelosNacionales.json';
+import { fetchBuscarVuelos } from "../services/Api";
 
 const Main = () => {
     const promoImage = "/img/promo.png";
@@ -59,40 +61,8 @@ const Main = () => {
     useEffect(() => {
         const fetchCiudades = async () => {
             try {
-                const ciudadesOrigenList = [
-                    "Leticia",
-                    "Medellín",
-                    "Arauca",
-                    "Barranquilla",
-                    "Cartagena de Indias",
-                    "Tunja",
-                    "Manizales",
-                    "Florencia",
-                    "Yopal",
-                    "Popayán",
-                    "Valledupar",
-                    "Quibdó",
-                    "Montería",
-                    "Bogotá",
-                    "Puerto Inírida",
-                    "San José del Guaviare",
-                    "Neiva",
-                    "Riohacha",
-                    "Santa Marta",
-                    "Villavicencio",
-                    "Pasto",
-                    "Cúcuta",
-                    "Mocoa",
-                    "Armenia",
-                    "Pereira",
-                    "San Andrés",
-                    "Bucaramanga",
-                    "Sincelejo",
-                    "Ibagué",
-                    "Cali",
-                    "Mitú",
-                    "Puerto Carreño"
-                ];
+                const data = ciudadesJSON.LugaresNacionales;
+                const ciudadesOrigenList = data.map(departamento => departamento.capital);
                 
                 setCiudadesOrigen(ciudadesOrigenList);
                 setCiudadesDestino(ciudadesOrigenList); 
@@ -147,35 +117,13 @@ const Main = () => {
             setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, llene alguno de los campos" }));
         } else {
             try {
-                const response = await fetch('http://localhost:8000/api/buscar_vuelos', {
-                    method: 'POST', 
-                    headers: {
-                        'Content-Type': 'application/json', 
-                    },
-                    body: JSON.stringify({
-                        ciudadOrigen: formData.ciudadOrigen,
-                        ciudadDestino: formData.ciudadDestino,
-                        fecha_ida: formData.fechaIda,
-                        tipo_trayecto: formData.tipoTrayecto,
-                        tipo_precio: formData.tipoPrecio,
-                        fecha_vuelta: formData.fechaVuelta,
-                        num_pasajeros: formData.numPasajeros
-                    })
-                });
-    
-                // Si la respuesta no es exitosa, lanza un error para que sea capturado en el catch.
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.detail || 'Error desconocido');
-                }
-    
-                const result = await response.json();
+                const result = await fetchBuscarVuelos(formData);
                 handleNavigate(result, formData); 
             } catch (error) {
                 const errorMessage = error.message || 'Ocurrió un error al buscar los vuelos';
                 
-                if (errorMessage === 'Debe especificar el tipo de trayecto') {
-                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione un tipo de trayecto" }));
+                if (errorMessage === 'Debe especificar una ciudad de origen') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione una ciudad de origen" }));
                 } else if (errorMessage === 'La fecha de ida no puede ser mayor a la de vuelta') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se puede seleccionar una fecha de vuelta anterior a la de ida" }));
                 } else if (errorMessage === 'El número de pasajeros debe ser al menos 1') {

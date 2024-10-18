@@ -22,146 +22,141 @@
         },
         {
             "id": 5,
-            "departamento": "Bogotá D.C.",
-            "capital": "Bogotá"
-        },
-        {
-            "id": 6,
             "departamento": "Bolívar",
             "capital": "Cartagena de Indias"
         },
         {
-            "id": 7,
+            "id": 6,
             "departamento": "Boyacá",
             "capital": "Tunja"
         },
         {
-            "id": 8,
+            "id": 7,
             "departamento": "Caldas",
             "capital": "Manizales"
         },
         {
-            "id": 9,
+            "id": 8,
             "departamento": "Caquetá",
             "capital": "Florencia"
         },
         {
-            "id": 10,
+            "id": 9,
             "departamento": "Casanare",
             "capital": "Yopal"
         },
         {
-            "id": 11,
+            "id": 10,
             "departamento": "Cauca",
             "capital": "Popayán"
         },
         {
-            "id": 12,
+            "id": 11,
             "departamento": "Cesar",
             "capital": "Valledupar"
         },
         {
-            "id": 13,
+            "id": 12,
             "departamento": "Chocó",
             "capital": "Quibdó"
         },
         {
-            "id": 14,
+            "id": 13,
             "departamento": "Córdoba",
             "capital": "Montería"
         },
         {
-            "id": 15,
+            "id": 14,
             "departamento": "Cundinamarca",
             "capital": "Bogotá"
         },
         {
-            "id": 16,
+            "id": 15,
             "departamento": "Guainía",
             "capital": "Puerto Inírida"
         },
         {
-            "id": 17,
+            "id": 16,
             "departamento": "Guaviare",
             "capital": "San José del Guaviare"
         },
         {
-            "id": 18,
+            "id": 17,
             "departamento": "Huila",
             "capital": "Neiva"
         },
         {
-            "id": 19,
+            "id": 18,
             "departamento": "La Guajira",
             "capital": "Riohacha"
         },
         {
-            "id": 20,
+            "id": 19,
             "departamento": "Magdalena",
             "capital": "Santa Marta"
         },
         {
-            "id": 21,
+            "id": 20,
             "departamento": "Meta",
             "capital": "Villavicencio"
         },
         {
-            "id": 22,
+            "id": 21,
             "departamento": "Nariño",
             "capital": "Pasto"
         },
         {
-            "id": 23,
+            "id": 22,
             "departamento": "Norte de Santander",
             "capital": "Cúcuta"
         },
         {
-            "id": 24,
+            "id": 23,
             "departamento": "Putumayo",
             "capital": "Mocoa"
         },
         {
-            "id": 25,
+            "id": 24,
             "departamento": "Quindío",
             "capital": "Armenia"
         },
         {
-            "id": 26,
+            "id": 25,
             "departamento": "Risaralda",
             "capital": "Pereira"
         },
         {
-            "id": 27,
+            "id": 26,
             "departamento": "San Andrés y Providencia",
             "capital": "San Andrés"
         },
         {
-            "id": 28,
+            "id": 27,
             "departamento": "Santander",
             "capital": "Bucaramanga"
         },
         {
-            "id": 29,
+            "id": 28,
             "departamento": "Sucre",
             "capital": "Sincelejo"
         },
         {
-            "id": 30,
+            "id": 29,
             "departamento": "Tolima",
             "capital": "Ibagué"
         },
         {
-            "id": 31,
+            "id": 30,
             "departamento": "Valle del Cauca",
             "capital": "Cali"
         },
         {
-            "id": 32,
+            "id": 31,
             "departamento": "Vaupés",
             "capital": "Mitú"
         },
         {
-            "id": 33,
+            "id": 32,
             "departamento": "Vichada",
             "capital": "Puerto Carreño"
         }

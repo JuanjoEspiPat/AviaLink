@@ -44,3 +44,28 @@
     z-index: 2; /* Asegura que el contenido esté por encima del fondo oscuro */
 }
 
+.p-seleccionar-vuelos{
+    width:50%; 
+    color: black; 
+    font-size: 20px; 
+    text-align: left; 
+    margin-left: 15%; 
+    margin-bottom: 10px;
+}
+
+.button-seleccionar-vuelos{
+    width:50%; 
+    color: var(--blanco); 
+    font-size: 20px; 
+    text-align: center; 
+    margin-top: 15px; 
+    margin-bottom:0px; 
+    border-radius:5px; 
+    margin-left:20%;
+}
+
+.link-seleccionar-vuelos{
+    color:var(--blanco); 
+    text-decoration:none;
+}
+

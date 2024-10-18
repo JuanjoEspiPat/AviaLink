@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import '../styles/VueloCard.css';
+import AbreviacionesJSON from '../AbreviacionesCiudades.json';
+import { fetchTiempoVuelo } from "../services/Api";
 
 const VueloCard = ({ vuelo, busqueda }) => {
     const rutaImage = '/icons/Ruta.png';
@@ -7,52 +9,11 @@ const VueloCard = ({ vuelo, busqueda }) => {
     const clockImage = '/icons/calendar_clock.svg';
 
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
-    const ciudades = {
-        "Leticia": "LET",
-        "Medellín": "MED",
-        "Arauca": "ARA",
-        "Barranquilla": "BAR",
-        "Cartagena de Indias": "CAR",
-        "Tunja": "TUN",
-        "Manizales": "MAN",
-        "Florencia": "FLO",
-        "Yopal": "YOP",
-        "Popayán": "POP",
-        "Valledupar": "VAL",
-        "Quibdó": "QUI",
-        "Montería": "MON",
-        "Bogotá": "BOG",
-        "Puerto Inírida": "PIN",
-        "San José del Guaviare": "SJG",
-        "Neiva": "NEI",
-        "Riohacha": "RIO",
-        "Santa Marta": "SMT",
-        "Villavicencio": "VIL",
-        "Pasto": "PAS",
-        "Cúcuta": "CUC",
-        "Mocoa": "MOC",
-        "Armenia": "ARM",
-        "Pereira": "PEI",
-        "San Andrés": "SAN",
-        "Bucaramanga": "BUC",
-        "Sincelejo": "SIN",
-        "Ibagué": "IBA",
-        "Cali": "CAL",
-        "Mitú": "MIT",
-        "Puerto Carreño": "PCR",
-        "Madrid": "MAD",
-        "Londres": "LON",
-        "New York": "NYC",
-        "Buenos Aires": "BAI",
-        "Miami": "MIA"
-    }
+    const ciudades = AbreviacionesJSON;
     
-
-    const fetchTiempoVuelo = async (origen, destino) => {
+    const fetchTiempoVueloData = async (origen, destino) => {
         try {
-            const url = `http://localhost:8000/api/tiempo-vuelo?origen=${encodeURIComponent(origen)}&destino=${encodeURIComponent(destino)}`;
-            const response = await fetch(url);
-            const data = await response.json();
+            const data = await fetchTiempoVuelo(origen, destino);
             
             const convertirAHorasYMinutos = (tiempoEnHoras) => {
                 const horas = Math.floor(tiempoEnHoras);
@@ -85,7 +46,6 @@ const VueloCard = ({ vuelo, busqueda }) => {
         return `${horasFormateadas}:${minutosFormateados}`;
     };
 
-
     // Sumar tiempo de vuelo a la hora de salida
     const obtenerHoraLlegada = () => {
         const tiempoVueloMinutos = convertirHoraAMinutos(tiempoVuelo);
@@ -95,7 +55,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
     };
 
     useEffect(() => {
-        fetchTiempoVuelo(vuelo.ciudadOrigen, vuelo.ciudadDestino);
+        fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
 
     const handlePrice = () => {
