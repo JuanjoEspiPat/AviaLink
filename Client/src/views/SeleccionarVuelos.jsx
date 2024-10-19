@@ -133,19 +133,20 @@ const SeleccionarVuelos = () => {
                         return (
                             <div key={index}>
                                 {index === 0 && renderBusquedaInfo()}
-                                {busqueda.tipoPrecio === null ? (
-                                    <>
-                                        <VueloCard vuelo={paquetePrimeraClase} 
+                                {busqueda.tipoPrecio === 'Primera Clase' ? (
+                                    <VueloCard 
+                                        vuelo={paquetePrimeraClase} 
                                         busqueda={busqueda2} 
-                                        onSeleccionarTiquete={handleSeleccionarTiquete} />
-                                    </>
-                                ) : (
-                                    <VueloCard
-                                        vuelo={busqueda.tipoPrecio === "Clase económica" ? paqueteClaseEconomica : paquetePrimeraClase}
-                                        busqueda={busqueda}
-                                        onSeleccionarTiquete={handleSeleccionarTiquete}
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
                                     />
-                                )}
+                                ) : (
+                                    <VueloCard 
+                                        vuelo={paqueteClaseEconomica} 
+                                        busqueda={busqueda1} 
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
+                                    />
+                                )
+                            }
                             </div>
                         );
                     })
@@ -158,11 +159,20 @@ const SeleccionarVuelos = () => {
                     data.map((vuelo, index) => (
                         <div key={index}>
                             {index === 0 && renderBusquedaInfo()}
-                            <VueloCard 
-                                vuelo={vuelo} 
-                                busqueda={busqueda} 
-                                onSeleccionarTiquete={handleSeleccionarTiquete}
-                            />
+                            {busqueda.tipoPrecio === 'Primera Clase' ? (
+                                    <VueloCard 
+                                        vuelo={vuelo} 
+                                        busqueda={busqueda2} 
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
+                                    />
+                                ) : (
+                                    <VueloCard 
+                                        vuelo={vuelo} 
+                                        busqueda={busqueda1} 
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
+                                    />
+                                )
+                            }
                         </div>
                     ))
                 ) : (

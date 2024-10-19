@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import Grid from '@mui/material/Grid2';
 import '../styles/SeleccionarTiquetes.css';
@@ -11,8 +11,23 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const [cantidadTiquetes, setCantidadTiquetes] = useState("0");
+    const [costoPrimeraClase, setCostoPrimeraClase] = useState(vuelo.costoPrimeraClase);
+    const [costoClaseEconomica, setCostoClaseEconomica] = useState(vuelo.costoClaseEconomica);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    const cambiarPrecioTiquete = (precio) => {
+        if (cantidadTiquetes === "0") {
+            return precio;
+        }
+        return precio * Number(cantidadTiquetes);
+
+    }
+
+    useEffect(() => {
+        setCostoPrimeraClase(cambiarPrecioTiquete(vuelo.costoPrimeraClase));
+        setCostoClaseEconomica(cambiarPrecioTiquete(vuelo.costoClaseEconomica));
+    }, [cantidadTiquetes]);
 
     const handleSeleccionarTiquete = (clase) => {
         if (!token){
@@ -69,7 +84,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                             COP
                         </p>
                         <p className='roboto precio-monto-select'>
-                            {Number(vuelo.costoClaseEconomica).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        {Number(costoClaseEconomica).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </p>
                     </div>
                     <button className='roboto-bold button-submit' onClick={() => handleSeleccionarTiquete('ClaseEconomica')}>CLASE ECONOMICA</button>
@@ -83,7 +98,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                             COP
                         </p>
                         <p className='roboto precio-monto-select'>
-                            {Number(vuelo.costoPrimeraClase).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            {Number(costoPrimeraClase).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </p>
                     </div>
                     <button className='roboto-bold  button-submit' onClick={() => handleSeleccionarTiquete('PrimeraClase')}>PRIMERA CLASE</button>
