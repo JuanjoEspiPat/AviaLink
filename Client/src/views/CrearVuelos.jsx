@@ -96,7 +96,7 @@ const CrearVuelos = () => {
         const fetchCodigoVueloData = async () => {
             try {
                 const data = await fetchCodigoVuelo();
-                setCodigoVuelo(data.codigoVuelo); // Suponiendo que el dato deseado es data.codigoVuelo
+                setCodigoVuelo(data); // Suponiendo que el dato deseado es data.codigoVuelo
                 setFormData((prev) => ({ ...prev, codigoVuelo: data.codigoVuelo })); // Almacena en formData si es necesario
             } catch (error) {
                 console.error("Error al obtener el código de vuelo:", error);

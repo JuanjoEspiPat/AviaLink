@@ -154,7 +154,7 @@ export const getVuelo = async(id) => {
 
 export const fetchCodigoVuelo = async () => {
     try {
-        const response = await fetch(`${API_URL}/api/numero_vuelos`); // Cambia esto por tu endpoint
+        const response = await fetch(`${API_URL}/api/generar_codigo`); // Cambia esto por tu endpoint
         const data = await response.json();
         return data;
     } catch (error) {

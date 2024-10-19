@@ -18,6 +18,8 @@ from email.mime.multipart import MIMEMultipart
 from sqlalchemy import func, or_
 from geopy.geocoders import Nominatim
 from geopy.distance import geodesic
+import random
+import string
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -424,8 +426,14 @@ def cambiar_id_root(datos: _schemas.CambiarNombreUsuario, usuarioactual: _schema
 
 # Generar un código de vuelo
 def generar_codigo_vuelo(db: Session):
-    cantidad_vuelos = db.query(_models.Vuelo).count()
-    return f"VUELO-{cantidad_vuelos + 1}"
+    while True:
+        # Generar un código con un prefijo y un sufijo aleatorio de 4 caracteres
+        sufijo = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        codigo = sufijo
+
+        # Verificar si el código ya existe en la base de datos
+        if not db.query(_models.Vuelo).filter_by(id=codigo).first():
+            return codigo
 
 # Crear un vuelo
 def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):

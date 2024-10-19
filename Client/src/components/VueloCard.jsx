@@ -30,7 +30,6 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
 
     // Convierte el tiempo de vuelo a minutos (por ejemplo, "55min", "8h 55min")
     const convertirTiempoVueloAMinutos = (tiempoVuelo) => {
-        console.log(tiempoVuelo);
         let minutosTotales = 0;
         const horasMatch = tiempoVuelo.match(/(\d+)h/);
         const minutosMatch = tiempoVuelo.match(/(\d+)min/);

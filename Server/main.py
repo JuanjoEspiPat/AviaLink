@@ -312,6 +312,14 @@ async def cambiar_nombre_usuario_root(
 
     return _services.cambiar_id_root(usuario, usuarioactual, db)
 
+# Ruta para generar códigos
+@app.get("/api/generar_codigo")
+async def generar_codigo(
+    db: Session = Depends(_services.get_db)
+):
+    return _services.generar_codigo_vuelo(db)
+
+
 #Ruta para crear vuelos  
 @app.post("/api/vuelos/")
 async def crear_vuelo(
