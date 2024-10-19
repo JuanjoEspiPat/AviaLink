@@ -41,7 +41,7 @@
     box-shadow: 0 0 0 3px var(--color4);
 }
 
-.alerta p {
+.alerta-texto{
     font-size: 25px;
     color: var(--color5);
     font-weight: 700;
@@ -92,7 +92,7 @@
     .btn-alerta {
         margin-bottom: 10px;
     }
-    .alerta p {
+    .alerta-texto{
         font-size: 22px;
     }
 }

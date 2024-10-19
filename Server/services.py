@@ -4,7 +4,7 @@ import schemas as _schemas
 import jwt as _jwt
 import passlib.hash as _hash
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 from dotenv import load_dotenv
 import os
 import cloudinary
@@ -610,7 +610,7 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
             _models.Asiento.clase == clase_asiento,
             _models.Asiento.estado == "Disponible"
         ).group_by(_models.Vuelo.id)
-    
+
     # Filtrado por número de pasajeros si se especifica
     if datos.num_pasajeros:
         try:
@@ -627,11 +627,14 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
                 func.count(_models.Asiento.id) >= num_pasajeros
             )
     else:
-        # Filtrar vuelos con al menos 1 asiento disponible
-        consulta = consulta.join(_models.Asiento).filter(
-                _models.Asiento.estado == "Disponible"
-            ).group_by(_models.Vuelo.id)
-    
+        # Definir un alias para la tabla Asiento
+        AsientoAlias = aliased(_models.Asiento)
+
+        # Ajuste en el último bloque else para usar el alias y evitar la ambigüedad
+        consulta = consulta.join(AsientoAlias).filter(
+            AsientoAlias.estado == "Disponible"
+        ).group_by(_models.Vuelo.id)
+        
     # Obtener los resultados finales
     vuelos = consulta.all()
     if not vuelos:

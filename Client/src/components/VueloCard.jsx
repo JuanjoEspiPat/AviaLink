@@ -5,7 +5,7 @@ import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import { fetchTiempoVuelo } from "../services/Api";
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 
-const VueloCard = ({ vuelo, busqueda }) => {
+const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
     const rutaImage = '/icons/Ruta.png';
     const shopImage = '/icons/shop.svg';
     const clockImage = '/icons/calendar_clock.svg';
@@ -13,8 +13,13 @@ const VueloCard = ({ vuelo, busqueda }) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
     
+    const handleSeleccionarTiquete = (operacion) => {
+        onSeleccionarTiquete(vuelo, operacion);
+    };
+
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
+            if (!origen || !destino) return;
             const data = await fetchTiempoVuelo(origen, destino);
             
             const convertirAHorasYMinutos = (tiempoEnHoras) => {
@@ -22,7 +27,6 @@ const VueloCard = ({ vuelo, busqueda }) => {
                 const minutos = Math.round((tiempoEnHoras - horas) * 60);
                 return `${horas}:${minutos.toString().padStart(2, '0')}`;
             };
-            setTimeout(50);
             setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
         } catch (error) {
             console.error("Error al obtener el tiempo de vuelo:", error);
@@ -37,11 +41,9 @@ const VueloCard = ({ vuelo, busqueda }) => {
 
     // Convierte minutos a formato "hh:mm"
     const convertirMinutosAHora = (minutosTotales) => {
-        // Ajusta las horas para que estén en el rango 0-23
         const horas = Math.floor(minutosTotales / 60) % 24;
         const minutos = minutosTotales % 60;
     
-        // Asegura que las horas y minutos tengan siempre dos dígitos
         const horasFormateadas = horas.toString().padStart(2, '0');
         const minutosFormateados = minutos.toString().padStart(2, '0');
         
@@ -125,7 +127,7 @@ const VueloCard = ({ vuelo, busqueda }) => {
             </Grid>
             <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
-                    Precio {busqueda.tipoPrecio}
+                    Precio
                 </p>
                 <div className='precio-valor'>
                     <p className="precio-tipo">
@@ -137,11 +139,11 @@ const VueloCard = ({ vuelo, busqueda }) => {
                 </div>
             </Grid>
             <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
-                <button className='button-card-vuelos button-submit roboto-bold'>
+                <button className='button-card-vuelos button-submit roboto-bold' onClick={() => handleSeleccionarTiquete("Reservar")} >
                     Reservar
                     <img src={clockImage} alt='Clock' className='button-icon' />
                 </button>
-                <button className='button-card-vuelos button-submit roboto-bold'>
+                <button className='button-card-vuelos button-submit roboto-bold' onClick={() => handleSeleccionarTiquete("Comprar")}>
                     Comprar
                     <img src={shopImage} alt='Shop' className='button-icon' />
                 </button>
