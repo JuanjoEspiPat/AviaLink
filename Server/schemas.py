@@ -104,6 +104,7 @@ class CrearVuelo(BaseModel):
     tipoVuelo : str
     costoClaseEconomica : float
     costoPrimeraClase : float
+    tiempoVuelo : str
 
 # Esquema para editar un vuelo
 class EditarVuelo(BaseModel):

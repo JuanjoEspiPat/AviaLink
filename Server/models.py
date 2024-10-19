@@ -67,5 +67,6 @@ class Vuelo(_database.Base):
     costoPrimeraClase = _sql.Column(_sql.Float)
     estado = _sql.Column(_sql.String) # Programado, realizado o cancelado
     capacidad = _sql.Column(_sql.Integer)
+    tiempoVuelo = _sql.Column(_sql.String)  # Duración del vuelo
     asientos = relationship("Asiento", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de asientos
     

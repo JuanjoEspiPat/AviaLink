@@ -19,7 +19,8 @@ const CrearVuelos = () => {
         ciudadDestino: "",
         tipoVuelo: "",
         costoClaseEconomica: 0,
-        costoPrimeraClase: 0
+        costoPrimeraClase: 0,
+        tiempoVuelo: ""
     });
 
     const [errors, setErrors] = useState({
@@ -50,7 +51,8 @@ const CrearVuelos = () => {
             ciudadDestino: "",
             tipoVuelo: "",
             costoClaseEconomica: 0,
-            costoPrimeraClase: 0
+            costoPrimeraClase: 0,
+            tiempoVuelo: ""
         });
 
         setErrors({
@@ -115,7 +117,7 @@ const CrearVuelos = () => {
                     return
                 };
                 const data = await fetchTiempoVuelo(origen, destino);
-                
+
                 const convertirAHorasYMinutos = (tiempoEnHoras) => {
                     const horas = Math.floor(tiempoEnHoras); // Parte entera: horas
                     const minutos = Math.round((tiempoEnHoras - horas) * 60); // Parte decimal convertida a minutos
@@ -233,7 +235,8 @@ const CrearVuelos = () => {
             "ciudadDestino": formData.ciudadDestino,
             "tipoVuelo": formData.tipoVuelo,
             "costoClaseEconomica": formData.costoClaseEconomica,
-            "costoPrimeraClase": formData.costoPrimeraClase
+            "costoPrimeraClase": formData.costoPrimeraClase,
+            "tiempoVuelo": tiempoVuelo
         };
 
         try {

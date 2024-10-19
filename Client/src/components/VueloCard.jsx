@@ -20,17 +20,30 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
             if (!origen || !destino) return;
-            const data = await fetchTiempoVuelo(origen, destino);
+            const data = vuelo.tiempoVuelo;
             
-            const convertirAHorasYMinutos = (tiempoEnHoras) => {
-                const horas = Math.floor(tiempoEnHoras);
-                const minutos = Math.round((tiempoEnHoras - horas) * 60);
-                return `${horas}:${minutos.toString().padStart(2, '0')}`;
-            };
-            setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
+            setTiempoVuelo(data);
         } catch (error) {
             console.error("Error al obtener el tiempo de vuelo:", error);
         }
+    };
+
+    // Convierte el tiempo de vuelo a minutos (por ejemplo, "55min", "8h 55min")
+    const convertirTiempoVueloAMinutos = (tiempoVuelo) => {
+        console.log(tiempoVuelo);
+        let minutosTotales = 0;
+        const horasMatch = tiempoVuelo.match(/(\d+)h/);
+        const minutosMatch = tiempoVuelo.match(/(\d+)min/);
+
+        if (horasMatch) {
+            minutosTotales += parseInt(horasMatch[1], 10) * 60;
+        }
+
+        if (minutosMatch) {
+            minutosTotales += parseInt(minutosMatch[1], 10);
+        }
+
+        return minutosTotales;
     };
 
     // Convierte la hora de vuelo en minutos para facilitar la suma
@@ -43,20 +56,21 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
     const convertirMinutosAHora = (minutosTotales) => {
         const horas = Math.floor(minutosTotales / 60) % 24;
         const minutos = minutosTotales % 60;
-    
+
         const horasFormateadas = horas.toString().padStart(2, '0');
         const minutosFormateados = minutos.toString().padStart(2, '0');
-        
+
         return `${horasFormateadas}:${minutosFormateados}`;
     };
 
     // Sumar tiempo de vuelo a la hora de salida
     const obtenerHoraLlegada = () => {
-        const tiempoVueloMinutos = convertirHoraAMinutos(tiempoVuelo);
+        const tiempoVueloMinutos = convertirTiempoVueloAMinutos(tiempoVuelo);
         const horaSalidaMinutos = convertirHoraAMinutos(vuelo.hora.split(':').slice(0, 2).join(':'));
         const horaLlegadaMinutos = horaSalidaMinutos + tiempoVueloMinutos;
         return convertirMinutosAHora(horaLlegadaMinutos);
     };
+
 
     useEffect(() => {
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
@@ -106,7 +120,7 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
                             </p>
                             <ResponsiveFlightRoute/>
                             <p className='vuelo-duracion'>
-                                {`${tiempoVuelo.split(':')[0]}h ${parseInt(tiempoVuelo.split(':')[1], 10)}m`}
+                                {tiempoVuelo}
                             </p>
                         </div>
                         <div className='vuelo-ciudad'>

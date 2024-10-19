@@ -440,6 +440,7 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
         costoPrimeraClase = datos.costoPrimeraClase,
         estado = "Programado",
         capacidad = None,
+        tiempoVuelo = datos.tiempoVuelo,
         asientos = []     
     )
 
