@@ -27,6 +27,37 @@ const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel }) => {
         return null;
     }
 
+    const renderButtons = () => {
+        if (redirige && link) {
+            return (
+                <Link to={link} className="btn-alerta">
+                    Aceptar
+                </Link>
+            );
+        } else if (onConfirm || onCancel) {
+            return (onConfirm && !onCancel) ? (
+                <button onClick={handleConfirm} className="btn-alerta btn-confirm">
+                    Confirmar
+                </button>
+            ) : (
+                <div className="buttons-decisions">
+                    <button onClick={handleConfirm} className="btn-alerta btn-confirm">
+                        Confirmar
+                    </button>
+                    <button onClick={handleCerrarAlerta} className="btn-alerta btn-cancel">
+                        Cancelar
+                    </button>
+                </div>
+            );
+        } else {
+            return (
+                <button onClick={handleCerrarAlerta} className="btn-alerta">
+                    Aceptar
+                </button>
+            );
+        }
+    };
+
     return (
         <div className="alerta-container">
             <div className="overlay"></div>
@@ -38,25 +69,8 @@ const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel }) => {
                 aria-labelledby="alertaTitle"
             >
                 <h2 id="alertaTitle" className="sr-only">Alerta</h2>
-                <p>{mensaje}</p>
-                {redirige && link ? (
-                    <Link to={link} className="btn-alerta">
-                        Aceptar
-                    </Link>
-                ) : onConfirm ? (
-                    <div className="buttons-decisions">
-                        <button onClick={handleConfirm} className="btn-alerta btn-confirm">
-                            Confirmar
-                        </button>
-                        <button onClick={handleCerrarAlerta} className="btn-alerta btn-cancel">
-                            Cancelar
-                        </button>
-                    </div>
-                ) : (
-                    <button onClick={handleCerrarAlerta} className="btn-alerta">
-                        Aceptar
-                    </button>
-                )}
+                <p className="alerta-texto">{mensaje}</p>
+                {renderButtons()}
             </div>
         </div>
     );

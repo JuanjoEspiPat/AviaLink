@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from 'react-router-dom';
 import VueloCard from "../components/VueloCard";
 import Grid from '@mui/material/Grid2';
+import SeleccionarTiquetes from "../components/SeleccionarTiquetes";
 
 const formatDate = (dateString) => {
   if (!dateString) return '';
@@ -16,6 +17,22 @@ const SeleccionarVuelos = () => {
 
     const [busqueda1, setBusqueda1] = useState("");
     const [busqueda2, setBusqueda2] = useState("");
+
+    const [mostrarSeleccionarTiquetes, setMostrarSeleccionarTiquetes] = useState(false);
+    const [vueloSeleccionado, setVueloSeleccionado] = useState(null);
+    const [operacionSeleccionada, setOperacionSeleccionada] = useState("");
+
+    const handleSeleccionarTiquete = (vuelo, operacion) => {
+        setVueloSeleccionado(vuelo);
+        setOperacionSeleccionada(operacion);
+        setMostrarSeleccionarTiquetes(true);
+    };
+
+    const handleCloseSeleccionarTiquetes = () => {
+        setMostrarSeleccionarTiquetes(false);
+        setVueloSeleccionado(null);
+        setOperacionSeleccionada("");
+    };
 
     const renderBusquedaInfo = () => {
         if (!busqueda) return null;
@@ -69,18 +86,22 @@ const SeleccionarVuelos = () => {
                 data.map((vuelo, index) => (
                     <div key={index}>
                         {index === 0 && renderBusquedaInfo()}
-                        {busqueda.tipoPrecio === null ? (
-                            <>
-                                <VueloCard vuelo={vuelo} busqueda={busqueda1} />
-                                <VueloCard vuelo={vuelo} busqueda={busqueda2} />
-                            </>
-                        ) : (
-                            <VueloCard vuelo={vuelo} busqueda={busqueda} />
-                        )}
+                        <VueloCard 
+                            vuelo={vuelo} 
+                            busqueda={busqueda1} 
+                            onSeleccionarTiquete={handleSeleccionarTiquete}
+                        />
                     </div>
                 ))
             ) : (
                 <p>No hay resultados disponibles</p>
+            )}
+            {mostrarSeleccionarTiquetes && (
+                <SeleccionarTiquetes
+                    vuelo={vueloSeleccionado}
+                    operacion={operacionSeleccionada}
+                    onClose={handleCloseSeleccionarTiquetes}
+                />
             )}
         </div>
     );
