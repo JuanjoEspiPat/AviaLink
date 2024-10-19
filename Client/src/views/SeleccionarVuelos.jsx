@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from 'react-router-dom';
 import VueloCard from "../components/VueloCard";
-import Grid from '@mui/material/Grid2';
+import Grid from '@mui/material/Grid2'; 
 
 const formatDate = (dateString) => {
   if (!dateString) return '';
@@ -13,7 +13,7 @@ const formatDate = (dateString) => {
 const SeleccionarVuelos = () => {
     const location = useLocation();
     const { data, busqueda } = location.state || {};
-
+    
     const [busqueda1, setBusqueda1] = useState("");
     const [busqueda2, setBusqueda2] = useState("");
 
@@ -63,27 +63,99 @@ const SeleccionarVuelos = () => {
         fetchData();
     }, [busqueda]);
 
+    // Función para combinar vuelos de ida y vuelta en paquetes
+    const combinarVuelosIdaVuelta = (vuelos) => {
+        const vuelosPaquetes = [];
+        const vuelosUsados = new Set();
+
+        vuelos.forEach((vueloIda) => {
+        if (vuelosUsados.has(vueloIda.id)) return;
+
+        const vueloVuelta = vuelos.find(
+            (vuelo) =>
+            vuelo.ciudadOrigen === vueloIda.ciudadDestino &&
+            vuelo.ciudadDestino === vueloIda.ciudadOrigen &&
+            !vuelosUsados.has(vuelo.id)
+        );
+
+        if (vueloVuelta) {
+            // Crear paquete de vuelo ida y vuelta
+            const paquete = {
+                ...vueloIda,
+                precio: vueloIda.precio + vueloVuelta.precio, // Sumar precios
+                esPaquete: true,
+                vueloIda,
+                vueloVuelta,
+            };
+            console.log(paquete);
+            vuelosPaquetes.push(paquete);
+            vuelosUsados.add(vueloIda.id);
+            vuelosUsados.add(vueloVuelta.id);
+        }
+        });
+
+        return vuelosPaquetes;
+    };
+
+    const vuelosCombinados = combinarVuelosIdaVuelta(data || []);
+
     return (
         <div className="seleccionar-vuelos">
-            {data ? (
-                data.map((vuelo, index) => (
-                    <div key={index}>
-                        {index === 0 && renderBusquedaInfo()}
-                        {busqueda.tipoPrecio === null ? (
-                            <>
-                                <VueloCard vuelo={vuelo} busqueda={busqueda1} />
-                                <VueloCard vuelo={vuelo} busqueda={busqueda2} />
-                            </>
-                        ) : (
-                            <VueloCard vuelo={vuelo} busqueda={busqueda} />
-                        )}
-                    </div>
-                ))
+            {busqueda?.tipoTrayecto === "Ida y vuelta" ? (
+                vuelosCombinados.length > 0 ? (
+                    vuelosCombinados.map((paquete, index) => {
+                        const paqueteClaseEconomica = {
+                            ...paquete,
+                            precio: paquete.vueloIda.costoClaseEconomica + paquete.vueloVuelta.costoClaseEconomica,
+                        };
+                        
+                        const paquetePrimeraClase = {
+                            ...paquete,
+                            precio: paquete.vueloIda.costoPrimeraClase + paquete.vueloVuelta.costoPrimeraClase,
+                        };
+    
+                        return (
+                            <div key={index}>
+                                {index === 0 && renderBusquedaInfo()}
+                                {busqueda.tipoPrecio === null ? (
+                                    <>
+                                        <VueloCard vuelo={paqueteClaseEconomica} busqueda={busqueda1} />
+                                        <VueloCard vuelo={paquetePrimeraClase} busqueda={busqueda2} />
+                                    </>
+                                ) : (
+                                    <VueloCard
+                                        vuelo={busqueda.tipoPrecio === "Clase económica" ? paqueteClaseEconomica : paquetePrimeraClase}
+                                        busqueda={busqueda}
+                                    />
+                                )}
+                            </div>
+                        );
+                    })
+                ) : (
+                    <p>No hay paquetes de ida y vuelta disponibles</p>
+                )
             ) : (
-                <p>No hay resultados disponibles</p>
+                // Renderización para vuelos de solo ida
+                data ? (
+                    data.map((vuelo, index) => (
+                        <div key={index}>
+                            {index === 0 && renderBusquedaInfo()}
+                            {busqueda.tipoPrecio === null ? (
+                                <>
+                                    <VueloCard vuelo={vuelo} busqueda={busqueda1} />
+                                    <VueloCard vuelo={vuelo} busqueda={busqueda2} />
+                                </>
+                            ) : (
+                                <VueloCard vuelo={vuelo} busqueda={busqueda} />
+                            )}
+                        </div>
+                    ))
+                ) : (
+                    <p>No hay resultados disponibles</p>
+                )
             )}
         </div>
-    );
+    );    
 };
 
 export default SeleccionarVuelos;

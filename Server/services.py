@@ -15,7 +15,7 @@ import smtplib
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from geopy.geocoders import Nominatim
 from geopy.distance import geodesic
 
@@ -554,82 +554,91 @@ def obtener_vuelos(db: Session):
     return vuelos
 
 # Buscar un vuelo
-def buscar_vuelos(datos = _schemas.BuscarVuelo,
-                db: Session = Depends(get_db)):
-    consulta = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado")
-    if datos.ciudadOrigen:
-        consulta = consulta.filter(_models.Vuelo.ciudadOrigen == datos.ciudadOrigen)
-    else:
+def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
+    # Validaciones iniciales
+    if not datos.ciudadOrigen:
         raise HTTPException(status_code=400, detail="Debe especificar una ciudad de origen")
+    if datos.ciudadOrigen == datos.ciudadDestino:
+        raise HTTPException(status_code=400, detail="La ciudad de origen no puede ser igual a la de destino")
+    
+    # Consulta inicial
+    consulta = db.query(_models.Vuelo).filter(
+        _models.Vuelo.estado == "Programado",
+        _models.Vuelo.ciudadOrigen == datos.ciudadOrigen
+    )
+    
+    # Verificaciones de ciudad destino
+    if datos.ciudadDestino:
+        consulta = consulta.filter(_models.Vuelo.ciudadDestino == datos.ciudadDestino)
+    
+    # Verificaciones de fechas
     if datos.fecha_ida:
+        consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
+        # Verificar si hay fecha de vuelta
         if datos.fecha_vuelta:
             if datos.fecha_ida > datos.fecha_vuelta:
                 raise HTTPException(status_code=400, detail="La fecha de ida no puede ser mayor a la de vuelta")
-        consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
+    
+    # Verificación de tipo de trayecto
+    vuelos_vuelta = []
     if datos.tipo_trayecto == "Ida y vuelta":
+        # Validar que la fecha de vuelta esté presente
         if not datos.fecha_vuelta:
-            if datos.ciudadOrigen and datos.ciudadDestino:
-                consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
-                    _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
-                    _models.Vuelo.ciudadDestino == datos.ciudadOrigen
-                )
-                consulta = consulta.union(consulta_vuelos_regreso)
-                consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
-        if datos.ciudadOrigen and datos.ciudadDestino:
-            consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
-                _models.Vuelo.fecha == datos.fecha_vuelta,
-                _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
-                _models.Vuelo.ciudadDestino == datos.ciudadOrigen
-            )
-            consulta = consulta.union(consulta_vuelos_regreso)
-            consulta.group_by(_models.Vuelo.ciudadDestino == datos.ciudadOrigen, _models.Vuelo.ciudadOrigen == datos.ciudadDestino)
+            raise HTTPException(status_code=400, detail="Debe especificar una fecha de vuelta para trayecto ida y vuelta")
+        if not datos.ciudadDestino:
+            raise HTTPException(status_code=400, detail="Debe especificar una ciudad de destino para trayecto ida y vuelta")
+        
+        # Consulta para vuelos de regreso
+        consulta_vuelos_regreso = db.query(_models.Vuelo).filter(
+            _models.Vuelo.fecha == datos.fecha_vuelta,
+            _models.Vuelo.ciudadOrigen == datos.ciudadDestino,
+            _models.Vuelo.ciudadDestino == datos.ciudadOrigen,
+            _models.Vuelo.estado == "Programado"
+        )
+
+        vuelos_vuelta = consulta_vuelos_regreso.all()
+        if not vuelos_vuelta:
+            raise HTTPException(status_code=404, detail="No se encontraron vuelos de regreso para la fecha especificada")
+        
+        # Unir ambas consultas para tener ida y vuelta
+        consulta = consulta.union(consulta_vuelos_regreso)
+    
+    # Verificación de tipo de precio
     if datos.tipo_precio in ["Clase económica", "Primera clase"]:
         clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
         consulta = consulta.join(_models.Asiento).filter(
             _models.Asiento.clase == clase_asiento,
             _models.Asiento.estado == "Disponible"
         ).group_by(_models.Vuelo.id)
-
-        # Verifica si hay un número de pasajeros especificado.
-        if datos.num_pasajeros:
-            try:
-                num_pasajeros = int(datos.num_pasajeros)
-                if num_pasajeros < 1:
-                    raise HTTPException(status_code=400, detail="El número de pasajeros debe ser al menos 1")
-            except ValueError:
-                raise HTTPException(status_code=400, detail="El número de pasajeros debe ser un número entero")
-            
-            # Filtra vuelos que tengan al menos el número de asientos disponibles especificado.
-            consulta = consulta.having(
-                        func.count(_models.Asiento.id) >= num_pasajeros
-                    )
-    else:
-        # Si no se especifica el tipo de precio, simplemente se filtra por asientos disponibles.
-        if datos.num_pasajeros:
-            try:
-                num_pasajeros = int(datos.num_pasajeros)
-                if num_pasajeros < 1:
-                    raise HTTPException(status_code=400, detail="El número de pasajeros debe ser al menos 1")
-            except ValueError:
-                raise HTTPException(status_code=400, detail="El número de pasajeros debe ser un número entero")
-
-            # Filtra vuelos con la cantidad de asientos disponibles para el número de pasajeros.
-            consulta = consulta.join(_models.Asiento).filter(
+    
+    # Filtrado por número de pasajeros si se especifica
+    if datos.num_pasajeros:
+        try:
+            num_pasajeros = int(datos.num_pasajeros)
+            if num_pasajeros < 1:
+                raise HTTPException(status_code=400, detail="El número de pasajeros debe ser al menos 1")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="El número de pasajeros debe ser un número entero")
+        
+        # Filtrar vuelos con suficientes asientos disponibles
+        consulta = consulta.join(_models.Asiento).filter(
                 _models.Asiento.estado == "Disponible"
             ).group_by(_models.Vuelo.id).having(
                 func.count(_models.Asiento.id) >= num_pasajeros
             )
-        else:
-            # Si no se especifica el número de pasajeros, simplemente se filtra por asientos disponibles.
-            consulta = consulta.join(_models.Asiento).filter(
+    else:
+        # Filtrar vuelos con al menos 1 asiento disponible
+        consulta = consulta.join(_models.Asiento).filter(
                 _models.Asiento.estado == "Disponible"
             ).group_by(_models.Vuelo.id)
-
+    
+    # Obtener los resultados finales
     vuelos = consulta.all()
-    if len(vuelos) == 0:
+    if not vuelos:
         raise HTTPException(status_code=404, detail="No se encontraron vuelos")
 
     return vuelos
+
 
 
 # Número de vuelos

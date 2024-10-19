@@ -64,12 +64,22 @@ const VueloCard = ({ vuelo, busqueda }) => {
         if (busqueda.numPasajeros === null) {
             busqueda.numPasajeros = 1;
         }
-        if (busqueda.tipoPrecio === "Clase económica") {
-            const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-        } else {
-            const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+        if (busqueda.tipoTrayecto === "Ida y vuelta") {
+            if (busqueda.tipoPrecio === "Clase económica") {
+                const precio = vuelo.precio * busqueda.numPasajeros;
+                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            } else {
+                const precio = vuelo.precio * busqueda.numPasajeros;
+                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            }
+        }else{
+            if (busqueda.tipoPrecio === "Clase económica") {
+                const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
+                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            } else {
+                const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
+                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            }
         }
     };
     
