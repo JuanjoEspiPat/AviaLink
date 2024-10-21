@@ -203,3 +203,27 @@ export const fetchBuscarVuelos = async (formData) => {
         throw error; 
     }
 };
+
+
+export const fetchCancelarVuelo = async (id, razon) => {
+    try {
+        const response = await fetch(`${API_URL}/api/cancelar_vuelo?idVuelo=${id}&motivo=${encodeURIComponent(razon)}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || 'Error al cancelar vuelo');
+        }
+
+        const result = await response.json();
+        return result;
+
+    } catch (error) {
+        console.error("Error al cancelar vuelo:", error);
+        throw error;
+    }
+}

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import VueloCard from "../components/VueloCard";
 import Grid from '@mui/material/Grid2';
 import SeleccionarTiquetes from "../components/SeleccionarTiquetes";
+import '../styles/Vuelos.css';
 
 const formatDate = (dateString) => {
   if (!dateString) return '';
@@ -115,6 +116,15 @@ const SeleccionarVuelos = () => {
 
     const vuelosCombinados = combinarVuelosIdaVuelta(data || []);
 
+    const [navegar, setNavegar] = useState(false);
+    const manejarRegresar = () => {
+        setNavegar(true);
+    };
+
+    if (navegar) {
+        return <Navigate to="/" />; // Cambia '/' por la ruta a la que deseas navegar
+    }
+
     return (
         <div className="seleccionar-vuelos">
             {busqueda?.tipoTrayecto === "Ida y vuelta" ? (
@@ -151,7 +161,11 @@ const SeleccionarVuelos = () => {
                         );
                     })
                 ) : (
-                    <p>No hay paquetes de ida y vuelta disponibles</p>
+                    <div>
+                        <p>No hay paquetes de ida y vuelta disponibles</p>
+                        <button classname='button-submit-vuelo'
+                         onClick={manejarRegresar}>Regresar</button>
+                    </div>
                 )
             ) : (
                 // Renderización para vuelos de solo ida
@@ -176,7 +190,11 @@ const SeleccionarVuelos = () => {
                         </div>
                     ))
                 ) : (
-                    <p>No hay resultados disponibles</p>
+                    <div>
+                        <p>No hay resultados disponibles</p>
+                        <button classname='button-submit-vuelo'
+                         onClick={manejarRegresar}>Regresar</button>
+                    </div>
                 )
             )}
             {mostrarSeleccionarTiquetes && (

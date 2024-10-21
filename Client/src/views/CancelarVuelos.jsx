@@ -6,10 +6,10 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TableCell, { tableCellClasses } from '@mui/material/TableCell';
 import { styled } from '@mui/material/styles';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import Alertas from '../components/Alertas';
 import { useEffect, useState } from 'react';
-import { fetchData } from '../services/Api';
+import { fetchCancelarVuelo, fetchData } from '../services/Api';
 
 import '../styles/CancelarVuelo.css';
 
@@ -74,6 +74,8 @@ export default function CancelarVuelo() {
     const [vueloToDelete, setVueloToDelete] = useState(null);
     const [vuelos, setVuelos] = useState([]);
     const [razonCancelacion, setRazonCancelacion] = useState('');
+    const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+    const [redirect, setRedirect] = useState(false);
 
     const id = new URLSearchParams(location.search).get('id');
 
@@ -105,9 +107,18 @@ export default function CancelarVuelo() {
     };
 
     const confirmDelete = async () => {
-        console.log('Vuelo a cancelar', vueloToDelete);
-        console.log('Razón de cancelación', razonCancelacion);
+        try {
+            const response = await fetchCancelarVuelo(id, razonCancelacion);
+            setShowSuccessAlert(true); 
+            setShowDeleteAlert(false);
+        } catch (error) {
+            console.error(error);
+        }
     };
+
+    if (redirect) {
+        return <Navigate to="/gestion_vuelos" replace />; 
+    }
 
     return (
         <section className="section-cancelar-vuelo">
@@ -165,6 +176,15 @@ export default function CancelarVuelo() {
                 onConfirm={confirmDelete}
                 onCancel={() => setShowDeleteAlert(false)}
             />
+            )}
+            {showSuccessAlert && (
+                <Alertas
+                    mensaje="Vuelo cancelado correctamente"
+                    onConfirm={() => {
+                        setShowSuccessAlert(false); 
+                        setRedirect(true);
+                    }}
+                />
             )}
         </section>
     );

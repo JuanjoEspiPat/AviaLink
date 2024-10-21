@@ -34,6 +34,8 @@ cloudinary.config(
     secure=True  
 )
 
+URL_BASE = 'http://127.0.0.1:8000'
+
 # Subir una imagen a Cloudinary
 def subir_imagen(file: UploadFile):
     try:
@@ -320,10 +322,7 @@ def editar_usuario(usuario: _schemas.EditarPerfil, usuario_actual: _schemas.Usua
     return {"detail": "Usuario editado correctamente"}
 
 #Enviar correo
-def enviar_correo(nombre: str, destinatario: str, token: str):
-    base_url = 'http://127.0.0.1:8000'
-    reset_url = f"{base_url}/api/recuperar_contrasena/{token}"
-
+def enviar_correo(destinatario: str, subject: str, cuerpo_mensaje: str):
     smtp_server = 'smtp.gmail.com'
     smtp_port = 587
     sender_email = 'soporte.avialink@gmail.com'
@@ -333,21 +332,8 @@ def enviar_correo(nombre: str, destinatario: str, token: str):
     mensaje = MIMEMultipart()
     mensaje['From'] = sender_email
     mensaje['To'] = destinatario  
-    mensaje['Subject'] = 'Recuperación de contraseña - Avialink'
-    cuerpo = f'''Hola {nombre},
-
-            Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Avialink. Si no has solicitado este cambio, puedes ignorar este correo.
-
-            Para restablecer tu contraseña, haz clic en el siguiente enlace: 
-            ({reset_url})
-
-            Este enlace expirará en 1 hora.
-
-            Si tienes alguna pregunta o necesitas asistencia adicional, no dudes en contactarnos.
-
-            Saludos,
-            El equipo de Avialink
-        '''
+    mensaje['Subject'] = subject
+    cuerpo = cuerpo_mensaje
     mensaje.attach(MIMEText(cuerpo, 'plain'))
 
     try:
@@ -359,7 +345,6 @@ def enviar_correo(nombre: str, destinatario: str, token: str):
         # Enviar el correo
         servidor.send_message(mensaje)
         print('Correo enviado exitosamente!')
-        return reset_url
 
     except Exception as e:
         print(f'Error al enviar el correo: {e}')
@@ -377,10 +362,26 @@ def recuperar_contrasena(datos: _schemas.RecuperarContrasena, db: Session):
     if datos.correoElectronico != datos.confirmarCorreoElectronico:
         raise HTTPException(status_code=400, detail="Los correos electrónicos no coinciden")
     
+    token = crear_token(usuario)["access_token"]
+    reset_url = f"{URL_BASE}/api/recuperar_contrasena/{token}"
+    subject = 'Recuperación de contraseña - Avialink'
+    cuerpo = f'''Hola {usuario.nombre},
+
+            Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Avialink. Si no has solicitado este cambio, puedes ignorar este correo.
+
+            Para restablecer tu contraseña, haz clic en el siguiente enlace: 
+            ({reset_url})
+
+            Este enlace expirará en 1 hora.
+
+            Si tienes alguna pregunta o necesitas asistencia adicional, no dudes en contactarnos.
+
+            Saludos,
+            El equipo de Avialink
+        '''
+
     # Aquí se enviaría un correo con la nueva contraseña
-    reset_url = enviar_correo(usuario.nombre, datos.correoElectronico, crear_token(usuario)["access_token"])
-
-
+    enviar_correo(datos.correoElectronico, subject, cuerpo)
     return {"url":reset_url, "detail": "Correo enviado correctamente"}
 
 # Guardar nueva contraseña proveniente de recuperación
@@ -456,19 +457,19 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     if datos.tipoVuelo == "Nacional":
         asientos = [
                         # Primera clase (filas 1 y 2 completas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
                         for letra in 'ABCDEFGHI' for numero in range(1, 3)
                     ] + [
                         # Primera clase (fila 3 con letras específicas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
                         for letra in 'ABDEFHI' for numero in range(3, 4)
                     ] + [
                         # Clase económica (filas 4 a 16 completas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
                         for letra in 'ABCDEFGHI' for numero in range(4, 17)
                     ] + [
                         # Clase económica (fila 17 con letras específicas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
                         for letra in 'ABCDFGHI' for numero in range(17, 18)
                     ]
         
@@ -478,23 +479,23 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     if datos.tipoVuelo == "Internacional":
         asientos = [
                         # Primera clase (filas de 1 a 5 completas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
                         for letra in 'ABCDEFGHI' for numero in range(1, 6)
                     ] + [
                         # Primera clase (fila 6 con letras específicas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible')
                         for letra in 'ADEFI' for numero in range(6, 7)
                     ] + [
                         # Clase económica (filas de 7 a 27 completas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
                         for letra in 'ABCDEFGHI' for numero in range(7, 28)
                     ] + [
                         # Clase económica (fila 28 con letras específicas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
                         for letra in 'ABDEFHI' for numero in range(28, 29)
                     ] + [
                         # Clase económica (fila 29 con letras específicas)
-                        _models.Asiento(id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible')
                         for letra in 'ABHI' for numero in range(29, 30)
                     ]
 
@@ -730,3 +731,47 @@ def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.Us
         asiento.estado = "Reservado" if datos.tipoOperacion == "Reservar" else "Comprado"
     db.commit()
     return {"detail": "Tiquete seleccionado correctamente", "costo": costo}
+
+# Cancelar un vuelo
+def cancelar_vuelo(idVuelo: str, motivo: str, db: Session = Depends(get_db)):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    if vuelo.estado != "Programado":
+        raise HTTPException(status_code=400, detail="No se puede cancelar un vuelo que no esté programado")
+    
+    asientos_ocupados = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.estado != "Disponible").all()
+
+    if asientos_ocupados:
+        for asiento in asientos_ocupados:
+            usuario_id = asiento.cliente_id
+            if usuario_id:
+                usuario = db.query(_models.Cliente).filter(_models.Cliente.idUsuario == usuario_id).first()
+                if usuario:
+                    token = crear_token(usuario)["access_token"]
+                    reset_url = f"{URL_BASE}/api/cancelacion_vuelo/{token}"
+                    destinatario = usuario.correoElectronico
+                    subject = f'Importante: Cancelación de su vuelo {vuelo.id}'
+                    cuerpo = f'''
+Estimado/a {usuario.nombre}:
+
+Lamentamos informarle que su vuelo {vuelo.id} con origen en {vuelo.ciudadOrigen} y destino a {vuelo.ciudadDestino}, programado para el día {vuelo.fecha}, ha sido cancelado debido a {motivo}.
+
+Sabemos lo inconveniente que esto puede resultar, y estamos trabajando para ofrecerle las siguientes opciones:
+
+Reprogramación del vuelo: Puede cambiar su reserva a otro vuelo disponible sin costo adicional.
+Reembolso completo: Si prefiere cancelar su reserva, le ofreceremos un reembolso completo de su boleto.
+Para gestionar cualquiera de estas opciones, por favor, diríjase a este sitio: {reset_url}.
+
+Agradecemos su comprensión y lamentamos cualquier inconveniente que esta situación pueda causar. Estamos a su disposición para ayudarle y asegurar que reciba la mejor solución posible.
+
+Atentamente,
+Avialink
+                    '''
+                    enviar_correo(destinatario, subject, cuerpo)
+        
+    #Cambiar estado de vuelo a cancelado
+    vuelo.estado = "Cancelado"
+    db.commit()
+
+    return {"detail": "Vuelo cancelado correctamente"}

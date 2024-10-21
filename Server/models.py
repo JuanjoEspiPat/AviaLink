@@ -4,7 +4,7 @@ import sqlalchemy.orm as _orm
 import passlib.hash as _hash
 from sqlalchemy.dialects.postgresql import ARRAY
 import database as _database
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, mapped_column
 
 # Clase base para los usuarios en general
 class UsuarioGeneral(_database.Base):
@@ -38,6 +38,12 @@ class Root(UsuarioGeneral):
 # Clase para el usuario cliente
 class Cliente(Usuario):
     __mapper_args__ = {'polymorphic_identity': 'Cliente'}
+    asientos = relationship(
+        "Asiento",
+        back_populates="cliente",
+        cascade="all, delete-orphan",
+        primaryjoin="Cliente.idUsuario == Asiento.cliente_id"
+    )
     #suscrito_noticias = _sql.Column(_sql.Boolean)
     #saldo = _sql.Column(_sql.Float)
 
@@ -53,6 +59,8 @@ class Asiento(_database.Base):
     estado = _sql.Column(_sql.String)  # Disponible o Reservado o Comprado (Ocupado)
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))  # Relación con vuelo
     vuelo = relationship("Vuelo", back_populates="asientos")  # Relación inversa
+    cliente_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
+    cliente = relationship('Cliente', back_populates='asientos')  # Relación inversa con Usuario
 
 # Clase para los vuelos
 class Vuelo(_database.Base):

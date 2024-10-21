@@ -245,7 +245,7 @@ async def recuperar_contrasena_token(token: str):
         # Verificar y decodificar el token usando la misma clave secreta
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
         # Redirigir a la página de recuperación de contraseña
-        url = f"http://localhost:5173/recuperar_contraseña?recuperar={token}"
+        url = f"{origins[0]}/recuperar_contraseña?recuperar={token}"
         return RedirectResponse(url=url)
     except _jwt.ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="El token ha expirado")
@@ -418,6 +418,25 @@ def seleccionar_tiquetes(datos: _schemas.SeleccionarTiquete,
         raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     
     return _services.seleccionar_tiquete(datos, usuario_actual, db)
+
+
+@app.delete("/api/cancelar_vuelo")
+async def cancelar_vuelo(idVuelo: str, motivo: str, db: Session = Depends(_services.get_db)):
+    return _services.cancelar_vuelo(idVuelo, motivo, db)
+
+# Ruta para que el cliente elija su forma de reprogramación
+@app.get("/api/cancelacion_vuelo/{token}")
+async def cancelacion_vuelo_token(token: str):
+    try:
+        # Verificar y decodificar el token usando la misma clave secreta
+        payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        # Redirigir a la página de recuperación de contraseña
+        url = f"{origins[0]}/cancelacion_vuelo?recuperar={token}"
+        return RedirectResponse(url=url)
+    except _jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=400, detail="El token ha expirado")
+    except _jwt.InvalidTokenError:
+        raise HTTPException(status_code=400, detail="Token inválido")
 
 # Ruta principal
 @app.get("/api")
