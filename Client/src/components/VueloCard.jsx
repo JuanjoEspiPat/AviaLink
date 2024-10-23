@@ -12,7 +12,6 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
 
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
-    const ciudadesInternacionales = CiudadesIJSON;
     
     const handleSeleccionarTiquete = (operacion) => {
         onSeleccionarTiquete(vuelo, operacion);
