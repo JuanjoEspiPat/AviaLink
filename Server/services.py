@@ -509,7 +509,7 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     
     return nuevo_vuelo
 
-# Editar un vuelo
+# Editar un vuelo ''''Numero de ticketes vendidos''
 def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.id).first()
 
@@ -775,3 +775,19 @@ Avialink
     db.commit()
 
     return {"detail": "Vuelo cancelado correctamente"}
+
+# El cliente logeado puede agregar tarjetas de credito o debito con informacion del titular, el numero de tarjeta, fecha de expiacion, codigo ccv, direccion del titular y el tipo de tarjeta(credito o debito)
+def agregar_tarjeta(datos: _schemas.AgregarTarjeta, usuario: _schemas.UsuarioLogin, db: Session):
+    tarjeta = _models.Tarjeta(
+        idUsuario=usuario.idUsuario,
+        nombreTitular=datos.nombreTitular,
+        numeroTarjeta=datos.numeroTarjeta,
+        fechaExpiracion=datos.fechaVencimiento,
+        ccv=datos.codigoSeguridad,
+        direccionTitular=datos.direccionTitular,
+        tipoTarjeta=datos.tipoTarjeta
+    )
+    db.add(tarjeta)
+    db.commit()
+    db.refresh(tarjeta)
+    return tarjeta
