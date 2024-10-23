@@ -431,7 +431,7 @@ async def cancelacion_vuelo_token(token: str):
         # Verificar y decodificar el token usando la misma clave secreta
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
         # Redirigir a la página de recuperación de contraseña
-        url = f"{origins[0]}/cancelacion_vuelo?recuperar={token}"
+        url = f"{origins[0]}/reintegracion_vuelo?recuperar={token}"
         return RedirectResponse(url=url)
     except _jwt.ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="El token ha expirado")

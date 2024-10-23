@@ -526,7 +526,7 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         vuelo.ciudadOrigen == datos.ciudadOrigen and 
         vuelo.ciudadDestino == datos.ciudadDestino and 
         vuelo.costoClaseEconomica == datos.costoClaseEconomica and 
-        vuelo.costoPrimeraClase == datos.costoPrimeraClase):
+        vuelo.costoPrimeraClase == datos.costoPrimeraClase and vuelo.tiempoVuelo == datos.tiempoVuelo):
         raise HTTPException(status_code=400, detail="No se ha realizado ningún cambio")
     if datos.fecha < vuelo.fecha:
         raise HTTPException(status_code=400, detail="No se puede cambiar la fecha a una anterior a la actual")
@@ -538,6 +538,7 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
     if asientos_ocupados > 0:
         vuelo.costoClaseEconomica = datos.costoClaseEconomica
         vuelo.costoPrimeraClase = datos.costoPrimeraClase
+        vuelo.tiempoVuelo = datos.tiempoVuelo
 
         db.commit()
         db.refresh(vuelo)
@@ -550,6 +551,7 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         vuelo.ciudadDestino = datos.ciudadDestino
         vuelo.costoClaseEconomica = datos.costoClaseEconomica
         vuelo.costoPrimeraClase = datos.costoPrimeraClase
+        vuelo.tiempoVuelo = datos.tiempoVuelo
 
         db.commit()
         db.refresh(vuelo)
