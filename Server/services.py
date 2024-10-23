@@ -595,8 +595,8 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
     vuelos_vuelta = []
     if datos.tipo_trayecto == "Ida y vuelta":
         # Validar que la fecha de vuelta esté presente
-        if not datos.fecha_vuelta:
-            raise HTTPException(status_code=400, detail="Debe especificar una fecha de vuelta para trayecto ida y vuelta")
+        if not datos.fecha_vuelta or not datos.fecha_ida:
+            raise HTTPException(status_code=400, detail="Debe especificar fecha de ida y fecha de vuelta para el trayecto ida y vuelta")
         if not datos.ciudadDestino:
             raise HTTPException(status_code=400, detail="Debe especificar una ciudad de destino para trayecto ida y vuelta")
         

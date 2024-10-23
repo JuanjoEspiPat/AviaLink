@@ -79,17 +79,13 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
         if (busqueda.numPasajeros === null) {
             busqueda.numPasajeros = 1;
         }
-        if (busqueda.tipoTrayecto === "Ida y vuelta") {
-            const precio = vuelo.precio * busqueda.numPasajeros;
+
+        if (busqueda.tipoPrecio === "Clase económica") {
+            const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-        }else{
-            if (busqueda.tipoPrecio === "Clase económica") {
-                const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
-                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-            } else {
-                const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
-                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-            }
+        } else {
+            const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         }
     };
     
@@ -135,7 +131,7 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
             </Grid>
             <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
-                    Precio
+                    Desde
                 </p>
                 <div className='precio-valor'>
                     <p className="precio-tipo">
