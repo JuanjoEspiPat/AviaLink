@@ -115,6 +115,7 @@ class EditarVuelo(BaseModel):
     ciudadDestino : str
     costoClaseEconomica : float
     costoPrimeraClase : float
+    tiempoVuelo: str
 
 # Esquema para buscar vuelos
 class BuscarVuelo(BaseModel):
