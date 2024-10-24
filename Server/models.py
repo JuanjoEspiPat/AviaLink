@@ -45,7 +45,6 @@ class Cliente(Usuario):
         primaryjoin="Cliente.idUsuario == Asiento.cliente_id"
     )
     #suscrito_noticias = _sql.Column(_sql.Boolean)
-    #saldo = _sql.Column(_sql.Float)
 
 # Clase para el usuario administrador
 class Administrador(Usuario):
@@ -88,53 +87,45 @@ class Tiquetes(_database.Base):
     clase = _sql.Column(_sql.String)
     precio = _sql.Column(_sql.Float)
     fecha = _sql.Column(_sql.Date)
-    estado = _sql.Column(_sql.String) #Reservado y comprado 
-    numeroMaletas = _sql.Column(_sql.Integer) # Relacion a la clase maletas ITERACION 3
-    vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) # Relacion con vuelo
-    vuelo = relationship("Vuelo", back_populates="tiquetes") # Relacion inversa con vuelo
-    asiento_id = _sql.Column(_sql.String, _sql.ForeignKey('Asiento.id')) # Relacion con asiento
-    asiento = relationship("Asiento", back_populates="tiquetes") # Relacion inversa con asiento
+    estado = _sql.Column(_sql.String) #Reserva o Compra
+    numeroMaletas = _sql.Column(_sql.Integer) # Número de maletas permitidas
+    vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
+    vuelo = relationship("Vuelo", back_populates="tiquetes")
+    asiento_id = _sql.Column(_sql.String, _sql.ForeignKey('Asiento.id'))
+    asiento = relationship("Asiento", back_populates="tiquetes")
     __mapper_args__ = {'polymorphic_on': estado}
 
-# Clase para las reservas
+# Clase para las reservas (hereda de Tiquetes)
 class Reserva(Tiquetes):
     __mapper_args__ = {'polymorphic_identity': 'Reserva'}
 
-# Clase para las compras
+# Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):
-    __tablename__ = "Compra"
-    id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'), primary_key=True, autoincrement=True)  # Usar el id de Tiquetes
-    __mapper_args__ = {
-        'polymorphic_identity': 'Compra',  # Definir un identity único
-        'inherit_condition': Tiquetes.id == id  # Relacionar el id con el id de Tiquetes
-    }
-    metodoPago = _sql.Column(_sql.String)  # Crédito o débito
-    tarjeta = relationship(
-        "Tarjeta",
-        back_populates="compras",
-        cascade="all, delete-orphan",
-        primaryjoin="Compra.id == Tarjeta.compras_id"
-    )
+    __mapper_args__ = {'polymorphic_identity': 'Compra'} 
+    metodoPago = _sql.Column(_sql.String)  # Método de pago Crédito o Débito
+    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id')) 
+    tarjeta = relationship("Tarjeta", back_populates="compras")
 
-# Clase para las tarjetas (credito y debito)
-class Tarjeta(_database.Base):  # No hereda de Compra
+# Clase para las tarjetas de crédito (no hereda de Compra)
+class Tarjeta(_database.Base):
     __tablename__ = "Tarjeta"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     nombreTitular = _sql.Column(_sql.String)
     numeroTarjeta = _sql.Column(_sql.String)
     fechaVencimiento = _sql.Column(_sql.Date)
     codigoSeguridad = _sql.Column(_sql.String)
-    tipoTarjeta = _sql.Column(_sql.String)
-    compras_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Compra.id'))  # Relacion con compra
-    compras = relationship("Compra", back_populates="tarjeta")  # Relacion inversa con compra
-    
-    # Definir la condición de herencia explícitamente
-    __mapper_args__ = {
-        'polymorphic_identity': 'Tarjeta',
-        'inherit_condition': id == Compra.id  # Relaciona el id de Tarjeta con el id de Compra
-    }
+    direccionTitular = _sql.Column(_sql.String)
+    tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
+    compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
+    __mapper_args__ = {'polymorphic_on': tipoTarjeta}
+
 # Clase para tarjeta de credito
 class Credito(Tarjeta):
     __mapper_args__ = {'polymorphic_identity': 'Credito'}
-    cupo = _sql.Column(_sql.Float)
-    cuotas = _sql.Column(_sql.Integer)
+    cupo = _sql.Column(_sql.Float)  # Límite de crédito
+    cuotas = _sql.Column(_sql.Integer)  # Número de cuotas
+
+# Clase para tarjeta de debito
+class Debito(Tarjeta):
+    __mapper_args__ = {'polymorphic_identity': 'Debito'}
+    saldo = _sql.Column(_sql.Float)  # Saldo disponible

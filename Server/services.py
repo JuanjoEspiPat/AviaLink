@@ -778,14 +778,13 @@ Avialink
 
     return {"detail": "Vuelo cancelado correctamente"}
 
-# El cliente logeado puede agregar tarjetas de credito o debito con informacion del titular, el numero de tarjeta, fecha de expiacion, codigo ccv, direccion del titular y el tipo de tarjeta(credito o debito)
-def agregar_tarjeta(datos: _schemas.AgregarTarjeta, usuario: _schemas.UsuarioLogin, db: Session):
+# Agregar tarjeta
+def agregar_tarjeta(datos: _schemas.AgregarTarjeta, db: Session):
     tarjeta = _models.Tarjeta(
-        idUsuario=usuario.idUsuario,
         nombreTitular=datos.nombreTitular,
         numeroTarjeta=datos.numeroTarjeta,
-        fechaExpiracion=datos.fechaVencimiento,
-        ccv=datos.codigoSeguridad,
+        fechaVencimiento=datos.fechaVencimiento,
+        codigoSeguridad=datos.codigoSeguridad,
         direccionTitular=datos.direccionTitular,
         tipoTarjeta=datos.tipoTarjeta
     )
