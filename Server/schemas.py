@@ -133,3 +133,12 @@ class SeleccionarTiquete(BaseModel):
     numAsientos: int
     tipoClase: str # ClaseEconomica o PrimeraClase
     tipoOperacion: str # Comprar o Reservar
+
+# Esquema para que un cliente pueda agregar tarjetas de credito o debito
+class AgregarTarjeta(BaseModel):
+    nombreTitular: str
+    numeroTarjeta: str
+    fechaVencimiento: date
+    codigoSeguridad: int
+    tipoTarjeta: str # Credito o Debito
+    direccionTitular: str

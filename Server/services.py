@@ -509,7 +509,7 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     
     return nuevo_vuelo
 
-# Editar un vuelo
+# Editar un vuelo ''''Numero de ticketes vendidos''
 def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.id).first()
 
@@ -595,8 +595,8 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
     vuelos_vuelta = []
     if datos.tipo_trayecto == "Ida y vuelta":
         # Validar que la fecha de vuelta esté presente
-        if not datos.fecha_vuelta:
-            raise HTTPException(status_code=400, detail="Debe especificar una fecha de vuelta para trayecto ida y vuelta")
+        if not datos.fecha_vuelta or not datos.fecha_ida:
+            raise HTTPException(status_code=400, detail="Debe especificar fecha de ida y fecha de vuelta para el trayecto ida y vuelta")
         if not datos.ciudadDestino:
             raise HTTPException(status_code=400, detail="Debe especificar una ciudad de destino para trayecto ida y vuelta")
         
@@ -777,3 +777,18 @@ Avialink
     db.commit()
 
     return {"detail": "Vuelo cancelado correctamente"}
+
+# Agregar tarjeta
+def agregar_tarjeta(datos: _schemas.AgregarTarjeta, db: Session):
+    tarjeta = _models.Tarjeta(
+        nombreTitular=datos.nombreTitular,
+        numeroTarjeta=datos.numeroTarjeta,
+        fechaVencimiento=datos.fechaVencimiento,
+        codigoSeguridad=datos.codigoSeguridad,
+        direccionTitular=datos.direccionTitular,
+        tipoTarjeta=datos.tipoTarjeta
+    )
+    db.add(tarjeta)
+    db.commit()
+    db.refresh(tarjeta)
+    return tarjeta

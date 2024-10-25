@@ -302,7 +302,6 @@ const EditarVuelos = () => {
                             name="codigoVuelo"
                             placeholder={codigoVuelo || "Cargando..."}
                             onChange={handleChange}
-                            value={formData.codigoVuelo}
                             className="input-password control-vuelo"
                             readOnly
                         />

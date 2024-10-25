@@ -81,41 +81,7 @@ const SeleccionarVuelos = () => {
         fetchData();
     }, [busqueda]);
 
-    // Función para combinar vuelos de ida y vuelta en paquetes
-    const combinarVuelosIdaVuelta = (vuelos) => {
-        const vuelosPaquetes = [];
-        const vuelosUsados = new Set();
-
-        vuelos.forEach((vueloIda) => {
-            if (vuelosUsados.has(vueloIda.id)) return;
-
-            const vueloVuelta = vuelos.find(
-                (vuelo) =>
-                vuelo.ciudadOrigen === vueloIda.ciudadDestino &&
-                vuelo.ciudadDestino === vueloIda.ciudadOrigen &&
-                !vuelosUsados.has(vuelo.id)
-            );
-
-            if (vueloVuelta) {
-                // Crear paquete de vuelo ida y vuelta
-                const paquete = {
-                    ...vueloIda,
-                    precio: vueloIda.precio + vueloVuelta.precio, // Sumar precios
-                    esPaquete: true,
-                    vueloIda,
-                    vueloVuelta,
-                };
-                vuelosPaquetes.push(paquete);
-                vuelosUsados.add(vueloIda.id);
-                vuelosUsados.add(vueloVuelta.id);
-            }
-        });
-
-        return vuelosPaquetes;
-    };
-
-    const vuelosCombinados = combinarVuelosIdaVuelta(data || []);
-
+    
     const [navegar, setNavegar] = useState(false);
     const manejarRegresar = () => {
         setNavegar(true);
@@ -128,38 +94,49 @@ const SeleccionarVuelos = () => {
     return (
         <div className="seleccionar-vuelos">
             {busqueda?.tipoTrayecto === "Ida y vuelta" ? (
-                vuelosCombinados.length > 0 ? (
-                    vuelosCombinados.map((paquete, index) => {
-                        const paqueteClaseEconomica = {
-                            ...paquete,
-                            precio: paquete.vueloIda.costoClaseEconomica + paquete.vueloVuelta.costoClaseEconomica,
-                        };
-                        
-                        const paquetePrimeraClase = {
-                            ...paquete,
-                            precio: paquete.vueloIda.costoPrimeraClase + paquete.vueloVuelta.costoPrimeraClase,
-                        };
-    
-                        return (
+                data.length > 0 ? (
+                    <>
+                        {/* Mostrar vuelos de ida */}
+                        {renderBusquedaInfo()}
+                        <h2>Vuelos de ida</h2>
+                        {data.filter(vuelo => vuelo.fecha === busqueda.fechaIda).map((vuelo, index) => (
                             <div key={index}>
-                                {index === 0 && renderBusquedaInfo()}
                                 {busqueda.tipoPrecio === 'Primera Clase' ? (
                                     <VueloCard 
-                                        vuelo={paquetePrimeraClase} 
+                                        vuelo={vuelo} 
                                         busqueda={busqueda2} 
                                         onSeleccionarTiquete={handleSeleccionarTiquete} 
                                     />
                                 ) : (
                                     <VueloCard 
-                                        vuelo={paqueteClaseEconomica} 
+                                        vuelo={vuelo} 
                                         busqueda={busqueda1} 
                                         onSeleccionarTiquete={handleSeleccionarTiquete} 
                                     />
-                                )
-                            }
+                                )}
                             </div>
-                        );
-                    })
+                        ))}
+
+                        {/* Mostrar vuelos de vuelta */}
+                        <h2>Vuelos de vuelta</h2>
+                        {data.filter(vuelo => vuelo.fecha === busqueda.fechaVuelta).map((vuelo, index) => (
+                            <div key={index}>
+                                {busqueda.tipoPrecio === 'Primera Clase' ? (
+                                    <VueloCard 
+                                        vuelo={vuelo} 
+                                        busqueda={busqueda2} 
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
+                                    />
+                                ) : (
+                                    <VueloCard 
+                                        vuelo={vuelo} 
+                                        busqueda={busqueda1} 
+                                        onSeleccionarTiquete={handleSeleccionarTiquete} 
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </>
                 ) : (
                     <div>
                         <p>No hay paquetes de ida y vuelta disponibles</p>

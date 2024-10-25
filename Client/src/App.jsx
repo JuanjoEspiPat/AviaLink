@@ -19,6 +19,7 @@ import CrearVuelos from './views/CrearVuelos';
 import SeleccionarVuelo from './views/SeleccionarVuelos';
 import GestionarVuelos  from './views/GestionarVuelos';
 import EditarVuelos from './views/EditarVuelos';
+import ReintegracionVuelo from './views/ReintegracionVuelo';
 
 import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
@@ -145,6 +146,7 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
+        <Route path='/reintegracion_vuelo' element={!token ? <Navigate to="/" /> : <ReintegracionVuelo />}/>
       </Routes>
     </>
   )

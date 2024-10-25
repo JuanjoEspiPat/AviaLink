@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import '../styles/VueloCard.css';
 import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
-import { fetchTiempoVuelo } from "../services/Api";
+import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 
 const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
@@ -53,7 +53,12 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
 
     // Convierte minutos a formato "hh:mm"
     const convertirMinutosAHora = (minutosTotales) => {
-        const horas = Math.floor(minutosTotales / 60) % 24;
+        const indexDestino = CiudadesIJSON.vuelos_internacionales.destino.indexOf(vuelo.ciudadDestino);
+        const utcDestino = indexDestino !== -1 
+            ? parseInt(CiudadesIJSON.vuelos_internacionales.utc[indexDestino], 10) 
+            : 0; // Valor por defecto si no se encuentra el índice
+            
+        const horas = (Math.floor(minutosTotales / 60) + utcDestino) % 24;
         const minutos = minutosTotales % 60;
 
         const horasFormateadas = horas.toString().padStart(2, '0');
@@ -79,17 +84,13 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
         if (busqueda.numPasajeros === null) {
             busqueda.numPasajeros = 1;
         }
-        if (busqueda.tipoTrayecto === "Ida y vuelta") {
-            const precio = vuelo.precio * busqueda.numPasajeros;
+
+        if (busqueda.tipoPrecio === "Clase económica") {
+            const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-        }else{
-            if (busqueda.tipoPrecio === "Clase económica") {
-                const precio = vuelo.costoClaseEconomica * busqueda.numPasajeros;
-                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-            } else {
-                const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
-                return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-            }
+        } else {
+            const precio = vuelo.costoPrimeraClase * busqueda.numPasajeros;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         }
     };
     
@@ -135,7 +136,7 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
             </Grid>
             <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
-                    Precio
+                    Desde
                 </p>
                 <div className='precio-valor'>
                     <p className="precio-tipo">

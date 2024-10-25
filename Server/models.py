@@ -10,8 +10,8 @@ from sqlalchemy.orm import relationship, mapped_column
 class UsuarioGeneral(_database.Base):
     __tablename__ = "UsuarioGeneral"
     idUsuario = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
-    nombreUsuario = _sql.Column(_sql.String(25), unique=True)
-    contrasena = _sql.Column(_sql.String(25))
+    nombreUsuario = _sql.Column(_sql.String, unique=True)
+    contrasena = _sql.Column(_sql.String)
     tipoUsuario = _sql.Column(_sql.String)
     __mapper_args__ = {'polymorphic_on': tipoUsuario}
 
@@ -21,14 +21,14 @@ class UsuarioGeneral(_database.Base):
 # Clase para los usuarios administrador y cliente
 class Usuario(UsuarioGeneral):
     __mapper_args__ = {'polymorphic_identity': 'Usuario'}
-    nombre = _sql.Column(_sql.String(75))
-    apellido = _sql.Column(_sql.String(75))
-    dni = _sql.Column(_sql.String(10))
+    nombre = _sql.Column(_sql.String)
+    apellido = _sql.Column(_sql.String)
+    dni = _sql.Column(_sql.String)
     fechaNacimiento = _sql.Column(_sql.Date)
-    lugarNacimiento = _sql.Column(_sql.String(100))
+    lugarNacimiento = _sql.Column(_sql.String)
     genero = _sql.Column(_sql.String)
-    correoElectronico = _sql.Column(_sql.String(100), unique=True)
-    direccionFacturacion = _sql.Column(_sql.String(100))
+    correoElectronico = _sql.Column(_sql.String, unique=True)
+    direccionFacturacion = _sql.Column(_sql.String)
     foto = _sql.Column(_sql.String)
 
 # Clase para el usuario root (superusuario)
@@ -45,7 +45,6 @@ class Cliente(Usuario):
         primaryjoin="Cliente.idUsuario == Asiento.cliente_id"
     )
     #suscrito_noticias = _sql.Column(_sql.Boolean)
-    #saldo = _sql.Column(_sql.Float)
 
 # Clase para el usuario administrador
 class Administrador(Usuario):
@@ -61,6 +60,7 @@ class Asiento(_database.Base):
     vuelo = relationship("Vuelo", back_populates="asientos")  # Relación inversa
     cliente_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
     cliente = relationship('Cliente', back_populates='asientos')  # Relación inversa con Usuario
+    tiquetes = relationship("Tiquetes", back_populates="asiento")  # Relación con tiquetes
 
 # Clase para los vuelos
 class Vuelo(_database.Base):
@@ -77,4 +77,55 @@ class Vuelo(_database.Base):
     capacidad = _sql.Column(_sql.Integer)
     tiempoVuelo = _sql.Column(_sql.String)  # Duración del vuelo
     asientos = relationship("Asiento", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de asientos
+    tiquetes = relationship("Tiquetes", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de tiquetes
     
+# Clase para los tiquetes
+class Tiquetes(_database.Base):
+    __tablename__ = "Tiquetes"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    numeroAsiento = _sql.Column(_sql.String)
+    clase = _sql.Column(_sql.String)
+    precio = _sql.Column(_sql.Float)
+    fecha = _sql.Column(_sql.Date)
+    estado = _sql.Column(_sql.String) #Reserva o Compra
+    numeroMaletas = _sql.Column(_sql.Integer) # Número de maletas permitidas
+    vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
+    vuelo = relationship("Vuelo", back_populates="tiquetes")
+    asiento_id = _sql.Column(_sql.String, _sql.ForeignKey('Asiento.id'))
+    asiento = relationship("Asiento", back_populates="tiquetes")
+    __mapper_args__ = {'polymorphic_on': estado}
+
+# Clase para las reservas (hereda de Tiquetes)
+class Reserva(Tiquetes):
+    __mapper_args__ = {'polymorphic_identity': 'Reserva'}
+
+# Clase para las compras (hereda de Tiquetes)
+class Compra(Tiquetes):
+    __mapper_args__ = {'polymorphic_identity': 'Compra'} 
+    metodoPago = _sql.Column(_sql.String)  # Método de pago Crédito o Débito
+    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id')) 
+    tarjeta = relationship("Tarjeta", back_populates="compras")
+
+# Clase para las tarjetas de crédito (no hereda de Compra)
+class Tarjeta(_database.Base):
+    __tablename__ = "Tarjeta"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    nombreTitular = _sql.Column(_sql.String)
+    numeroTarjeta = _sql.Column(_sql.String)
+    fechaVencimiento = _sql.Column(_sql.Date)
+    codigoSeguridad = _sql.Column(_sql.String)
+    direccionTitular = _sql.Column(_sql.String)
+    tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
+    compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
+    __mapper_args__ = {'polymorphic_on': tipoTarjeta}
+
+# Clase para tarjeta de credito
+class Credito(Tarjeta):
+    __mapper_args__ = {'polymorphic_identity': 'Credito'}
+    cupo = _sql.Column(_sql.Float)  # Límite de crédito
+    cuotas = _sql.Column(_sql.Integer)  # Número de cuotas
+
+# Clase para tarjeta de debito
+class Debito(Tarjeta):
+    __mapper_args__ = {'polymorphic_identity': 'Debito'}
+    saldo = _sql.Column(_sql.Float)  # Saldo disponible

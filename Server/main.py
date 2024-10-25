@@ -438,6 +438,20 @@ async def cancelacion_vuelo_token(token: str):
     except _jwt.InvalidTokenError:
         raise HTTPException(status_code=400, detail="Token inválido")
 
+# Ruta para que el cliente agrege sus tarjetas de credito o debito
+@app.post("/api/agregar_tarjeta")
+def agregar_tarjeta(datos: _schemas.AgregarTarjeta, 
+                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                    db: Session = Depends(_services.get_db)):
+    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    if datos.tipoTarjeta != "Credito" and datos.tipoTarjeta != "Debito":
+        raise HTTPException(status_code=400, detail="Tipo de tarjeta no válido")
+    
+    return _services.agregar_tarjeta(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

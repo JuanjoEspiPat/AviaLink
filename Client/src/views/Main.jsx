@@ -129,8 +129,8 @@ const Main = () => {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "La ciudad de origen no puede ser igual a la de destino" }));
                 } else if (errorMessage === 'La fecha de ida no puede ser mayor a la de vuelta') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se puede seleccionar una fecha de vuelta anterior a la de ida" }));
-                } else if (errorMessage === 'Debe especificar una fecha de vuelta para trayecto ida y vuelta') {
-                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione una fecha de vuelta" }));
+                } else if (errorMessage === 'Debe especificar fecha de ida y fecha de vuelta para el trayecto ida y vuelta') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione una fecha de ida y una fecha de vuelta" }));
                 } else if (errorMessage === 'Debe especificar una ciudad de destino para trayecto ida y vuelta') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione una ciudad de destino" }));
                 } else if (errorMessage === 'El número de pasajeros debe ser al menos 1') {
