@@ -13,6 +13,8 @@ import "../styles/Vuelos.css";
 const EditarVuelos = () => {
 
     const id = new URLSearchParams(location.search).get('id');
+    
+    const [edit, setEdit] = useState(true);
 
     const [formData, setFormData] = useState({
         fecha: "",
@@ -23,6 +25,7 @@ const EditarVuelos = () => {
         costoClaseEconomica: 0,
         costoPrimeraClase: 0,
         tiempoVuelo: ""
+        
     });
 
     const [errors, setErrors] = useState({
@@ -50,18 +53,22 @@ const EditarVuelos = () => {
             try {
                 const response = await getVuelo(id);
                 setFormData({
-                    fecha: response.fecha,
-                    hora: response.hora,
-                    ciudadOrigen: response.ciudadOrigen,
-                    ciudadDestino: response.ciudadDestino,
-                    costoClaseEconomica: response.costoClaseEconomica,
-                    costoPrimeraClase: response.costoPrimeraClase,
-                    tipoVuelo: response.tipoVuelo,
-                    tiempoVuelo: response.tiempoVuelo
+                    fecha: response.vuelo.fecha,
+                    hora: response.vuelo.hora,
+                    ciudadOrigen: response.vuelo.ciudadOrigen,
+                    ciudadDestino: response.vuelo.ciudadDestino,
+                    costoClaseEconomica: response.vuelo.costoClaseEconomica,
+                    costoPrimeraClase: response.vuelo.costoPrimeraClase,
+                    tipoVuelo: response.vuelo.tipoVuelo,
+                    tiempoVuelo: response.vuelo.tiempoVuelo,
+                    tiquetesVendidos: response.tiquetesVendidos
+
                 });
+
             } catch (error) {
                 console.log("Error al obtener los datos del vuelo:", error);
                 setError("Error al obtener los datos del vuelo");
+                setEdit(false);
             }
         }
         getVueloData();
@@ -76,6 +83,14 @@ const EditarVuelos = () => {
             fechaHora: ""
         });
     }, [success]);
+
+    useEffect(() => {
+        if (formData.tiquetesVendidos > 0) {
+            setEdit(false);
+        } else {
+            setEdit(true);
+        }
+    }, [formData.tiquetesVendidos]);
     
 
     useEffect(() => {
@@ -294,17 +309,9 @@ const EditarVuelos = () => {
             <form className='form-vuelo' onSubmit={handleSubmit}>
                 <h1 className='title-vuelo'>EDITAR VUELO</h1>
                 <Grid container rowSpacing={1} columnSpacing={2}>
-                    <Grid size={12}>
-                        <label id="codigo_vuelo" className="roboto-bold label-vuelo" >Código de vuelo</label>
-                        <input
-                            id = "codigo_vuelo"
-                            type="text"
-                            name="codigoVuelo"
-                            placeholder={codigoVuelo || "Cargando..."}
-                            onChange={handleChange}
-                            className="input-password control-vuelo"
-                            readOnly
-                        />
+                    <Grid style={{display:'flex', flexDirection:'column'}} size={12}>
+                        <label id="codigo_vuelo" className="roboto-bold label-vuelo" style={{marginBottom:'10px'}} >Código de vuelo: {codigoVuelo} </label>
+                        <label id="codigo_vuelo" className="roboto-bold label-vuelo" >Tiquetes vendidos: {formData.tiquetesVendidos} </label>
                     </Grid>
                     <Grid size={{ xs: 12, md: 6 }}>
                         <label id="fecha" className="roboto-bold label-vuelo-hora">Fecha</label>
@@ -312,6 +319,7 @@ const EditarVuelos = () => {
                             id = "fecha"
                             type="date"
                             name="fecha"
+                            disabled={!edit}
                             onChange={handleDateTimeChange}
                             value={formData.fecha}
                             className="input-password"
@@ -327,6 +335,7 @@ const EditarVuelos = () => {
                             onChange={handleDateTimeChange}
                             value={formData.hora} 
                             className="input-password"
+                            disabled={!edit}
                         />
                     </Grid>
                     <Grid size={12}>
@@ -337,6 +346,7 @@ const EditarVuelos = () => {
                             onChange={handleChange}
                             value={formData.tipoVuelo} 
                             className="select-vuelo"
+                            disabled={!edit}
                         >
                             <option value={formData.tipoVuelo}>{formData.tipoVuelo}</option>
                             {formData.tipoVuelo === "Nacional" ? <option value="Internacional">Internacional</option> : <option value="Nacional">Nacional</option>}
@@ -351,6 +361,7 @@ const EditarVuelos = () => {
                             onChange={handleChange}
                             value={formData.ciudadOrigen}
                             className="select-vuelo"
+                            disabled={!edit}
                         >
                             <option value="">Seleccione una ciudad</option>
                             {ciudadesOrigen.map((ciudad, index) => (
@@ -369,6 +380,7 @@ const EditarVuelos = () => {
                             onChange={handleChange}
                             value={formData.ciudadDestino}
                             className="select-vuelo"
+                            disabled={!edit}
                         >
                             <option value="">Seleccione una ciudad</option>
                             {ciudadesDestino.map((ciudad, index) => (
