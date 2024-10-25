@@ -678,22 +678,24 @@ def obtener_coordenadas(ciudad: str):
         return None
 
 # Calcular la distancia entre dos coordenadas
-def calcular_tiempo_vuelo(origen_coords, destino_coords):
-    """
-    Calcula el tiempo de vuelo basado en la distancia entre dos coordenadas.
-    """
-    distancia = geodesic(origen_coords, destino_coords).kilometers
-    tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
-    return round(tiempo_vuelo, 2)
+# Server/services.py
 
-# Obtener un vuelo
 def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
     
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
     
-    return vuelo
+    # Contar los tiquetes vendidos (reservados y comprados)
+    tiquetes_vendidos = db.query(_models.Asiento).filter(
+        _models.Asiento.vuelo_id == idVuelo,
+        _models.Asiento.estado.in_(["Reservado", "Comprado"])
+    ).count()
+    
+    return {
+        "vuelo": vuelo,
+        "tiquetesVendidos": tiquetes_vendidos
+    }
 
 # Actualizar el estado de los vuelos
 def actualizar_estado_vuelos(db: Session):
@@ -719,19 +721,45 @@ def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.Us
         raise HTTPException(status_code=400, detail="El tipo de asiento debe ser 'ClaseEconomica' o 'PrimeraClase'")
     if datos.tipoOperacion not in ["Reservar", "Comprar"]:
         raise HTTPException(status_code=400, detail="El tipo de operación debe ser 'Reservar' o 'Comprar'")
+    
+    # Verificar el número total de tiquetes comprados o reservados por el usuario
+    tiquetes_usuario = db.query(_models.Asiento).filter(
+        _models.Asiento.cliente_id == usuario.idUsuario,
+        _models.Asiento.estado.in_(["Reservado", "Comprado"])
+    ).count()
+    
+    if tiquetes_usuario + datos.numAsientos > 5:
+        raise HTTPException(status_code=400, detail="No puede comprar o reservar más de 5 tiquetes en total")
+    
     if datos.tipoClase == "ClaseEconomica":
         costo = vuelo.costoClaseEconomica
     else:
         costo = vuelo.costoPrimeraClase
+    
     if datos.tipoOperacion == "Comprar":
         costo *= datos.numAsientos
-    asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.clase == datos.tipoClase, _models.Asiento.estado == "Disponible").count()
+    
+    asientos_disponibles = db.query(_models.Asiento).filter(
+        _models.Asiento.vuelo_id == vuelo.id,
+        _models.Asiento.clase == datos.tipoClase,
+        _models.Asiento.estado == "Disponible"
+    ).count()
+    
     if asientos_disponibles < datos.numAsientos:
         raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-    asientos = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.clase == datos.tipoClase, _models.Asiento.estado == "Disponible").limit(datos.numAsientos).all()
+    
+    asientos = db.query(_models.Asiento).filter(
+        _models.Asiento.vuelo_id == vuelo.id,
+        _models.Asiento.clase == datos.tipoClase,
+        _models.Asiento.estado == "Disponible"
+    ).limit(datos.numAsientos).all()
+    
     for asiento in asientos:
         asiento.estado = "Reservado" if datos.tipoOperacion == "Reservar" else "Comprado"
+        asiento.cliente_id = usuario.idUsuario  # Asignar el asiento al usuario
+    
     db.commit()
+    
     return {"detail": "Tiquete seleccionado correctamente", "costo": costo}
 
 # Cancelar un vuelo
