@@ -129,3 +129,9 @@ class Credito(Tarjeta):
 class Debito(Tarjeta):
     __mapper_args__ = {'polymorphic_identity': 'Debito'}
     saldo = _sql.Column(_sql.Float)  # Saldo disponible
+
+#Clase para suscribirse al canal de noticias
+class CorreosSuscritos(_database.Base):
+    __tablename__ = "CorreosSuscritos"
+    id_suscrito = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    correo = _sql.Column(_sql.String)

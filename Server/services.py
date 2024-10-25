@@ -778,6 +778,16 @@ Avialink
 
     return {"detail": "Vuelo cancelado correctamente"}
 
+#Suscribirse al canal de noticias
+def suscribirse_canal_noticias(correo_guardar: str, db: Session):
+    correo_suscrito = _models.CorreosSuscritos(
+        correo=correo_guardar
+    )
+    db.add(correo_suscrito)
+    db.commit()
+    db.refresh(correo_suscrito)
+    return {"detail": "Genial, ahora recibirá todas las noticias"}
+
 # Agregar tarjeta
 def agregar_tarjeta(datos: _schemas.AgregarTarjeta, db: Session):
     tarjeta = _models.Tarjeta(
@@ -792,3 +802,4 @@ def agregar_tarjeta(datos: _schemas.AgregarTarjeta, db: Session):
     db.commit()
     db.refresh(tarjeta)
     return tarjeta
+

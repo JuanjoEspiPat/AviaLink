@@ -452,6 +452,15 @@ def agregar_tarjeta(datos: _schemas.AgregarTarjeta,
     
     return _services.agregar_tarjeta(datos, db)
 
+# Ruta para suscribirse al canal de noticias
+@app.post("/api/suscribirse_noticias")
+def suscribirse_canal_noticias(correo: str, db: Session = Depends(_services.get_db)):
+    registrado = db.query(_models.CorreosSuscritos).filter(_models.CorreosSuscritos.correo == correo).first()
+    if registrado:
+        return {"detail":"Ya está suscrito al canal de noticias"}
+    else:
+        return _services.suscribirse_canal_noticias(correo, db)
+    
 # Ruta principal
 @app.get("/api")
 async def root():

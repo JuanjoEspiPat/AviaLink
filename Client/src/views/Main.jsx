@@ -3,6 +3,7 @@ import "../styles/Vuelos.css"
 import { Link, useNavigate } from 'react-router-dom';
 import ciudadesJSON from '../lugaresVuelosNacionales.json';
 import { fetchBuscarVuelos } from "../services/Api";
+import { suscribirseCanalNoticias } from "../services/Api";
 
 
 const Main = () => {
@@ -39,6 +40,8 @@ const Main = () => {
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
     const [error, setError] = useState(null);
+    const [regex, setRegex] = useState(new RegExp("[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"));
+    const [correoEnviado, setCorreoEnviado] = useState("");
 
     const navigate = useNavigate();
     const handleNavigate = (result, buscado) => {
@@ -145,7 +148,27 @@ const Main = () => {
             }
         } 
     };
+
+    const handleNews = async () => {
+        try {
+            if(correoEnviado === "") {
+                setError("Por favor, ingrese un correo electrónico");
+            }else if (!regex.test(correoEnviado)) {
+                setError("Correo electrónico no válido");
+            } else {
+                const result = await suscribirseCanalNoticias(correoEnviado);
+                setError(result.detail);
+                setCorreoEnviado("");
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    };
     
+
+    const handleChangeNews = (e) => {
+        setCorreoEnviado(e.target.value);
+    };
 
     return (
         <div style={{display:'flex', flexDirection:'column'}}>
@@ -270,7 +293,7 @@ const Main = () => {
             </div>
             
             <div className="image-container">
-                <img src={promoImage} alt="Promo" style={{}} className="promo-image"/>
+                <img src={promoImage} alt="Promo" className="promo-image"/>
                 <Link to="/login">
                     <button className="button-promo roboto-bold "
                         onMouseEnter={() => setIsHovered(true)}
@@ -296,6 +319,8 @@ const Main = () => {
                                 placeholder="Correo electrónico"
                                 className="input-password"
                                 style={{ width: '60%', height: '40px', backgroundColor: 'white', marginTop: '10px', minWidth: '200px' }}
+                                value={correoEnviado}
+                                onChange={handleChangeNews}
                             />
                             <button
                                 className="button-submit roboto-bold"
@@ -311,9 +336,11 @@ const Main = () => {
                                 }}
                                 onMouseEnter={() => setIsHoveredCorreo(true)}
                                 onMouseLeave={() => setIsHoveredCorreo(false)}
+                                onClick={handleNews}
                             >
                                 Enviar
                             </button>
+                            <p className="roboto-bold" style={{color:'var(--blanco)', marginTop:'5px'}}>{error}</p>
                         </div>
                         <p className="roboto p-color" style={{ fontSize: '12px' }}>Al suscribirse acepta las políticas de privacidad para el manejo de sus datos personales</p>
                     </div>
