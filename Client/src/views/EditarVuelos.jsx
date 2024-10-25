@@ -6,6 +6,7 @@ import Alertas from "../components/Alertas";
 import ciudadesJSON from '../lugaresVuelosNacionales.json';
 import ciudadesIJSON from '../lugaresVuelosInternacionales.json';
 import { getVuelo } from "../services/Api";
+import { fetchTiempoVuelo } from "../services/Api";
 import Grid from '@mui/material/Grid2';
 import "../styles/Vuelos.css";
 
@@ -20,7 +21,8 @@ const EditarVuelos = () => {
         ciudadDestino: "",
         tipoVuelo: "",
         costoClaseEconomica: 0,
-        costoPrimeraClase: 0
+        costoPrimeraClase: 0,
+        tiempoVuelo: ""
     });
 
     const [errors, setErrors] = useState({
@@ -39,6 +41,7 @@ const EditarVuelos = () => {
     const [codigoVuelo, setCodigoVuelo] = useState("");
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
+    const [tiempoVuelo, setTiempoVuelo] = useState("");
     const {token, updateUserData} = useContext(UserContext); 
 
 
@@ -53,7 +56,8 @@ const EditarVuelos = () => {
                     ciudadDestino: response.ciudadDestino,
                     costoClaseEconomica: response.costoClaseEconomica,
                     costoPrimeraClase: response.costoPrimeraClase,
-                    tipoVuelo: response.tipoVuelo
+                    tipoVuelo: response.tipoVuelo,
+                    tiempoVuelo: response.tiempoVuelo
                 });
             } catch (error) {
                 console.log("Error al obtener los datos del vuelo:", error);
@@ -98,6 +102,43 @@ const EditarVuelos = () => {
     
         getCiudades();
     }, [formData.tipoVuelo]);
+
+    useEffect(() => {
+        const fetchTiempoVueloData = async () => {
+            try {
+                // Define los valores de las ciudades de origen y destino
+                const origen = formData.ciudadOrigen; 
+                const destino = formData.ciudadDestino; 
+                if (!origen || !destino) {
+                    setTiempoVuelo("");
+                    setFormData((prev) => ({ ...prev, tiempoVuelo: "" }) )
+                    return
+                };
+                const data = await fetchTiempoVuelo(origen, destino);
+
+                const convertirAHorasYMinutos = (tiempoEnHoras) => {
+                    const horas = Math.floor(tiempoEnHoras); // Parte entera: horas
+                    const minutos = Math.round((tiempoEnHoras - horas) * 60); // Parte decimal convertida a minutos
+                    
+                    if (horas && minutos) {
+                        return `${horas}h ${minutos}min`;
+                    } else if (horas === 0){
+                        return `${minutos}min`;
+                    } else if (!horas && !minutos){
+                        return "0h 0min";
+                    }
+                };
+
+                setTiempoVuelo(convertirAHorasYMinutos(data.tiempo_vuelo_horas));
+                setFormData((prev) => ({ ...prev, tiempoVuelo: convertirAHorasYMinutos(data.tiempo_vuelo_horas) })); 
+            } catch (error) {
+                console.error("Error al obtener el tiempo de vuelo:", error);
+            }
+        };
+    
+        fetchTiempoVueloData();
+    }, [ formData.ciudadOrigen, formData.ciudadDestino]);
+
 
     useEffect(() => {
         setCodigoVuelo(id); // Suponiendo que el dato deseado es data.codigoVuelo
@@ -195,7 +236,8 @@ const EditarVuelos = () => {
             "ciudadOrigen": formData.ciudadOrigen,
             "ciudadDestino": formData.ciudadDestino,
             "costoClaseEconomica": formData.costoClaseEconomica,
-            "costoPrimeraClase": formData.costoPrimeraClase
+            "costoPrimeraClase": formData.costoPrimeraClase,
+            "tiempoVuelo": tiempoVuelo
         };
 
         try {
