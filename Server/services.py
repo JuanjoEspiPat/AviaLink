@@ -831,3 +831,67 @@ def agregar_tarjeta(datos: _schemas.AgregarTarjeta, db: Session):
     db.refresh(tarjeta)
     return tarjeta
 
+# Eliminar tarjetas de un usuario
+
+def eliminar_tarjeta(tarjeta_id: int, usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.id == tarjeta_id).first()
+    
+    if not tarjeta:
+        raise HTTPException(status_code=404, detail="Tarjeta no encontrada")
+    
+    # Verificar que la tarjeta pertenece al usuario actual
+    if tarjeta.usuario_id != usuario_db.idUsuario:
+        raise HTTPException(status_code=403, detail="No tienes permisos para eliminar esta tarjeta")
+    
+    db.delete(tarjeta)
+    db.commit()
+    return {"detail": "Tarjeta eliminada correctamente"}
+
+# Editar tarjetas de un usuario
+def editar_tarjeta(tarjeta_id: int, tarjeta_data: _schemas.TarjetaUpdate, usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.id == tarjeta_id).first()
+    
+    if not tarjeta:
+        raise HTTPException(status_code=404, detail="Tarjeta no encontrada")
+    
+    # Verificar que la tarjeta pertenece al usuario actual
+    if tarjeta.usuario_id != usuario_db.idUsuario:
+        raise HTTPException(status_code=403, detail="No tienes permisos para editar esta tarjeta")
+    
+    # Actualizar los campos de la tarjeta
+    tarjeta.nombreTitular = tarjeta_data.nombreTitular
+    tarjeta.numeroTarjeta = tarjeta_data.numeroTarjeta
+    tarjeta.fechaVencimiento = tarjeta_data.fechaVencimiento
+    tarjeta.codigoSeguridad = tarjeta_data.codigoSeguridad
+    tarjeta.direccionTitular = tarjeta_data.direccionTitular
+    tarjeta.tipoTarjeta = tarjeta_data.tipoTarjeta
+    
+    db.commit()
+    db.refresh(tarjeta)
+    return tarjeta
+
+# Ver saldo de las tarjetas
+def obtener_saldo_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    tarjetas = db.query(_models.Tarjeta).filter(_models.Tarjeta.usuario_id == usuario_db.idUsuario).all()
+    
+    if not tarjetas:
+        raise HTTPException(status_code=404, detail="No se encontraron tarjetas para este usuario")
+    
+    saldos = [{"id": tarjeta.id, "saldo": tarjeta.saldos} for tarjeta in tarjetas]
+    
+    return {"tarjetas": saldos}

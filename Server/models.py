@@ -116,6 +116,8 @@ class Tarjeta(_database.Base):
     codigoSeguridad = _sql.Column(_sql.String)
     direccionTitular = _sql.Column(_sql.String)
     tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
+    saldos = _sql.Column(_sql.Float)  # Saldo disponible
     compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
     __mapper_args__ = {'polymorphic_on': tipoTarjeta}
 

@@ -461,6 +461,27 @@ def suscribirse_canal_noticias(correo: str, db: Session = Depends(_services.get_
     else:
         return _services.suscribirse_canal_noticias(correo, db)
     
+# Ruta para eliminar tarjetas
+@app.delete("/api/eliminar_tarjeta/{tarjeta_id}")
+def eliminar_tarjeta(tarjeta_id: int, 
+                     usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.eliminar_tarjeta(tarjeta_id, usuario_actual, db)
+
+# Ruta para editar tarjetas
+@app.put("/api/editar_tarjeta/{tarjeta_id}")
+def editar_tarjeta(tarjeta_id: int, 
+                   tarjeta_data: _schemas.TarjetaUpdate,
+                   usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                   db: Session = Depends(_services.get_db)):
+    return _services.editar_tarjeta(tarjeta_id, tarjeta_data, usuario_actual, db)
+
+# Ruta para obtener el saldo de las tarjetas
+@app.get("/api/saldo_tarjetas")
+def obtener_saldo_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                           db: Session = Depends(_services.get_db)):
+    return _services.obtener_saldo_tarjetas(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
