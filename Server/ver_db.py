@@ -1,4 +1,4 @@
-from database import SessionLocal  # Importa tu sesión de base de datos
+'''from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 
 # Crear una instancia de la sesión
@@ -22,10 +22,10 @@ except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
-    db.close()
+    db.close()'''
 
 
-'''import pandas as pd
+import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import models  # Asegúrate de que el módulo 'models' contiene las clases de tus tablas
@@ -63,7 +63,6 @@ def importar_data():
 
 # Ejecuta la función de importación
 importar_data()
-'''
 
 
 '''
@@ -101,5 +100,4 @@ def export_data():
 
 # Ejecuta la función de exportación
 export_data()
-
 '''

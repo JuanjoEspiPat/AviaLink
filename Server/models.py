@@ -113,12 +113,16 @@ class Tarjeta(_database.Base):
     nombreTitular = _sql.Column(_sql.String)
     numeroTarjeta = _sql.Column(_sql.String)
     fechaVencimiento = _sql.Column(_sql.Date)
-    codigoSeguridad = _sql.Column(_sql.String)
+    codigoSeguridad = _sql.Column(_sql.Integer)
     direccionTitular = _sql.Column(_sql.String)
     tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
-    saldos = _sql.Column(_sql.Float)  # Saldo disponible
     compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
+
+    # Restricción compuesta de unicidad en usuario_id y numeroTarjeta
+    __table_args__ = (
+        _sql.UniqueConstraint('usuario_id', 'numeroTarjeta', name='uq_usuario_tarjeta'),
+    )
     __mapper_args__ = {'polymorphic_on': tipoTarjeta}
 
 # Clase para tarjeta de credito

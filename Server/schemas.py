@@ -145,9 +145,10 @@ class AgregarTarjeta(BaseModel):
 
 # Esquema para editar tarjetas
 class TarjetaUpdate(BaseModel):
-    nombreTitular: Optional[str]
-    numeroTarjeta: Optional[str]
-    fechaVencimiento: Optional[date]
-    codigoSeguridad: Optional[str]
-    direccionTitular: Optional[str]
-    tipoTarjeta: Optional[str]  # Crédito o Débito
+    nombreTitular: str
+    numeroTarjeta: str
+    nuevoNumeroTarjeta: str
+    fechaVencimiento: date
+    codigoSeguridad: int
+    direccionTitular: str
+    tipoTarjeta: str  # Crédito o Débito
