@@ -481,6 +481,12 @@ def obtener_saldo_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_serv
                            db: Session = Depends(_services.get_db)):
     return _services.obtener_saldo_tarjetas(usuario_actual, db)
 
+# Ruta para obtener las tarjetas de un usuario
+@app.get("/api/tarjetas")
+def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.obtener_tarjetas(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

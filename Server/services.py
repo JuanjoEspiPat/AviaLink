@@ -947,3 +947,32 @@ def obtener_saldo_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
     saldos = [{"id": tarjeta.id, "saldo": tarjeta.saldo} for tarjeta in tarjetas]
     
     return {"tarjetas": saldos}
+
+# Obtener tarjetas de un usuario
+def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    tarjetas = db.query(_models.Tarjeta).filter(_models.Tarjeta.usuario_id == usuario_db.idUsuario).all()
+
+    if not tarjetas:
+        raise HTTPException(status_code=404, detail="No se encontraron tarjetas para este usuario")
+    
+    tarjetas_data = []
+
+    for tarjeta in tarjetas:
+        if tarjeta.tipoTarjeta == "Credito":
+            tarjeta_data = db.query(_models.Credito).filter(_models.Credito.id == tarjeta.id).first()
+            tarjetas_data.append(tarjeta_data)
+        elif tarjeta.tipoTarjeta == "Debito":
+            tarjeta_data = db.query(_models.Debito).filter(_models.Debito.id == tarjeta.id).first()
+            tarjetas_data.append(tarjeta_data)
+        else:
+            tarjeta_data = None     
+    
+    if not tarjetas_data:
+        raise HTTPException(status_code=404, detail="No se encontraron tarjetas para este usuario")
+
+    return tarjetas_data
