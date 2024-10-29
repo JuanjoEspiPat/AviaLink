@@ -12,7 +12,7 @@ from cloudinary.uploader import upload
 from typing import List
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 import smtplib
-from datetime import datetime
+from datetime import datetime, timedelta
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sqlalchemy import func, or_
@@ -976,3 +976,25 @@ def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
         raise HTTPException(status_code=404, detail="No se encontraron tarjetas para este usuario")
 
     return tarjetas_data
+
+# Verificar si se vendieron la mitad de asientos para todos los vuelos
+def verificar_mitad_asientos_vendidos(db: Session):
+    vuelos = db.query(_models.Vuelo).all()
+    
+    for vuelo in vuelos:
+        asientos_vendidos = db.query(_models.Asiento).filter(
+            _models.Asiento.vuelo_id == vuelo.id,
+            _models.Asiento.estado == "Comprado"
+        ).count()
+        
+        # Calcula el momento exacto una hora antes de la hora del vuelo
+        hora_vuelo = datetime.combine(vuelo.fecha, vuelo.hora)  # fecha y hora del vuelo
+        una_hora_antes = hora_vuelo - timedelta(hours=1)
+        ahora = datetime.now()
+
+        #Verificar si se vendieron la mitad de los asientos faltando una hora para el vuelo
+        if ahora >= una_hora_antes and ahora < hora_vuelo and asientos_vendidos < vuelo.capacidad // 2:
+            cancelar_vuelo(vuelo.id, "No se vendieron suficientes asientos", db)
+    
+    db.commit()
+    return {"detail": "Estados de los vuelos actualizados correctamente"}

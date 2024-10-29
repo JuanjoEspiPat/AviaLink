@@ -12,6 +12,8 @@ import datetime
 import os
 import jwt as _jwt
 from fastapi.responses import RedirectResponse
+from apscheduler.schedulers.background import BackgroundScheduler
+import time
 
 
 # Iniciar la base de datos
@@ -38,9 +40,37 @@ async def startup_event():
     db = next(_services.get_db())  # Usa next para obtener la sesión
     try:
         _services.crear_root(db)  # Llama a la función para crear el usuario root
-        _services.actualizar_estado_vuelos(db)  # Llama a la función para actualizar el estado de los vuelos
     finally:
         db.close()  # Asegúrate de cerrar la sesión al finalizar
+
+# Función para ejecutar cada cierto tiempo
+def actualizar_estado_vuelos():
+    db = next(_services.get_db())
+    try:
+        _services.actualizar_estado_vuelos(db) # Llama a la función para actualizar el estado de los vuelos
+        print("Estado de vuelos actualizado") 
+    finally:
+        db.close()
+
+# Función para verificar que la mitad de asientos esten vendidos
+def verificar_mitad_asientos_vendidos():
+    db = next(_services.get_db())
+    try:
+        _services.verificar_mitad_asientos_vendidos(db) # Llama a la función para verificar la mitad de asientos vendidos
+        print("Verificación de asientos vendidos")
+    finally:
+        db.close()
+
+# Configura el programador de tareas
+scheduler = BackgroundScheduler()
+scheduler.add_job(actualizar_estado_vuelos, 'interval', minutes=5)  # Cada 5 minutos
+scheduler.add_job(verificar_mitad_asientos_vendidos, 'interval', minutes=5)  # Cada 5 minutos
+scheduler.start()
+
+# Asegura que el programador se cierre correctamente cuando la aplicación se detiene
+@app.on_event("shutdown")
+def shutdown_event():
+    scheduler.shutdown()
 
 
 # Ruta para registrar un nuevo usuario cliente
