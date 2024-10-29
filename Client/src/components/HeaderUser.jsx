@@ -91,7 +91,7 @@ function ResponsiveAppBar() {
           { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
           { title: 'Historial de compras', link: '/historial', icon: 'icons/history.svg' },
           { title: 'Mis maletas', link: '/maletas', icon: 'icons/suitcase.svg' },
-          { title: 'Métodos de Pago', link: '/pagos', icon: 'icons/credit-card.svg' },
+          { title: 'Métodos de Pago', link: '/metodos_pago', icon: 'icons/credit-card.svg' },
           { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
         ]);
       } else if (tipoUsuario === 'Root') {

@@ -226,12 +226,12 @@ const ListadoAdmin = () => {
           )}
       </div>
       {showDeleteAlert && (
-      <Alertas
-        mensaje={`¿Estás seguro de que quieres eliminar al administrador ${adminToDelete}?`}
-        onConfirm={confirmDelete}
-        onCancel={() => setShowDeleteAlert(false)}
-      />
-    )}
+        <Alertas
+          mensaje={`¿Estás seguro de que quieres eliminar al administrador ${adminToDelete}?`}
+          onConfirm={confirmDelete}
+          onCancel={() => setShowDeleteAlert(false)}
+        />
+      )}
     </section>
   );
 };
