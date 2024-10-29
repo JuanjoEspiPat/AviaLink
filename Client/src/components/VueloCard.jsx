@@ -45,6 +45,17 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
         return minutosTotales;
     };
 
+    const formatDate = (dateString) => {
+        if (!dateString) return '';
+        const [year, month, day] = dateString.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        const options = { month: 'short', day: 'numeric', year: 'numeric' };
+        return date.toLocaleDateString('es-ES', options)
+        .replace(/(\d{1,2}) (\w{3}) (\d{4})/, (match, day, month, year) => {
+            return `${month.charAt(0).toUpperCase() + month.slice(1)} ${day}, ${year}`;
+        });
+    };
+
     // Convierte la hora de vuelo en minutos para facilitar la suma
     const convertirHoraAMinutos = (hora) => {
         const [horas, minutos] = hora.split(':').map(Number);
@@ -103,7 +114,7 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
                         url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
                     }}>
                     <p className='roboto-bold content vuelo-tipo'>
-                        {"Vuelo " + vuelo.tipoVuelo}
+                        {"Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha)}
                     </p>
                     <div className='content vuelo-info'>
                         <div className='vuelo-ciudad'>
@@ -115,9 +126,6 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
                             </p>
                         </div>
                         <div className='vuelo-ruta'>
-                            <p className='vuelo-trayecto'>
-                                {busqueda.tipoTrayecto}
-                            </p>
                             <ResponsiveFlightRoute/>
                             <p className='vuelo-duracion'>
                                 {tiempoVuelo}

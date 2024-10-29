@@ -7,9 +7,13 @@ import '../styles/Vuelos.css';
 
 const formatDate = (dateString) => {
     if (!dateString) return '';
-    const date = new Date(dateString);
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
     const options = { month: 'short', day: 'numeric', year: 'numeric' };
-    return date.toLocaleDateString('en-US', options).replace(',', ',');
+    return date.toLocaleDateString('es-ES', options)
+    .replace(/(\d{1,2}) (\w{3}) (\d{4})/, (match, day, month, year) => {
+        return `${month.charAt(0).toUpperCase() + month.slice(1)} ${day}, ${year}`;
+    });
 };
 
 const SeleccionarVuelos = () => {

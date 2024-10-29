@@ -1,0 +1,13 @@
+.section-agregar-tarjeta{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 90%;
+    margin: 0 auto;
+    margin-bottom: 10px;
+}
+
+.container-agregar-tarjeta{
+    margin-top: 20px;   
+}

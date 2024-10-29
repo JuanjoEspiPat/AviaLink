@@ -2,6 +2,9 @@ import { useContext, useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { LinearProgress } from '@mui/material'
 import { UserContext } from './context/UserContext'
+import { fetchData } from './services/Api';
+
+import './styles/Styles.css'
 
 import ResponsiveAppBar from './components/HeaderUser'
 import Main from './views/Main'
@@ -20,12 +23,12 @@ import SeleccionarVuelo from './views/SeleccionarVuelos';
 import GestionarVuelos  from './views/GestionarVuelos';
 import EditarVuelos from './views/EditarVuelos';
 import ReintegracionVuelo from './views/ReintegracionVuelo';
-
-import './styles/Styles.css'
 import CrearAdmin from './views/CrearAdmin';
 import MainAdmin from './views/MainAdmin';
-import { fetchData } from './services/Api';
 import CancelarVuelo from './views/CancelarVuelos';
+import MetodosPago from './views/MetodosPago';
+import AgregarTarjeta from './views/AgregarTarjeta';
+import EditarTarjeta from './views/EditarTarjeta';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -140,6 +143,27 @@ function App() {
         />
         <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' ? <CancelarVuelo /> : <Navigate to="/" />}/>
         <Route path="/seleccionar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path='/metodos_pago' element={token && tipoUsuario === 'Cliente' ? <MetodosPago /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path='/agregar_tarjeta' element={token && tipoUsuario === 'Cliente' ? <AgregarTarjeta /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path='/editar_tarjeta' element={token && tipoUsuario === 'Cliente' ? <EditarTarjeta /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 
