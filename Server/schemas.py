@@ -145,9 +145,9 @@ class AgregarTarjeta(BaseModel):
 
 # Esquema para editar tarjetas
 class TarjetaUpdate(BaseModel):
+    id: int
     nombreTitular: str
     numeroTarjeta: str
-    nuevoNumeroTarjeta: str
     fechaVencimiento: date
     codigoSeguridad: int
     direccionTitular: str

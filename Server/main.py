@@ -492,7 +492,7 @@ def suscribirse_canal_noticias(correo: str, db: Session = Depends(_services.get_
         return _services.suscribirse_canal_noticias(correo, db)
     
 # Ruta para eliminar tarjetas
-@app.delete("/api/eliminar_tarjeta/{tarjeta_id}")
+@app.delete("/api/eliminar_tarjeta")
 def eliminar_tarjeta(numero_tarjeta: str, 
                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                      db: Session = Depends(_services.get_db)):
@@ -516,6 +516,13 @@ def obtener_saldo_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_serv
 def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                      db: Session = Depends(_services.get_db)):
     return _services.obtener_tarjetas(usuario_actual, db)
+
+# Ruta para obtener una tarjeta
+@app.get("/api/tarjeta")
+def obtener_tarjeta(numero_tarjeta: str,
+                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                    db: Session = Depends(_services.get_db)):
+    return _services.obtener_tarjeta(numero_tarjeta, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

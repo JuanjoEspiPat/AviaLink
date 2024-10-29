@@ -899,7 +899,7 @@ def editar_tarjeta(tarjeta_data: _schemas.TarjetaUpdate, usuario_actual: _schema
     if tarjeta_data.codigoSeguridad < 100 or tarjeta_data.codigoSeguridad > 999:
         raise HTTPException(status_code=400, detail="El código de seguridad debe ser un número de 3 dígitos")
     
-    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.usuario_id == usuario_db.idUsuario, _models.Tarjeta.numeroTarjeta == tarjeta_data.numeroTarjeta).first()
+    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.usuario_id == usuario_db.idUsuario, _models.Tarjeta.id == tarjeta_data.id).first()
     
     if not tarjeta:
         raise HTTPException(status_code=404, detail="Tarjeta no encontrada")
@@ -913,7 +913,7 @@ def editar_tarjeta(tarjeta_data: _schemas.TarjetaUpdate, usuario_actual: _schema
     
     # Verificar si ya existe otra tarjeta con el nuevo número para el mismo usuario.
     tarjeta_existente = db.query(_models.Tarjeta).filter(
-        _models.Tarjeta.numeroTarjeta == tarjeta_data.nuevoNumeroTarjeta,
+        _models.Tarjeta.numeroTarjeta == tarjeta_data.numeroTarjeta,
         _models.Tarjeta.usuario_id == usuario_db.idUsuario,
         _models.Tarjeta.id != tarjeta.id
     ).first()
@@ -923,7 +923,7 @@ def editar_tarjeta(tarjeta_data: _schemas.TarjetaUpdate, usuario_actual: _schema
 
     # Actualizar los campos de la tarjeta
     tarjeta.nombreTitular = tarjeta_data.nombreTitular
-    tarjeta.numeroTarjeta = tarjeta_data.nuevoNumeroTarjeta
+    tarjeta.numeroTarjeta = tarjeta_data.numeroTarjeta
     tarjeta.fechaVencimiento = tarjeta_data.fechaVencimiento
     tarjeta.codigoSeguridad = tarjeta_data.codigoSeguridad
     tarjeta.direccionTitular = tarjeta_data.direccionTitular
@@ -998,3 +998,22 @@ def verificar_mitad_asientos_vendidos(db: Session):
     
     db.commit()
     return {"detail": "Estados de los vuelos actualizados correctamente"}
+
+# Obtener la tarjeta por número de tarjeta
+def obtener_tarjeta(numero_tarjeta: str, usuario_actual: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
+    
+    if usuario_db.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.numeroTarjeta == numero_tarjeta, _models.Tarjeta.usuario_id == usuario_db.idUsuario).first()
+    
+    if not tarjeta:
+        raise HTTPException(status_code=404, detail="Tarjeta no encontrada")
+    
+    if tarjeta.tipoTarjeta == "Credito":
+        tarjeta_data = db.query(_models.Credito).filter(_models.Credito.id == tarjeta.id).first()
+    else:
+        tarjeta_data = db.query(_models.Debito).filter(_models.Debito.id == tarjeta.id).first()
+    
+    return tarjeta_data
