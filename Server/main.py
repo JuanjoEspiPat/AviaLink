@@ -499,7 +499,7 @@ def eliminar_tarjeta(numero_tarjeta: str,
     return _services.eliminar_tarjeta(numero_tarjeta, usuario_actual, db)
 
 # Ruta para editar tarjetas
-@app.put("/api/editar_tarjeta/{tarjeta_id}")
+@app.put("/api/editar_tarjeta")
 def editar_tarjeta(tarjeta_data: _schemas.TarjetaUpdate,
                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                    db: Session = Depends(_services.get_db)):
@@ -519,10 +519,10 @@ def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.g
 
 # Ruta para obtener una tarjeta
 @app.get("/api/tarjeta")
-def obtener_tarjeta(numero_tarjeta: str,
+def obtener_tarjeta(id: int,
                     usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                     db: Session = Depends(_services.get_db)):
-    return _services.obtener_tarjeta(numero_tarjeta, usuario_actual, db)
+    return _services.obtener_tarjeta(id, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

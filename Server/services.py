@@ -1000,13 +1000,13 @@ def verificar_mitad_asientos_vendidos(db: Session):
     return {"detail": "Estados de los vuelos actualizados correctamente"}
 
 # Obtener la tarjeta por número de tarjeta
-def obtener_tarjeta(numero_tarjeta: str, usuario_actual: _schemas.UsuarioLogin, db: Session):
+def obtener_tarjeta(id: int, usuario_actual: _schemas.UsuarioLogin, db: Session):
     usuario_db = get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
     
     if usuario_db.tipoUsuario != "Cliente":
         raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     
-    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.numeroTarjeta == numero_tarjeta, _models.Tarjeta.usuario_id == usuario_db.idUsuario).first()
+    tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.id == id, _models.Tarjeta.usuario_id == usuario_db.idUsuario).first()
     
     if not tarjeta:
         raise HTTPException(status_code=404, detail="Tarjeta no encontrada")
