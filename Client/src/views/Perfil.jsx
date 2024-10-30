@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { deleteImage, fetchUser, getUser, putDataWithToken, uploadImage } from "../services/Api";
-import { Avatar, FormControl, MenuItem, Select} from "@mui/material";
+import { Avatar, FormControl, MenuItem, Select, Box} from "@mui/material";
 import Grid from '@mui/material/Grid2';
 
 import '../styles/EditarPerfil.css';
@@ -286,23 +286,52 @@ const Perfil = () => {
         <section className="main-edit-user">
             <form className="edit-form" onSubmit={handleEdit}>
                 <div className="field-user">
-                    <div onClick={handleAvatarClick} style={{ cursor: edit ? 'pointer' : 'default' }}>
-                        <Avatar
-                            alt={formData.nombreUsuario}
-                            src={previewSrc}
-                            sx={{ width: 100, height: 100 }}
-                        />
-                        {edit && (
-                            <input 
+                <Box 
+                    onClick={handleAvatarClick}
+                    sx={{
+                        position: 'relative',
+                        width: 100,
+                        height: 100,
+                        cursor: edit ? 'pointer' : 'default'
+                    }}
+                    >
+                    <Avatar
+                        alt={formData.nombreUsuario}
+                        src={previewSrc}
+                        sx={{ 
+                        width: '100%', 
+                        height: '100%'
+                        }}
+                    />
+                    
+                    {edit && (
+                    <>
+                        <Box
+                            sx={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '50%'
+                            }}
+                        >
+                            <img src="/icons/add_a_photo.svg" alt="editar" style={{width:'50px', height:'50px'}} />
+                        </Box>       
+                        <input 
                             ref={fileInputRef}
                             type="file"
                             accept=".jpg,.jpeg"
                             onChange={handleFileChange}
                             style={{ display: 'none' }}
-                            />
-                        )}
-                        {edit && <div style={{ textAlign: 'center', marginTop: '5px' }}>Clic para cambiar</div>}
-                    </div>
+                        />
+                    </>
+                    )}
+                    </Box>
                     <label className="roboto-bold label-user">Usuario {edit && <img src="/icons/edit_black.svg" alt="editar" />}</label>
                     <input
                         type="text"

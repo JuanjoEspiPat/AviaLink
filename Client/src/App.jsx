@@ -117,31 +117,10 @@ function App() {
               : '/'
             } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
-        <Route 
-          path="/crear_vuelos" 
-          element={
-            token && tipoUsuario === 'Administrador' 
-              ? <CrearVuelos /> 
-              : <Navigate to="/gestion_vuelos" />
-          } 
-        />
-        <Route 
-          path="/gestion_vuelos" 
-          element={
-            token && tipoUsuario === 'Administrador' 
-              ? <GestionarVuelos /> 
-              : <Navigate to="/" />
-          }
-        />
-        <Route 
-          path="/editar_vuelos" 
-          element={
-            token && tipoUsuario === 'Administrador' 
-              ? <EditarVuelos /> 
-              : <Navigate to="/gestion_vuelos" />
-          } 
-        />
-        <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' ? <CancelarVuelo /> : <Navigate to="/" />}/>
+        <Route path="/crear_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <CrearVuelos /> : <Navigate to="/gestion_vuelos" />} />
+        <Route path="/gestion_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <GestionarVuelos /> : <Navigate to="/" />}/>
+        <Route path="/editar_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <EditarVuelos /> : <Navigate to="/gestion_vuelos" />} />
+        <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' && registroCompleto? <CancelarVuelo /> : <Navigate to="/" />}/>
         <Route path="/seleccionar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'

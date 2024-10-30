@@ -5,7 +5,7 @@ import 'react-credit-cards-2/dist/es/styles-compiled.css';
 import '../styles/AgregarTarjeta.css';
 import { Link } from 'react-router-dom';
 import Alertas from '../components/Alertas';
-import { putDataWithToken } from '../services/Api';
+import { getDataWithToken, putDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 
 const EditarTarjeta = () => {
@@ -38,7 +38,7 @@ const EditarTarjeta = () => {
 
     const regex = {
         nombres: /^[A-Za-zÁÉÍÓÚáéíóúñÑ]+([ '-][A-Za-zÁÉÍÓÚáéíóúñÑ]+)*$/,
-        direccion: /^(Calle |Carrera |Diagonal )[A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º\s]*$/,
+        direccion: /^(Calle |Carrera |Diagonal |Avenida )[A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º\s][A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º\s]*$/,
     };
 
     useEffect(() => {
@@ -52,8 +52,8 @@ const EditarTarjeta = () => {
         setMaxDate(max.toISOString().split("T")[0]);
 
         const getTarjetas = async () => {
-            const response = await getDataWithToken('/api/tarjetas', token);
-            if (response.length > 0) {
+            try {
+                const response = await getDataWithToken(`/api/tarjeta?id=${id}`, token);
                 setTarjeta({
                     number: response.numeroTarjeta,
                     expiry: response.fechaVencimiento,
@@ -63,16 +63,12 @@ const EditarTarjeta = () => {
                     tipoTarjeta: response.tipoTarjeta,
                 })
             }
+            catch (error) {
+                console.error('Error al obtener tarjetas:', error);
+            }
         };
+        getTarjetas();
 
-        setTarjeta({
-            number: "1800123424123222",
-            expiry: "2028-10-30",
-            cvc: 123,
-            name: "ANA MARIA",
-            direccionTitular: "Calle 3 # 7-28",
-            tipoTarjeta:"Credito",
-        })
     }, []);
 
     useEffect(() => {
@@ -145,16 +141,16 @@ const EditarTarjeta = () => {
 
     const submitTarjeta = async () => {
         const data = {
+            "id": id,
             "nombreTitular": tarjeta.name,
             "numeroTarjeta": tarjeta.number,
-            "nuevoNumeroTarjeta": tarjeta.number,
             "fechaVencimiento": tarjeta.expiry,
             "codigoSeguridad": tarjeta.cvc,
             "tipoTarjeta": tarjeta.tipoTarjeta,
             "direccionTitular": tarjeta.direccionTitular,
         };
         try {
-            const response = await putDataWithToken(`/api/editar_tarjeta/${id}`, data, token);
+            const response = await putDataWithToken(`/api/editar_tarjeta`, data, token);
             if (response) {
                 setSuccess('Tarjeta agregada exitosamente');
             }

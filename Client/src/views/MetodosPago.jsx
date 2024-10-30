@@ -47,7 +47,7 @@ const MetodosPago = () => {
 
     const confirmDelete = async () => {
         try {
-          const response = await deleteDataWithToken(`/api/eliminar_tarjeta/{tarjeta_id}?numero_tarjeta=${tarjetaToDelete.numeroTarjeta}`, token);
+          const response = await deleteDataWithToken(`/api/eliminar_tarjeta?numero_tarjeta=${tarjetaToDelete.numeroTarjeta}`, token);
           if (response) {
             setTarjetas(tarjetas.filter(tarjeta => tarjeta.id !== tarjetaToDelete.id));
           }
@@ -70,7 +70,7 @@ const MetodosPago = () => {
     return (
         <section className="section-tarjeta">
             <h1 className="title">METODOS DE PAGO</h1>
-            <Link to='/agregar_tarjeta' style={{width:'300px'}} className="button-submit">AGREGAR TARJETA</Link>
+            <Link to='/agregar_tarjeta' style={{width:'300px'}} className="roboto-bold button-submit">AGREGAR TARJETA</Link>
             <Grid container spacing={2}>
                 {/* Columna de tarjetas de crédito */}
                 <Grid size={{ xs: 12, md: 6 }} className="tarjetas">

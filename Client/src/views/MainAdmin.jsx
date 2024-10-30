@@ -2,11 +2,12 @@ import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../context/UserContext";
 import RegistroAdmin from "./RegistroAdmin";
 import { fetchData } from "../services/Api";
+import { useNavigate } from "react-router-dom";
 
 const MainAdmin = () => {
     const { tipoUsuario, userData, updateUserData} = useContext(UserContext);
     const [registroCompleto, setRegistroCompleto] = useState(true);
-
+    const navigate = useNavigate();
     useEffect(() => {
         const verificarRegistroCompleto = async () => {
             const response = await fetchData(`/api/administrador/verificar_registro?id_usuario=${userData.idUsuario}`);
@@ -28,9 +29,7 @@ const MainAdmin = () => {
         <section>
             {
                 registroCompleto ? (
-                    <div>
-                        <h1>Bienvenido {userData.nombreUsuario}</h1>
-                    </div>
+                    navigate('/gestion_vuelos')
                 ) : (
                     <RegistroAdmin />
                 )

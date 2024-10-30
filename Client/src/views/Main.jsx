@@ -177,7 +177,7 @@ const Main = () => {
     };
 
     return (
-        <div style={{display:'flex', flexDirection:'column'}}>
+        <div className="section-main">
             <div className="big-container sticky-div">
                 <div className="big-container-container">
                     <label className="roboto" style={{padding:'2%'}}>Busca el viaje de tus sueños</label>
@@ -360,9 +360,7 @@ const Main = () => {
                         </div>
                     </div>
                 </div>
-            </footer>
-            <footer className="footer" style={{textAlign:'center'}}>
-                <p className="roboto-bold p-color">© 2024 Avialink. Todos los derechos reservados.</p>
+                <p className="roboto-bold p-color" style={{justifySelf:'center'}}>© 2024 Avialink. Todos los derechos reservados.</p>
             </footer>
         </div>                    
     );
