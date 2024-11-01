@@ -20,6 +20,10 @@ from geopy.geocoders import Nominatim
 from geopy.distance import geodesic
 import random
 import string
+import time
+from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderTimedOut, GeocoderServiceError
+from fastapi import HTTPException
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -670,15 +674,35 @@ VELOCIDAD_PROMEDIO_AVION = 900
 geolocator = Nominatim(user_agent="flight_time_calculator")
 
 # Obtener las coordenadas de una ciudad
-def obtener_coordenadas(ciudad: str):
-    """
-    Devuelve las coordenadas de una ciudad usando el servicio de geopy.
-    """
-    location = geolocator.geocode(ciudad)
-    if location:
-        return (location.latitude, location.longitude)
-    else:
-        return None
+def obtener_coordenadas(ciudad, max_intentos=3):
+    geolocator = Nominatim(user_agent="avia_link_app")
+    
+    for intento in range(max_intentos):
+        try:
+            # Añade un pequeño retraso entre intentos
+            time.sleep(intento * 0.5)
+            
+            location = geolocator.geocode(ciudad, timeout=10)
+            
+            if location:
+                return (location.latitude, location.longitude)
+            
+        except (GeocoderTimedOut, GeocoderServiceError) as e:
+            # Log del error si es necesario
+            print(f"Intento {intento + 1} fallido: {e}")
+            
+            # Si es el último intento, lanza una excepción
+            if intento == max_intentos - 1:
+                raise HTTPException(
+                    status_code=500, 
+                    detail=f"No se pudo obtener las coordenadas para {ciudad} después de {max_intentos} intentos"
+                )
+    
+    # Si algo sale mal (aunque debería haber lanzado una excepción antes)
+    raise HTTPException(
+        status_code=500, 
+        detail=f"Error inesperado al obtener coordenadas para {ciudad}"
+    )
 
 # Calcular el tiempo de vuelo
 def calcular_tiempo_vuelo(origen_coords, destino_coords):

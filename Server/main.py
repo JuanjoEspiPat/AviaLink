@@ -411,26 +411,24 @@ def numero_vuelos(db: Session = Depends(_services.get_db)):
 #Ruta para llamar a la api de calculo de tiempo de vuelo
 @app.get("/api/tiempo-vuelo")
 def obtener_tiempo_vuelo(origen: str, destino: str):
-    coords_origen = _services.obtener_coordenadas(origen)
-    coords_destino = _services.obtener_coordenadas(destino)
-
-    if not coords_origen:
-        raise HTTPException(status_code=404, detail=f"Ciudad origen '{origen}' no encontrada.")
-    if not coords_destino:
-        raise HTTPException(status_code=404, detail=f"Ciudad destino '{destino}' no encontrada.")
-    if coords_origen == coords_destino:
-        raise HTTPException(status_code=400, detail="El origen y el destino no pueden ser iguales.")
-
-    tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
-
-    while not tiempo_vuelo:
+    try:
         coords_origen = _services.obtener_coordenadas(origen)
         coords_destino = _services.obtener_coordenadas(destino)
+
+        if coords_origen == coords_destino:
+            raise HTTPException(status_code=400, detail="El origen y el destino no pueden ser iguales.")
+
         tiempo_vuelo = _services.calcular_tiempo_vuelo(coords_origen, coords_destino)
 
-    return {
-        "tiempo_vuelo_horas": tiempo_vuelo
-    }
+        return {
+            "tiempo_vuelo_horas": tiempo_vuelo
+        }
+    
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        # Manejo de errores inesperados
+        raise HTTPException(status_code=500, detail=str(e))
 
 #Ruta para obtener un vuelo específico
 @app.get("/api/vuelo/{idVuelo}")

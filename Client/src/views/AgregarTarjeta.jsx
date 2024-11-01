@@ -133,8 +133,14 @@ const AgregarTarjeta = () => {
                 setSuccess('Tarjeta agregada exitosamente');
             }
         } catch (error) {
-            console.error('Error al agregar tarjeta:', error);
-            setErrors((prev) => ({ ...prev, error: 'Error al agregar tarjeta' }));
+            if (error.response.data.detail === 'Ya tienes una tarjeta de debito con ese número') {
+                setErrors((prev) => ({ ...prev, error: 'Ya tienes una tarjeta de debito con ese número' }));
+            } else if (error.response.data.detail === 'Ya tienes una tarjeta de credito con ese número'){
+                setErrors((prev) => ({ ...prev, error: 'Ya tienes una tarjeta de credito con ese número' }));
+            }else {
+                console.error('Error al agregar tarjeta:', error);
+                setErrors((prev) => ({ ...prev, error: 'Error al agregar tarjeta' }));
+            }
         }
     }
 
@@ -276,6 +282,7 @@ const AgregarTarjeta = () => {
                 
             </form>
             {success !== "" && <Alertas mensaje={success} redirige={true} link="/metodos_pago" />}
+            {errors.error && <Alertas mensaje={errors.error} />}
         </section>
     )
 }
