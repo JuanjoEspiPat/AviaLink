@@ -46,6 +46,7 @@ const EditarVuelos = () => {
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
     const [tiempoVuelo, setTiempoVuelo] = useState("");
     const {token, updateUserData} = useContext(UserContext); 
+    const [ciudadesReiniciadas, setCiudadesReiniciadas] = useState(false);
 
 
     useEffect(() => {
@@ -102,13 +103,37 @@ const EditarVuelos = () => {
                 if (formData.tipoVuelo === "Nacional") {
                     setCiudadesOrigen(ciudades);
                     setCiudadesDestino(ciudades);
+                    setCiudadesReiniciadas(false);
                 } else if (formData.tipoVuelo === "Internacional") {
+                    if (!ciudadesReiniciadas) {
+                        setFormData(prev => ({
+                            ...prev,
+                            ciudadOrigen: "",
+                            ciudadDestino: ""
+                        }));
+                        setCiudadesReiniciadas(true); // Marcar que se ha hecho el reinicio
+                    }
+                    
                     const data = ciudadesIJSON.vuelos_internacionales;
-                    const ciudadesOrigen = data.origen;
-                    const ciudadesDestino = data.destino;
+                    let nuevasCiudadesOrigen = data.origen.concat(data.destino);
+                    let nuevasCiudadesDestino = data.destino.concat(data.origen);
 
-                    setCiudadesOrigen(ciudadesOrigen);
-                    setCiudadesDestino(ciudadesDestino);
+                    // Filtrar las ciudades basándose en la selección actual de ciudadOrigen y ciudadDestino
+                    if (data.origen.includes(formData.ciudadOrigen)) {
+                        nuevasCiudadesDestino = data.destino;
+                    } else if (data.destino.includes(formData.ciudadOrigen)) {
+                        nuevasCiudadesDestino = data.origen;
+                    }
+
+                    if (data.origen.includes(formData.ciudadDestino)) {
+                        nuevasCiudadesOrigen = data.destino;
+                    } else if (data.destino.includes(formData.ciudadDestino)) {
+                        nuevasCiudadesOrigen = data.origen;
+                    }
+
+                    // Finalmente, actualizamos los estados solo una vez.
+                    setCiudadesOrigen(nuevasCiudadesOrigen);
+                    setCiudadesDestino(nuevasCiudadesDestino);
                 }
             } catch (error) {
                 console.error("Error al obtener las ciudades:", error);
@@ -116,7 +141,7 @@ const EditarVuelos = () => {
         };
     
         getCiudades();
-    }, [formData.tipoVuelo]);
+    }, [formData.tipoVuelo, formData.ciudadOrigen, formData.ciudadDestino]);
 
     useEffect(() => {
         const fetchTiempoVueloData = async () => {
