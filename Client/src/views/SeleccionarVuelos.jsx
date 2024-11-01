@@ -72,13 +72,16 @@ const SeleccionarVuelos = () => {
     
     useEffect(() => {
         const fetchData = async () => {
-            if (busqueda && (busqueda.tipoPrecio === null || !busqueda.tipoPrecio)) {
+            if (busqueda && (busqueda.tipoPrecio === null || !busqueda.tipoPrecio)) { // Si no se ha seleccionado un tipo de precio
                 try {
                     setBusqueda1({ ...busqueda, tipoPrecio: "Clase económica" });
                     setBusqueda2({ ...busqueda, tipoPrecio: "Primera Clase" });
                 } catch (error) {
                     console.error('Error fetching flight data:', error);
                 }
+            } else {
+                setBusqueda1(busqueda);
+                setBusqueda2(busqueda);
             }
         };
     

@@ -586,6 +586,9 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
     # Verificaciones de fechas
     if datos.fecha_ida:
         consulta = consulta.filter(_models.Vuelo.fecha == datos.fecha_ida)
+        if not consulta.all():
+            raise HTTPException(status_code=404, detail="No se encontraron vuelos para la fecha especificada")
+
         # Verificar si hay fecha de vuelta
         if datos.fecha_vuelta:
             if datos.fecha_ida > datos.fecha_vuelta:
@@ -677,9 +680,16 @@ def obtener_coordenadas(ciudad: str):
     else:
         return None
 
-# Calcular la distancia entre dos coordenadas
-# Server/services.py
+# Calcular el tiempo de vuelo
+def calcular_tiempo_vuelo(origen_coords, destino_coords):
+    """
+    Calcula el tiempo de vuelo basado en la distancia entre dos coordenadas.
+    """
+    distancia = geodesic(origen_coords, destino_coords).kilometers
+    tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
+    return round(tiempo_vuelo, 2)
 
+# Calcular la distancia entre dos coordenadas
 def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
     
