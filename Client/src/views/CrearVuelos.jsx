@@ -214,10 +214,16 @@ const CrearVuelos = () => {
                 if (value <= 0 || isNaN(value)) {
                     error = "El costo debe ser mayor a 0";
                 }
+                if (!Number.isInteger(Number(value))){
+                    error = "El costo debe ser un número entero";
+                }
                 break;
             case "costoClaseEconomica":
                 if (value <= 0 || isNaN(value)) {
                     error = "El costo debe ser mayor a 0";
+                }
+                if (!Number.isInteger(Number(value))){
+                    error = "El costo debe ser un número entero";
                 }
                 break;
             case "fechaHora":
