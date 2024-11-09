@@ -619,6 +619,22 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
         consulta = consulta.union(consulta_vuelos_regreso)
     
     # Verificación de tipo de precio
+    if datos.precio_min is not None and datos.precio_max is not None:
+        if datos.precio_min < 0 or datos.precio_max < 0:
+            raise HTTPException(status_code=400, detail="El rango de precios debe ser mayor a 0")
+
+        # Filtro para vuelos que cumplen con el precio en al menos una de las clases
+        consulta = consulta.filter(
+            or_(
+                (_models.Vuelo.costoPrimeraClase <= datos.precio_max) & (_models.Vuelo.costoPrimeraClase >= datos.precio_min),
+                (_models.Vuelo.costoClaseEconomica <= datos.precio_max) & (_models.Vuelo.costoClaseEconomica >= datos.precio_min)
+            )
+        )
+
+        if not consulta.all():
+            raise HTTPException(status_code=404, detail="No se encontraron vuelos con los precios especificados")
+
+    # Filtrado por tipo de precio del asiento    
     if datos.tipo_precio in ["Clase económica", "Primera clase"]:
         clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
         consulta = consulta.join(_models.Asiento).filter(

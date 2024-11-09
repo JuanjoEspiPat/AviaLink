@@ -126,6 +126,8 @@ class BuscarVuelo(BaseModel):
     tipo_precio: Optional[str] = None 
     fecha_vuelta : Optional[date] = None
     num_pasajeros: Optional[str] = None
+    precio_min: Optional[float] = None
+    precio_max: Optional[float] = None
 
 # Esquema para que un cliente pueda seleccionar tiquetes
 class SeleccionarTiquete(BaseModel):

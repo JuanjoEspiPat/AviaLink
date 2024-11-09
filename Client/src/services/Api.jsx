@@ -187,7 +187,9 @@ export const fetchBuscarVuelos = async (formData) => {
                 tipo_trayecto: formData.tipoTrayecto,
                 tipo_precio: formData.tipoPrecio,
                 fecha_vuelta: formData.fechaVuelta,
-                num_pasajeros: formData.numPasajeros
+                num_pasajeros: formData.numPasajeros,
+                precio_min: formData.precioMin,
+                precio_max: formData.precioMax
             })
         });
 
