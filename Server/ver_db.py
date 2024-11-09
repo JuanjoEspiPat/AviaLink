@@ -5,11 +5,13 @@ import models  # Asegúrate de importar los modelos correctamente
 db = SessionLocal()
 
 try:
-    # Realiza tu consulta
-    admins = db.query(models.Administrador).all()
-    for cliente in admins:
-        print(cliente.dni, cliente.correoElectronico)
-
+    #Obtener vuelos internacionales
+    vuelos = db.query(models.Vuelo).filter(models.Vuelo.tipoVuelo == "Nacional").all()
+    for vuelo in vuelos:
+        print(f"Vuelo: {vuelo.id} - {vuelo.ciudadOrigen} -> {vuelo.ciudadDestino}")
+        for asiento in vuelo.asientos:
+            print(f"Asiento: {asiento.id}")
+    
 
 except Exception as e:
     print(f"Error: {e}")

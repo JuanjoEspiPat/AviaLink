@@ -472,21 +472,25 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
     
     if datos.tipoVuelo == "Nacional":
         asientos = [
-                        # Primera clase (filas 1 y 2 completas)
+                        # Primera clase (fila 1)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
-                        for letra in 'ABCDEFGHI' for numero in range(1, 3)
+                        for letra in 'ABC' for numero in range(1, 2)
                     ] + [
-                        # Primera clase (fila 3 con letras específicas)
+                        # Primera clase (fila 2 a 5 con letras específicas)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
-                        for letra in 'ABDEFHI' for numero in range(3, 4)
+                        for letra in 'ABCDEF' for numero in range(2, 5)
                     ] + [
-                        # Clase económica (filas 4 a 16 completas)
-                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
-                        for letra in 'ABCDEFGHI' for numero in range(4, 17)
+                        # Primera clase (fila 5 con letras específicas)
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        for letra in 'ABEF' for numero in range(5, 6)
                     ] + [
-                        # Clase económica (fila 17 con letras específicas)
+                        # Clase económica (filas 6 a 25 completas)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
-                        for letra in 'ABCDFGHI' for numero in range(17, 18)
+                        for letra in 'ABCDEF' for numero in range(6, 26)
+                    ] + [
+                        # Clase económica (fila 26 con letras específicas)
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        for letra in 'ABDEF' for numero in range(26, 27)
                     ]
         
         nuevo_vuelo.asientos = asientos
