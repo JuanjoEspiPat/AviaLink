@@ -65,6 +65,7 @@ const EditarVuelos = () => {
                     tiquetesVendidos: response.tiquetesVendidos
 
                 });
+                setTiempoVuelo(response.vuelo.tiempoVuelo);
 
             } catch (error) {
                 console.log("Error al obtener los datos del vuelo:", error);
@@ -146,10 +147,12 @@ const EditarVuelos = () => {
     useEffect(() => {
         const fetchTiempoVueloData = async () => {
             try {
+                console.log("Obteniendo tiempo de vuelo...");
                 // Define los valores de las ciudades de origen y destino
                 const origen = formData.ciudadOrigen; 
                 const destino = formData.ciudadDestino; 
                 if (!origen || !destino) {
+                    console.log("Obteniendo tiempo de vuelo...");
                     setTiempoVuelo("");
                     setFormData((prev) => ({ ...prev, tiempoVuelo: "" }) )
                     return
@@ -260,11 +263,15 @@ const EditarVuelos = () => {
             case "ciudadOrigen":
                 if (!value) {
                     error = "La ciudad de origen es requerida";
+                } else if (value === formData.ciudadDestino) {
+                    error = "La ciudad de origen no puede ser igual a la ciudad de destino";
                 }
                 break;
             case "ciudadDestino":
                 if (!value) {
                     error = "La ciudad de destino es requerida";
+                } else if (value === formData.ciudadOrigen) {
+                    error = "La ciudad de destino no puede ser igual a la ciudad de origen";
                 }
                 break;
             default:
@@ -294,7 +301,9 @@ const EditarVuelos = () => {
             if (error.response) {
                 if (error.response.data.detail === "Tipo de vuelo no válido") {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Elija una opción de vuelo válida" }));
-                }else {
+                } else if (error.response.data.detail === "Error inesperado: 400: No se ha realizado ningún cambio") {
+                    setError("No se ha realizado ningún cambio");
+                } else {
                     setError(error.response.data.detail);
                 }
             } else if (error.request) {

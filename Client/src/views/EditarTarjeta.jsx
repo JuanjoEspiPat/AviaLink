@@ -83,6 +83,7 @@ const EditarTarjeta = () => {
 
     const handleInputChange = (evt) => {
         const { name, value } = evt.target;
+        setErrors((prev) => ({ ...prev, error: '' }));
         setTarjeta((prev) => ({ ...prev, [name]: value }));
 
         if (name === 'expiry') {
@@ -155,8 +156,14 @@ const EditarTarjeta = () => {
                 setSuccess('Tarjeta agregada exitosamente');
             }
         } catch (error) {
-            console.error('Error al editar tarjeta:', error);
-            setErrors((prev) => ({ ...prev, error: 'Error al editar tarjeta' }));
+            if (error.response.data.detail === 'Ya tienes una tarjeta de debito con ese número') {
+                setErrors((prev) => ({ ...prev, error: 'Ya tienes una tarjeta de debito con ese número' }));
+            } else if (error.response.data.detail === 'Ya tienes una tarjeta de credito con ese número'){
+                setErrors((prev) => ({ ...prev, error: 'Ya tienes una tarjeta de credito con ese número' }));
+            }else {
+                console.error('Error al editar tarjeta:', error);
+                setErrors((prev) => ({ ...prev, error: 'Error al editar tarjeta' }));
+            }
         }
     }
 
@@ -298,6 +305,7 @@ const EditarTarjeta = () => {
                 
             </form>
             {success !== "" && <Alertas mensaje={success} redirige={true} link="/metodos_pago" />}
+            {errors.error && <Alertas mensaje={errors.error} />}
         </section>
     )
 }
