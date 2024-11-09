@@ -127,16 +127,24 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
     
     return nuevo_usuario
 
+def generar_contrasena_aleatoria(longitud=10):
+    caracteres = string.ascii_letters + string.digits + string.punctuation
+    contrasena = ''.join(random.choice(caracteres) for i in range(longitud))
+    return contrasena
+
 #Crear un nuevo usuario administrador
 def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depends(get_db)):
-    hashed_password = hash(usuario.contrasena)
+    contrasena_aleatoria = generar_contrasena_aleatoria()
+    contrasena_enviar = contrasena_aleatoria
+    contrasena_aleatoria = hash(contrasena_aleatoria)
+    hashed_password = contrasena_aleatoria
 
     nuevo_usuario = _models.Administrador(
         nombreUsuario=usuario.nombreUsuario,
         contrasena=hashed_password,
         nombre=None,
         apellido=None,
-        dni=None,
+        dni=usuario.dni,
         fechaNacimiento=None,
         lugarNacimiento=None,
         genero=None,
@@ -149,18 +157,23 @@ def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depe
     db.add(nuevo_usuario)
     db.commit()
     db.refresh(nuevo_usuario)
+
+    enviar_correo(usuario.correoElectronico, "Bienvenido administrador", f"\n\nTu cuenta de administrador ha sido creada exitosamente. Este es tu nombre de usuario y contraseña temporal:\n\nNombre de usuario: {nuevo_usuario.nombreUsuario}\nContraseña: {contrasena_enviar}\n\nPor favor, cambia tu contraseña en tu primer inicio de sesión.\n\nSaludos,\nEl equipo de Avialink")
     
     return nuevo_usuario
 
 # Completar registro de un administrador
 def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdministrador, usuario_actual: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
+    if usuario.nuevaContrasena != usuario.confirmarContrasena:
+        raise HTTPException(status_code=400, detail="Las contraseñas no coinciden")
+    
     usuario_db = get_usuario_by_id(db, usuario_actual.idUsuario)
 
     if (usuario_db.nombre == usuario.nombre and
         usuario_db.apellido == usuario.apellido and
-        usuario_db.dni == usuario.dni and
         usuario_db.fechaNacimiento == usuario.fechaNacimiento and
         usuario_db.lugarNacimiento == usuario.lugarNacimiento and
+        usuario_db.contrasena == hash(usuario.nuevaContrasena) and
         usuario_db.genero == usuario.genero and
         usuario_db.direccionFacturacion == usuario.direccionFacturacion and
         usuario_db.foto == usuario.foto):
@@ -168,7 +181,6 @@ def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdminist
     
     usuario_db.nombre = usuario.nombre
     usuario_db.apellido = usuario.apellido
-    usuario_db.dni = usuario.dni
     usuario_db.fechaNacimiento = usuario.fechaNacimiento
     usuario_db.lugarNacimiento = usuario.lugarNacimiento
     usuario_db.genero = usuario.genero

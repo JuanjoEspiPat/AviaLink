@@ -111,6 +111,10 @@ async def crear_administrador(
     db_usuario = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.nombreUsuario == usuario.nombreUsuario).first()
     if db_usuario:
         raise HTTPException(status_code=400, detail="El nombre de usuario ya está en uso")
+    #Verificar si algún otro usuario tiene el mismo dni
+    db_usuario = db.query(_models.Usuario).filter(_models.Usuario.dni == usuario.dni).first()
+    if db_usuario:
+        raise HTTPException(status_code=400, detail="El DNI ya está en uso")
 
     usuario = _services.crear_administrador(usuario, db)
     return usuario

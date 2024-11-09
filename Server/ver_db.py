@@ -6,9 +6,10 @@ db = SessionLocal()
 
 try:
     # Realiza tu consulta
-    tarjetas = db.query(models.Tarjeta).all()
-    for tarjeta in tarjetas:
-        print(tarjeta.id, tarjeta.numeroTarjeta, tarjeta.usuario_id)
+    admins = db.query(models.Administrador).all()
+    for cliente in admins:
+        print(cliente.dni, cliente.correoElectronico)
+
 
 except Exception as e:
     print(f"Error: {e}")

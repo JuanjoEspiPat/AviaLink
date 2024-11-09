@@ -80,17 +80,18 @@ class CambiarNombreUsuario(BaseModel):
 
 #Esquema para crear un administrador
 class CrearAdministrador(BaseModel):
+    dni: str
     nombreUsuario: str
-    contrasena: str
     correoElectronico: EmailStr
 
 #Esquema para completar el registro un administrador
 class CompletarRegistroAdministrador(BaseModel):
     nombre: str
     apellido: str
-    dni: str
     fechaNacimiento: date
     lugarNacimiento: str
+    nuevaContrasena: str
+    confirmarContrasena: str 
     genero: str # Hombre, Mujer, Otro
     direccionFacturacion: str
     foto: Optional[str] = None
