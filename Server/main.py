@@ -515,7 +515,7 @@ def obtener_tarjeta(id: int,
 
 # Ruta para seleccionar tiquetes
 @app.post("/api/seleccionar_tiquetes")
-def seleccionar_tiquetes(datos: _schemas.SeleccionarTiquete, 
+def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, 
                          usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                          db: Session = Depends(_services.get_db)):
     return _services.seleccionar_tiquete(datos, usuario_actual, db)
@@ -555,7 +555,7 @@ def eliminar_reserva(id_reserva: int,
     return _services.eliminar_reserva(id_reserva, usuario_actual, db)
 
 # Ruta para ver todas las reservas realizadas
-@app.get("/api/mis_reservas")
+@app.get("/api/mis_reservas", response_model=List[_schemas.Reserva])
 def mis_reservas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                  db: Session = Depends(_services.get_db)):
     return _services.mis_reservas(usuario_actual, db)

@@ -24,6 +24,7 @@ import time
 from geopy.geocoders import Nominatim
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 from fastapi import HTTPException
+import datetime as _dt
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -801,6 +802,28 @@ def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.Us
     pasajeros = datos.pasajeros
     if len(pasajeros) != datos.numAsientos:
         raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
+    
+    
+    # Obtener datos de los pasajeros
+    pasajeros = datos.pasajeros
+    if len(pasajeros) != datos.numAsientos:
+        raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
+
+    if datos.tipoOperacion == "Reservar":
+        for pasajero in pasajeros:
+            nueva_reserva = _models.Reserva(
+                numeroAsiento=pasajero.numeroDocumento,  # Asumiendo que el número de asiento es el número de documento
+                clase=datos.tipoClase,
+                precio=100.0,  # Asumiendo un precio por defecto
+                fecha= datetime.now().date(),
+                estado="Reserva",
+                numeroMaletas=1,  # Asumiendo una maleta por defecto
+                vuelo_id=datos.idVuelo,
+                usuario_id=usuario.idUsuario
+            )
+            db.add(nueva_reserva)
+        db.commit()
+        return {"detail": "Reserva completada correctamente"}
 
     # Lógica adicional para seleccionar tiquetes
     # ...

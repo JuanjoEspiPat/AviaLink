@@ -14,6 +14,7 @@ class UsuarioGeneral(_database.Base):
     contrasena = _sql.Column(_sql.String)
     tipoUsuario = _sql.Column(_sql.String)
     __mapper_args__ = {'polymorphic_on': tipoUsuario}
+
     tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
 
     def verificar_contrasena(self, password: str):
@@ -105,10 +106,13 @@ class Reserva(Tiquetes):
 
 # Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):
-    __mapper_args__ = {'polymorphic_identity': 'Compra'} 
-    metodoPago = _sql.Column(_sql.String)  # Método de pago Crédito o Débito
-    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id')) 
+    __mapper_args__ = {'polymorphic_identity': 'Compra'}
+    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id'))  # Relación con Tarjeta
     tarjeta = relationship("Tarjeta", back_populates="compras")
+
+# Clase para los tiquetes en carrito (hereda de Tiquetes)
+class EnCarrito(Tiquetes):
+    __mapper_args__ = {'polymorphic_identity': 'EnCarrito'}
 
 # Clase para las tarjetas de crédito (no hereda de Compra)
 class Tarjeta(_database.Base):
@@ -121,7 +125,9 @@ class Tarjeta(_database.Base):
     direccionTitular = _sql.Column(_sql.String)
     tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
-    compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
+
+    # Relación con Compra
+    compras = relationship("Compra", back_populates="tarjeta", primaryjoin="Tarjeta.id == Compra.tarjeta_id")
 
     # Restricción compuesta de unicidad en usuario_id y numeroTarjeta
     __table_args__ = (

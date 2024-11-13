@@ -1,4 +1,4 @@
-from database import SessionLocal  # Importa tu sesión de base de datos
+'''from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 
 # Crear una instancia de la sesión
@@ -18,9 +18,9 @@ except Exception as e:
 finally:
     # Cierra la sesión
     db.close()
-
 '''
-import pandas as pd
+
+'''import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import models  # Asegúrate de que el módulo 'models' contiene las clases de tus tablas
@@ -39,6 +39,7 @@ clases_a_importar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
+    models.Pasajero,
 ]
 
 def importar_data():
@@ -57,10 +58,8 @@ def importar_data():
             print(f'Error importando {file_name}: {e}')
 
 # Ejecuta la función de importación
-importar_data()
-'''
+importar_data()'''
 
-'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -80,6 +79,7 @@ clases_a_exportar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
+    models.Pasajero,
     # No incluyas Tarjeta, Credito, y Debito
 ]
 
@@ -95,4 +95,3 @@ def export_data():
 
 # Ejecuta la función de exportación
 export_data()
-'''
