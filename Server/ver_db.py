@@ -5,12 +5,11 @@ import models  # Asegúrate de importar los modelos correctamente
 db = SessionLocal()
 
 try:
-    #Obtener vuelos internacionales
-    vuelos = db.query(models.Vuelo).filter(models.Vuelo.tipoVuelo == "Nacional").all()
-    for vuelo in vuelos:
-        print(f"Vuelo: {vuelo.id} - {vuelo.ciudadOrigen} -> {vuelo.ciudadDestino}")
-        for asiento in vuelo.asientos:
-            print(f"Asiento: {asiento.id}")
+    #obtener el administrador que no tenga nada en el campo de dirección
+    admin = db.query(models.Administrador).filter(models.Administrador.direccionFacturacion == None).first()
+    
+    # deshashear su contraseña
+    print(admin.contrasena)
     
 
 except Exception as e:
