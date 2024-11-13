@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, List
 from datetime import date, time
 
 # Esquema base que puede ser heredado por otros esquemas
@@ -130,13 +130,6 @@ class BuscarVuelo(BaseModel):
     precio_min: Optional[float] = None
     precio_max: Optional[float] = None
 
-# Esquema para que un cliente pueda seleccionar tiquetes
-class SeleccionarTiquete(BaseModel):
-    idVuelo: str
-    numAsientos: int
-    tipoClase: str # ClaseEconomica o PrimeraClase
-    tipoOperacion: str # Comprar o Reservar
-
 # Esquema para que un cliente pueda agregar tarjetas de credito o debito
 class AgregarTarjeta(BaseModel):
     nombreTitular: str
@@ -155,3 +148,60 @@ class TarjetaUpdate(BaseModel):
     codigoSeguridad: int
     direccionTitular: str
     tipoTarjeta: str  # Crédito o Débito
+
+class PasajeroReserva(BaseModel):
+    tipoDocumento: str
+    numeroDocumento: str
+    nombre: str
+    apellido: str
+    fechaNacimiento: date
+    telefono: str
+    correoElectronico: str
+    genero: str
+    nombreContacto: str
+    correoContacto: str
+
+class CompletarReserva(BaseModel):
+    idVuelo: str
+    pasajeros: List[PasajeroReserva]
+
+# Esquema para que un cliente pueda seleccionar tiquetes
+class SeleccionarTiquete(BaseModel):
+    idVuelo: str
+    numAsientos: int
+    tipoClase: str  # ClaseEconomica o PrimeraClase
+    tipoOperacion: str  # Comprar o Reservar
+    pasajeros: List[PasajeroReserva]
+
+class TiqueteCarrito(BaseModel):
+    numeroAsiento: str
+    clase: str
+    precio: float
+    fecha: date
+    vuelo_id: str
+
+class AgregarACarrito(BaseModel):
+    tiquetes: List[TiqueteCarrito]
+
+class EditarReserva(BaseModel):
+    tipoDocumento: Optional[str]
+    numeroDocumento: Optional[str]
+    nombre: Optional[str]
+    apellido: Optional[str]
+    fechaNacimiento: Optional[date]
+    telefono: Optional[str]
+    correoElectronico: Optional[str]
+    genero: Optional[str]
+    nombreContacto: Optional[str]
+    correoContacto: Optional[str]
+
+class Reserva(BaseModel):
+    id: int
+    numeroAsiento: str
+    clase: str
+    precio: float
+    fecha: date
+    estado: str
+    numeroMaletas: int
+    vuelo_id: str
+    usuario_id: int

@@ -439,19 +439,6 @@ def obtener_tiempo_vuelo(origen: str, destino: str):
 def obtener_vuelo(idVuelo: str, db: Session = Depends(_services.get_db)):
     return _services.obtener_vuelo(idVuelo, db)
 
-#Ruta para que un cliente pueda seleccionar tiquetes
-@app.post("/api/seleccionar_tiquetes")
-def seleccionar_tiquetes(datos: _schemas.SeleccionarTiquete, 
-                              usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-                              db: Session = Depends(_services.get_db)):
-    usuario_db = _services.get_usuario_by_nombre_usuario(db, usuario_actual.nombreUsuario)
-    
-    if usuario_db.tipoUsuario != "Cliente":
-        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
-    
-    return _services.seleccionar_tiquete(datos, usuario_actual, db)
-
-
 @app.delete("/api/cancelar_vuelo")
 async def cancelar_vuelo(idVuelo: str, motivo: str, db: Session = Depends(_services.get_db)):
     return _services.cancelar_vuelo(idVuelo, motivo, db)
@@ -525,6 +512,53 @@ def obtener_tarjeta(id: int,
                     usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                     db: Session = Depends(_services.get_db)):
     return _services.obtener_tarjeta(id, usuario_actual, db)
+
+# Ruta para seleccionar tiquetes
+@app.post("/api/seleccionar_tiquetes")
+def seleccionar_tiquetes(datos: _schemas.SeleccionarTiquete, 
+                         usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                         db: Session = Depends(_services.get_db)):
+    return _services.seleccionar_tiquete(datos, usuario_actual, db)
+
+# Ruta para completar datos de reserva
+@app.post("/api/completar_reserva")
+def completar_reserva(datos: _schemas.CompletarReserva, 
+                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.completar_reserva(datos, usuario_actual, db)
+
+# Ruta para agregar tiquetes al carrito de compras
+@app.post("/api/agregar_a_carrito")
+def agregar_a_carrito(datos: _schemas.AgregarACarrito, 
+                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.agregar_a_carrito(datos, usuario_actual, db)
+
+# Ruta para ver el carrito de compras
+@app.get("/api/ver_carrito")
+def ver_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                db: Session = Depends(_services.get_db)):
+    return _services.ver_carrito(usuario_actual, db)
+
+# Ruta para editar una reserva de tiquetes
+@app.put("/api/editar_reserva/{id_reserva}")
+def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva,
+                   usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                   db: Session = Depends(_services.get_db)):
+    return _services.editar_reserva(id_reserva, datos, usuario_actual, db)
+
+# Ruta para eliminar una reserva de tiquetes
+@app.delete("/api/eliminar_reserva/{id_reserva}")
+def eliminar_reserva(id_reserva: int,
+                     usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.eliminar_reserva(id_reserva, usuario_actual, db)
+
+# Ruta para ver todas las reservas realizadas
+@app.get("/api/mis_reservas")
+def mis_reservas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                 db: Session = Depends(_services.get_db)):
+    return _services.mis_reservas(usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")
