@@ -29,6 +29,7 @@ import CancelarVuelo from './views/CancelarVuelos';
 import MetodosPago from './views/MetodosPago';
 import AgregarTarjeta from './views/AgregarTarjeta';
 import EditarTarjeta from './views/EditarTarjeta';
+import ReservarVuelo from './views/ReservarVuelo';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -150,6 +151,13 @@ function App() {
               : '/'
             } />}/>
         <Route path='/reintegracion_vuelo' element={!token ? <Navigate to="/" /> : <ReintegracionVuelo />}/>
+        <Route path="/reservar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <ReservarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
       </Routes>
     </>
   )

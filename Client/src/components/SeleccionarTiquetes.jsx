@@ -51,9 +51,15 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
         }
 
         try {
-            const response = await postDataWithToken('/api/seleccionar_tiquetes', data,token);
+            //const response = await postDataWithToken('/api/seleccionar_tiquetes', data,token);
             if (operacion === 'Reservar') {
-                setSuccess(`Tiquetes reservados exitosamente`);
+                navigate('/reservar_vuelo', {
+                    state: {
+                        id: vuelo.id,
+                        clase: clase,
+                        cantidad: cantidadTiquetes
+                    }
+                });
             } else {
                 setSuccess(`Tiquetes comprados exitosamente`);
             }
@@ -67,7 +73,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
     return ReactDOM.createPortal(
         <div className="alerta-container">
         {success ? (<Alertas mensaje={success} onConfirm={() => {setSuccess(""); onClose()  } }/>) :
-         (
+        (
             <>
             <div className="overlay" onClick={onClose}></div>
             <div className="alerta" tabIndex="-1" role="dialog" aria-modal="true">
@@ -126,12 +132,12 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
             <button className='roboto-bold btn-password btn-cancel button-submit' onClick={onClose}>Cerrar</button>
         </div>
         </>
-         )
+        )
         }
         
     </div>,
     document.body
-  );
+);
 };
 
 export default SeleccionarTiquetes;
