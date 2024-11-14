@@ -455,6 +455,28 @@ def generar_codigo_vuelo(db: Session):
 
 # Crear un vuelo
 def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
+    #Verificar que los vuelos no sean a la misma hora y si son vuelos con mismo origen y destino tengan una diferencia de 30 minutos
+    vuelos_existentes = db.query(_models.Vuelo).filter(
+        _models.Vuelo.ciudadOrigen == datos.ciudadOrigen,
+        _models.Vuelo.ciudadDestino == datos.ciudadDestino,
+        _models.Vuelo.fecha == datos.fecha
+    ).all()
+
+    # Conversión de la hora ingresada a objeto datetime para facilitar el manejo de tiempo
+    hora_nuevo_vuelo = datetime.combine(datos.fecha, datos.hora)
+
+
+    # Verificación de conflictos de tiempo con otros vuelos
+    for vuelo in vuelos_existentes:
+        hora_vuelo_existente = datetime.combine(vuelo.fecha, vuelo.hora)
+        diferencia_tiempo = abs((hora_nuevo_vuelo - hora_vuelo_existente).total_seconds() / 60)
+        
+        if diferencia_tiempo < 30:
+            raise HTTPException(
+                status_code=400,
+                detail="Ya existe un vuelo programado a la misma hora o dentro de los 30 minutos con el mismo origen y destino."
+            )
+
     nuevo_vuelo = _models.Vuelo(
         id = generar_codigo_vuelo(db),
         fecha = datos.fecha,
@@ -470,7 +492,7 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
         asientos = []     
     )
 
-    
+
     if datos.tipoVuelo == "Nacional":
         asientos = [
                         # Primera clase (fila 1)
