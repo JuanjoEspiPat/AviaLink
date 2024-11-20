@@ -808,57 +808,84 @@ def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.Us
         raise HTTPException(status_code=400, detail="El número de pasajeros debe estar entre 1 y 5")
     if datos.tipoClase not in ["ClaseEconomica", "PrimeraClase"]:
         raise HTTPException(status_code=400, detail="El tipo de asiento debe ser 'ClaseEconomica' o 'PrimeraClase'")
-    if datos.tipoOperacion not in ["Reservar", "Comprar"]:
-        raise HTTPException(status_code=400, detail="El tipo de operación debe ser 'Reservar' o 'Comprar'")
 
-    asientos_disponibles = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo.id,
-        _models.Asiento.clase == datos.tipoClase,
-        _models.Asiento.estado == "Disponible"
-    ).count()
-
-    if asientos_disponibles < datos.numAsientos:
-        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-
-    # Obtener datos de los pasajeros
-    pasajeros = datos.pasajeros
-    if len(pasajeros) != datos.numAsientos:
-        raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
-    
-    
-    # Obtener datos de los pasajeros
-    pasajeros = datos.pasajeros
-    if len(pasajeros) != datos.numAsientos:
-        raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
-
-    if datos.tipoOperacion == "Reservar":
-        for pasajero in pasajeros:
+    # Crear las reservas o compras según el tipo de operación
+    for _ in range(datos.numAsientos):
+        if datos.tipoOperacion == "Reservar":
             nueva_reserva = _models.Reserva(
-                numeroAsiento=pasajero.numeroDocumento,  # Asumiendo que el número de asiento es el número de documento
+                numeroAsiento=None,
                 clase=datos.tipoClase,
-                precio=100.0,  # Asumiendo un precio por defecto
-                fecha= datetime.now().date(),
+                precio=None,
+                fecha=vuelo.fecha,
                 estado="Reserva",
-                numeroMaletas=1,  # Asumiendo una maleta por defecto
+                numeroMaletas=0,
                 vuelo_id=datos.idVuelo,
                 usuario_id=usuario.idUsuario
             )
             db.add(nueva_reserva)
-        db.commit()
-        return {"detail": "Reserva completada correctamente"}
+        elif datos.tipoOperacion == "Comprar":
+            nuevo_carrito = _models.EnCarrito(
+                numeroAsiento=None,
+                clase=datos.tipoClase,
+                precio=None,
+                fecha=vuelo.fecha,
+                estado="EnCarrito",
+                numeroMaletas=0,
+                vuelo_id=datos.idVuelo,
+                usuario_id=usuario.idUsuario
+            )
+            db.add(nuevo_carrito)
+        else:
+            raise HTTPException(status_code=400, detail="Operación no válida")
 
-    # Lógica adicional para seleccionar tiquetes
-    # ...
-
-    return {"detail": "Tiquetes seleccionados correctamente"}
+    db.commit()
+    if datos.tipoOperacion == "Reservar":
+        return {"detail": "Tiquetes reservados correctamente. Proceda a completar la información de los pasajeros."}
+    elif datos.tipoOperacion == "Comprar":
+        return {"detail": "Tiquetes añadidos al carrito de compras correctamente."}
 
 # Completar una reserva
 def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Verificar si el vuelo existe
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
 
+    # Verificar si el usuario ha realizado reservas previamente
+    reservas_usuario = db.query(_models.Reserva).filter(
+        _models.Reserva.usuario_id == usuario.idUsuario,
+        _models.Reserva.vuelo_id == datos.idVuelo
+    ).all()
+    
+    if not reservas_usuario:
+        raise HTTPException(status_code=400, detail="No has realizado reservas para este vuelo")
+
+    # Verificar la cantidad de tiquetes reservados por el usuario para el vuelo específico
+    tiquetes_reservados = len(reservas_usuario)
+    if tiquetes_reservados > 5:
+        raise HTTPException(status_code=400, detail="No puedes reservar más de 5 tiquetes por vuelo")
+
+    # Verificar la cantidad de tiquetes ya completados
+    tiquetes_completados = db.query(_models.Pasajero).filter(
+        _models.Pasajero.vuelo_id == datos.idVuelo,
+        _models.Pasajero.usuario_id == usuario.idUsuario
+    ).count()
+
+    # Verificar que no se exceda la cantidad de tiquetes reservados
+    if tiquetes_completados + len(datos.pasajeros) > tiquetes_reservados:
+        raise HTTPException(status_code=400, detail="No puedes completar más tiquetes de los que has reservado")
+
+    # Completar la información de los pasajeros
     for pasajero in datos.pasajeros:
+        # Verificar si ya se ha completado la información para este pasajero
+        pasajero_existente = db.query(_models.Pasajero).filter(
+            _models.Pasajero.numeroDocumento == pasajero.numeroDocumento,
+            _models.Pasajero.vuelo_id == datos.idVuelo
+        ).first()
+        
+        if pasajero_existente:
+            raise HTTPException(status_code=400, detail=f"El pasajero con documento {pasajero.numeroDocumento} ya ha sido registrado para este vuelo")
+
         nuevo_pasajero = _models.Pasajero(
             tipoDocumento=pasajero.tipoDocumento,
             numeroDocumento=pasajero.numeroDocumento,
@@ -870,11 +897,13 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
             genero=pasajero.genero,
             nombreContacto=pasajero.nombreContacto,
             correoContacto=pasajero.correoContacto,
-            vuelo_id=datos.idVuelo
+            vuelo_id=datos.idVuelo,
+            usuario_id=usuario.idUsuario  # Asegúrate de agregar esta línea para relacionar el pasajero con el usuario
         )
         db.add(nuevo_pasajero)
+
     db.commit()
-    return {"detail": "Reserva completada correctamente"}
+    return {"detail": "Información de pasajeros completada correctamente"}
 
 # Agregar tiquetes al carrito
 def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
