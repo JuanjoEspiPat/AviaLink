@@ -30,6 +30,7 @@ import MetodosPago from './views/MetodosPago';
 import AgregarTarjeta from './views/AgregarTarjeta';
 import EditarTarjeta from './views/EditarTarjeta';
 import ReservarVuelo from './views/ReservarVuelo';
+import MisReservas from './views/MisReservas';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -151,7 +152,14 @@ function App() {
               : '/'
             } />}/>
         <Route path='/reintegracion_vuelo' element={!token ? <Navigate to="/" /> : <ReintegracionVuelo />}/>
-        <Route path="/reservar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <ReservarVuelo /> : <Navigate to={
+        <Route path="/reservar_vuelo" element={token && tipoUsuario === 'Cliente'  ? <ReservarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path="/reservas" element={token && tipoUsuario === 'Cliente'  ? <MisReservas/> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 

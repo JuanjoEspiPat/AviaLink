@@ -200,7 +200,36 @@
     width: 40px;
     height: 40px;
   }
-  
+
+
+.section-reserva{
+    margin: 0 auto;
+    width: 95%;
+    background-color: var(--color1);
+    border-radius: 10px;
+    margin-top: 10px;
+    filter: brightness(0.9); 
+}
+
+.vuelo-reserva{
+    display: flex;
+    align-items: center;
+}
+
+.button-card-vuelos-reserva{
+    margin-right: 10px;
+}
+
+.button-card-vuelos-reserva p{
+    margin: 0px;
+    margin-left: 5px;
+
+}
+
+.button-icon-reserva{
+    width: 40px;
+    margin: 0px;
+}
 
 @media screen and (max-width: 899px) {
     .route-container {

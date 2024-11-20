@@ -32,6 +32,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
     const handleSeleccionarTiquete = (clase) => {
         if (!token){
             navigate('/login');
+            return;
         }
 
         if (cantidadTiquetes === "0") {
