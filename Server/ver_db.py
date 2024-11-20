@@ -61,8 +61,7 @@ def importar_data():
 # Ejecuta la función de importación
 importar_data()
 
-'''
-import pandas as pd
+'''import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import models  # Asegúrate de que el módulo se llama 'models.py'
@@ -97,5 +96,4 @@ def export_data():
         print(f'Exportado: {table_name}.csv')
 
 # Ejecuta la función de exportación
-export_data()
-'''
+export_data()'''

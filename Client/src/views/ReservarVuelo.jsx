@@ -1,136 +1,250 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
+import { postDataWithToken } from '../services/Api';
+import { UserContext } from "../context/UserContext";
 import '../styles/ReservarVuelo.css';
+import Alertas from '../components/Alertas';
 
 const regex = {
     nombres: /^[A-Za-zÁÉÍÓÚáéíóúñÑ]+([ '-][A-Za-zÁÉÍÓÚáéíóúñÑ]+)*$/,
     email: /[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/,
     documento: /^[0-9]*$/,
-    telefono: /^[0-9]+$/, // Solo números para teléfono
+    telefono: /^[0-9]+$/,
 };
 
 const ReservarVuelo = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { id, clase, cantidad } = location.state || {};
+    const { token } = useContext(UserContext);
+    
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const [formData, setFormData] = useState(
+        Array.from({ length: cantidad }, () => ({
+            tipoDocumento: "",
+            numeroDocumento: "",
+            nombre: "",
+            apellido: "",
+            fechaNacimiento: "",
+            telefono: "",
+            correoElectronico: "",
+            genero: "",
+            nombreContacto: "",
+            correoContacto: ""  // Cambiado de telefonoContacto a correoContacto
+        }))
+    );
 
-    const [formData, setFormData] = useState({});
     const [errors, setErrors] = useState({});
 
     if (!id || !clase || !cantidad) {
-        console.log(id, clase, cantidad)
         return <Navigate to="/" />;
     }
 
-    const numPasajeros = cantidad;
-    const cantidadPasajeros = Math.min(numPasajeros, 5);
+    const cantidadPasajeros = Math.min(cantidad, 5);
 
     const validateField = (name, value) => {
         let error = "";
-        const baseName = name.split('-')[0]; 
-        switch (baseName) {
+        const [fieldName] = name.split('-');
+        
+        switch (fieldName) {
             case "nombre":
             case "apellido":
+            case "nombreContacto":
                 if (!regex.nombres.test(value) || value.length > 30) {
-                    error = `${baseName.charAt(0).toUpperCase() + baseName.slice(1)} no válido. Solo se permiten letras, espacios, y un máximo de 30 caracteres`;
+                    error = `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} no válido. Solo se permiten letras, espacios, y un máximo de 30 caracteres`;
                 }
                 break;
-            case "correo":
+            case "correoElectronico":
+            case "correoContacto":  // Agregada validación para correoContacto
                 if (!regex.email.test(value)) {
                     error = "Correo electrónico no válido";
                 }
                 break;
-            case "numero-documento":
-                if (!regex.documento.test(value)) {
+            case "numeroDocumento":
+                if (!regex.documento.test(value) || value.length < 6 || value.length > 10) {
                     error = "Número de documento no válido. Debe tener entre 6 y 10 dígitos.";
                 }
                 break;
-            case "fecha-nacimiento":
-                if (new Date(value) > new Date()) {
-                    error = "La fecha de nacimiento no puede ser mayor a la fecha actual.";
-                }
-                break;
             case "telefono":
-            case "telefono-contacto":
                 if (!regex.telefono.test(value) || value.length < 7 || value.length > 10) {
                     error = "Número de teléfono no válido. Debe tener entre 7 y 10 dígitos.";
                 }
                 break;
-            case "nombre-contacto":
-                if (!regex.nombres.test(value) || value.length > 30) {
-                    error = "Nombre de contacto no válido. Solo se permiten letras y espacios, y un máximo de 30 caracteres.";
+            case "fechaNacimiento":
+                const fechaNacimiento = new Date(value);
+                const today = new Date();
+                if (fechaNacimiento > today) {
+                    error = "La fecha de nacimiento no puede ser mayor a la fecha actual.";
+                }
+                const edad = today.getFullYear() - fechaNacimiento.getFullYear();
+                if (edad > 120) {
+                    error = "La fecha de nacimiento no es válida.";
                 }
                 break;
             default:
                 break;
         }
-
         return error;
     };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        const index = name.split('-')[1]; // Obtener el índice del nombre del campo
+        const [fieldName, index] = name.split('-');
 
-        setFormData(prevState => ({
-            ...prevState,
-            [name]: value // Guardar el valor en formData
-        }));
+        setFormData(prevState => {
+            const newState = [...prevState];
+            newState[index] = {
+                ...newState[index],
+                [fieldName]: value
+            };
+            return newState;
+        });
 
-        setErrors(prevErrors => ({
-            ...prevErrors,
-            [name]: validateField(name, value) // Validar y actualizar errores
-        }));
+        const error = validateField(name, value);
+        if (error) {
+            setErrors(prev => ({...prev, [name]: error}));
+        } else {
+            setErrors(prev => {
+                const newErrors = {...prev};
+                delete newErrors[name];
+                return newErrors;
+            });
+        }
     };
 
     const validatePassengers = () => {
-        let ageCheckPassed = false; // Para verificar si hay al menos un mayor de edad
-        let duplicateCheckPassed = true; // Para verificar duplicados
-        const seenPassengers = new Set(); // Para rastrear documentos únicos
+        let ageCheckPassed = false;
+        let duplicateCheckPassed = true;
+        let allFieldsValid = true;
+        const seenPassengers = new Set();
+        let validationErrors = {};  // Cambiado de const a let
 
         for (let i = 0; i < cantidadPasajeros; i++) {
-            const documento = formData[`numero-documento-${i}`];
-            const fechaNacimiento = new Date(formData[`fecha-nacimiento-${i}`]);
+            const pasajero = formData[i];
+            
+            // Validar campos requeridos
+            Object.entries(pasajero).forEach(([key, value]) => {
+                const fieldValue = value?.toString() || '';
+                if (!fieldValue.trim()) {
+                    validationErrors[`${key}-${i}`] = "Este campo es requerido";
+                    allFieldsValid = false;
+                } else {
+                    // Validar formato de cada campo
+                    const error = validateField(`${key}-${i}`, fieldValue);
+                    if (error) {
+                        validationErrors[`${key}-${i}`] = error;
+                        allFieldsValid = false;
+                    }
+                }
+            });
 
-            // Verificar duplicados
-            if (seenPassengers.has(documento)) {
-                duplicateCheckPassed = false;
-                errors[`numero-documento-${i}`] = "El número de documento ya está registrado.";
-            } else {
-                seenPassengers.add(documento);
+            // Verificar duplicados de documento
+            if (pasajero.tipoDocumento && pasajero.numeroDocumento) {
+                const docKey = `${pasajero.tipoDocumento}-${pasajero.numeroDocumento}`;
+                if (seenPassengers.has(docKey)) {
+                    duplicateCheckPassed = false;
+                    validationErrors[`numeroDocumento-${i}`] = "Este documento ya está registrado para otro pasajero.";
+                } else {
+                    seenPassengers.add(docKey);
+                }
             }
 
-            // Verificar edad (mayor de 18)
-            if (fechaNacimiento) {
-                const age = new Date().getFullYear() - fechaNacimiento.getFullYear();
+            // Verificar edad
+            if (pasajero.fechaNacimiento) {
+                const fechaNacimiento = new Date(pasajero.fechaNacimiento);
+                const today = new Date();
+                let age = today.getFullYear() - fechaNacimiento.getFullYear();
+                const m = today.getMonth() - fechaNacimiento.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < fechaNacimiento.getDate())) {
+                    age--;
+                }
                 if (age >= 18) {
                     ageCheckPassed = true;
                 }
             }
         }
 
+        // Verificar si hay al menos un adulto
         if (!ageCheckPassed) {
-            errors.general = "Debe haber al menos un pasajero mayor de edad.";
+            validationErrors.general = "Debe haber al menos un pasajero mayor de edad.";
         }
 
-        setErrors({ ...errors });
-        return duplicateCheckPassed && ageCheckPassed;
+        // Actualizar el estado de errores
+        setErrors(validationErrors);
+
+        // Retornar true solo si todas las validaciones pasan
+        return duplicateCheckPassed && ageCheckPassed && allFieldsValid && Object.keys(validationErrors).length === 0;
     };
 
-    const handleSubmit = (e) => {
+    const submitReservation = async () => {
+        setIsSubmitting(true);
+        const requestData = {
+            idVuelo: id,
+            clase: clase,
+            cantidadPasajeros: cantidad,
+            pasajeros: formData.map(pasajero => ({
+                tipoDocumento: pasajero.tipoDocumento,
+                numeroDocumento: pasajero.numeroDocumento,
+                nombre: pasajero.nombre.trim(),
+                apellido: pasajero.apellido.trim(),
+                fechaNacimiento: pasajero.fechaNacimiento,
+                telefono: pasajero.telefono.trim(),
+                correoElectronico: pasajero.correoElectronico.trim().toLowerCase(),
+                genero: pasajero.genero,
+                nombreContacto: pasajero.nombreContacto.trim(),
+                correoContacto: pasajero.correoContacto.trim().toLowerCase()  // Actualizado aquí
+            }))
+        };
+
+        try {
+            const response = await postDataWithToken("/api/completar_reserva", requestData, token);
+            setSuccess('Reserva completada con éxito');
+            
+        } catch (error) {
+            setSuccess("");
+            setError(
+                error.response?.data?.detail || 
+                error.response?.data?.message || 
+                'Ocurrió un error al procesar la reserva. Por favor, intente nuevamente.'
+            );
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setError("");
+        setSuccess("");
 
-        if (validatePassengers()) {
-            // Aquí iría la lógica para enviar los datos del formulario
-            console.log("Formulario enviado:", formData);
-        } else {
-            console.log("Errores en el formulario:", errors);
+        // Limpiar errores previos
+        setErrors({});
+
+        try {
+            const isValid = validatePassengers();
+            if (isValid) {
+                await submitReservation();
+            } else {
+                // Scroll al primer error
+                const firstError = document.querySelector('.error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        } catch (err) {
+            setError('Ocurrió un error al validar el formulario. Por favor, intente nuevamente.');
+            console.error('Error en la validación:', err);
         }
     };
-
+    
     return (
         <div className="form-container">
             <h1>Completar Información del Pasajero</h1>
+
             <form onSubmit={handleSubmit}>
                 {[...Array(cantidadPasajeros)].map((_, index) => (
                     <div key={index} className="pasajero-form">
@@ -139,28 +253,39 @@ const ReservarVuelo = () => {
                             <h2>Pasajero {index + 1}</h2>
                         </div>
 
-                        {/* Fila 1: Tipo de Documento, Número de Documento */}
                         <div className="field-group">
                             <div className="field-item">
-                                <label htmlFor={`tipo-documento-${index}`}>Tipo de Documento:</label>
-                                <select id={`tipo-documento-${index}`} name={`tipo-documento-${index}`} required>
+                                <label htmlFor={`tipoDocumento-${index}`}>Tipo de Documento:</label>
+                                <select 
+                                    id={`tipoDocumento-${index}`} 
+                                    name={`tipoDocumento-${index}`} 
+                                    value={formData[index].tipoDocumento}
+                                    onChange={handleChange}
+                                    required
+                                >
                                     <option value="">Seleccionar</option>
                                     <option value="DNI">DNI</option>
                                     <option value="Pasaporte">Pasaporte</option>
                                     <option value="Cédula">Cédula</option>
                                 </select>
+                                {errors[`tipoDocumento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`tipoDocumento-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
-                                <label htmlFor={`numero-documento-${index}`}>Número de Documento:</label>
+                                <label htmlFor={`numeroDocumento-${index}`}>Número de Documento:</label>
                                 <input 
                                     type="text" 
-                                    id={`numero-documento-${index}`} 
-                                    name={`numero-documento-${index}`} 
+                                    id={`numeroDocumento-${index}`} 
+                                    name={`numeroDocumento-${index}`} 
+                                    value={formData[index].numeroDocumento}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`numero-documento-${index}`] && <span className="error">{errors[`numero-documento-${index}`]}</span>}
+                                {errors[`numeroDocumento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`numeroDocumento-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
@@ -169,10 +294,13 @@ const ReservarVuelo = () => {
                                     type="text" 
                                     id={`nombre-${index}`} 
                                     name={`nombre-${index}`} 
+                                    value={formData[index].nombre}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`nombre-${index}`] && <span className="error">{errors[`nombre-${index}`]}</span>}
+                                {errors[`nombre-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`nombre-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
@@ -181,94 +309,142 @@ const ReservarVuelo = () => {
                                     type="text" 
                                     id={`apellido-${index}`} 
                                     name={`apellido-${index}`} 
+                                    value={formData[index].apellido}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`apellido-${index}`] && <span className="error">{errors[`apellido-${index}`]}</span>}
+                                {errors[`apellido-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`apellido-${index}`]}</span>
+                                }
                             </div>
                         </div>
 
-                        {/* Fila 2: Fecha de Nacimiento, Teléfono, Correo Electrónico, Género */}
                         <div className="field-group">
                             <div className="field-item">
-                                <label htmlFor={`fecha-nacimiento-${index}`}>Fecha de Nacimiento:</label>
-                                <input type="date" id={`fecha-nacimiento-${index}`} name={`fecha-nacimiento-${index}`} required onChange={handleChange} />
+                                <label htmlFor={`fechaNacimiento-${index}`}>Fecha de Nacimiento:</label>
+                                <input 
+                                    type="date" 
+                                    id={`fechaNacimiento-${index}`} 
+                                    name={`fechaNacimiento-${index}`} 
+                                    value={formData[index].fechaNacimiento}
+                                    onChange={handleChange}
+                                    max={new Date().toISOString().split('T')[0]}
+                                    required 
+                                />
+                                {errors[`fechaNacimiento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`fechaNacimiento-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
                                 <label htmlFor={`telefono-${index}`}>Teléfono:</label>
                                 <input 
-                                    type="number" 
+                                    type="tel" 
                                     id={`telefono-${index}`} 
                                     name={`telefono-${index}`} 
+                                    value={formData[index].telefono}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`telefono-${index}`] && <span className="error">{errors[`telefono-${index}`]}</span>}
+                                {errors[`telefono-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`telefono-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
-                                <label htmlFor={`correo-${index}`}>Correo Electrónico:</label>
+                                <label htmlFor={`correoElectronico-${index}`}>Correo Electrónico:</label>
                                 <input 
                                     type="email" 
-                                    id={`correo-${index}`} 
-                                    name={`correo-${index}`} 
+                                    id={`correoElectronico-${index}`} 
+                                    name={`correoElectronico-${index}`} 
+                                    value={formData[index].correoElectronico}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`correo-${index}`] && <span className="error">{errors[`correo-${index}`]}</span>}
+                                {errors[`correoElectronico-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`correoElectronico-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
                                 <label htmlFor={`genero-${index}`}>Género:</label>
-                                <select id={`genero-${index}`} name={`genero-${index}`} required>
+                                <select 
+                                    id={`genero-${index}`} 
+                                    name={`genero-${index}`}
+                                    value={formData[index].genero}
+                                    onChange={handleChange} 
+                                    required
+                                >
                                     <option value="">Seleccionar</option>
                                     <option value="Masculino">Masculino</option>
                                     <option value="Femenino">Femenino</option>
                                     <option value="Otro">Otro</option>
                                 </select>
+                                {errors[`genero-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`genero-${index}`]}</span>
+                                }
                             </div>
                         </div>
 
-                        {/* Fila 3: Nombre de Contacto y Teléfono del Contacto */}
+                        {/* Fila 3: Nombre de Contacto y Correo del Contacto */}
                         <div className="field-group">
                             <div className="field-item">
-                                <label htmlFor={`nombre-contacto-${index}`}>Nombre de Contacto:</label>
+                                <label htmlFor={`nombreContacto-${index}`}>Nombre de Contacto:</label>
                                 <input 
                                     type="text" 
-                                    id={`nombre-contacto-${index}`} 
-                                    name={`nombre-contacto-${index}`} 
+                                    id={`nombreContacto-${index}`} 
+                                    name={`nombreContacto-${index}`} 
+                                    value={formData[index].nombreContacto}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`nombre-contacto-${index}`] && <span className="error">{errors[`nombre-contacto-${index}`]}</span>}
+                                {errors[`nombreContacto-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`nombreContacto-${index}`]}</span>
+                                }
                             </div>
 
                             <div className="field-item">
-                                <label htmlFor={`telefono-contacto-${index}`}>Número de Teléfono del Contacto:</label>
+                                <label htmlFor={`correoContacto-${index}`}>Correo Electrónico del Contacto:</label>
                                 <input 
-                                    type="number" 
-                                    id={`telefono-contacto-${index}`} 
-                                    name={`telefono-contacto-${index}`} 
+                                    type="email" 
+                                    id={`correoContacto-${index}`} 
+                                    name={`correoContacto-${index}`} 
+                                    value={formData[index].correoContacto}
+                                    onChange={handleChange}
                                     required 
-                                    onChange={handleChange} 
                                 />
-                                {errors[`telefono-contacto-${index}`] && <span className="error">{errors[`telefono-contacto-${index}`]}</span>}
+                                {errors[`correoContacto-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`correoContacto-${index}`]}</span>
+                                }
                             </div>
                         </div>
-
                     </div>
                 ))}
                 
                 {/* Mostrar errores generales */}
-                {errors.general && <span className="error">{errors.general}</span>}
+                {errors.general && <span className="roboto-bold error-message">{errors.general}</span>}
 
                 {/* Botones para Reservar y Volver */}
                 <div className="button-container">
-                    <button type="button" className="btn volver-btn" onClick={() => navigate(-1)}>Volver</button>
-                    <button type="submit" className="btn reservar-btn">Reservar</button>                
+                    <button 
+                        type="button" 
+                        className="btn volver-btn" 
+                        onClick={() => navigate(-1)}
+                        disabled={isSubmitting}
+                    >
+                        Volver
+                    </button>
+                    <button 
+                        type="submit" 
+                        className="btn reservar-btn"
+                        disabled={isSubmitting}
+                    >
+                        {isSubmitting ? 'Procesando...' : 'Reservar'}
+                    </button>                
                 </div>               
             </form>
+            {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/'}/>)} 
+            {error && <Alertas mensaje={error} tipo="error"/>} 
         </div>
     );
 };

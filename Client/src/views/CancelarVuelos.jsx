@@ -15,30 +15,29 @@ import '../styles/CancelarVuelo.css';
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-      backgroundColor: 'var(--color5)',
-      color: theme.palette.common.white,
-      fontSize: 20,
-      fontWeight: 'bold',
+        backgroundColor: 'var(--color5)',
+        color: theme.palette.common.white,
+        fontSize: 20,
+        fontWeight: 'bold',
     },
     [`&.${tableCellClasses.body}`]: {
         backgroundColor: 'var(--color3)',
-      fontSize: 18,
+        fontSize: 18,
     },
-  }));
-  
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
+}));
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
-      backgroundColor: theme.palette.action.hover,
+        backgroundColor: theme.palette.action.hover,
     },
     // hide last border
     '&:last-child td, &:last-child th': {
-      border: 0,
+        border: 0,
     },
-  }));
-  
+}));
 
 const columns = [
-  { id: 'codigo', label: 'Codigo', minWidth: 170 },
+    { id: 'codigo', label: 'Codigo', minWidth: 170 },
   { id: 'origen', label: 'Origen', minWidth: 100 },
   { id: 'destino', label: 'Destino', minWidth: 100 },
   { id: 'fecha', label: 'Fecha', minWidth: 100 },
