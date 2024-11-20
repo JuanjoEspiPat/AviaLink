@@ -5,11 +5,12 @@ import models  # Asegúrate de importar los modelos correctamente
 db = SessionLocal()
 
 try:
-    #obtener el administrador que no tenga nada en el campo de dirección
-    admin = db.query(models.Administrador).filter(models.Administrador.direccionFacturacion == None).first()
+    # Obtener todos los tiquetes
+    tiquetes = db.query(models.Tiquetes).all()
     
-    # deshashear su contraseña
-    print(admin.contrasena)
+    # Imprimir los tiquetes
+    for tiquete in tiquetes:
+        print(tiquete.clase, tiquete.precio, tiquete.estado, tiquete.id)
     
 
 except Exception as e:
@@ -19,7 +20,7 @@ finally:
     db.close()
 '''
 
-'''import pandas as pd
+import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import models  # Asegúrate de que el módulo 'models' contiene las clases de tus tablas
@@ -39,6 +40,7 @@ clases_a_importar = [
     models.Asiento,
     models.Vuelo,
     models.Pasajero,
+    models.Tarjeta
 ]
 
 def importar_data():
@@ -57,8 +59,9 @@ def importar_data():
             print(f'Error importando {file_name}: {e}')
 
 # Ejecuta la función de importación
-importar_data()'''
+importar_data()
 
+'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -79,6 +82,7 @@ clases_a_exportar = [
     models.Asiento,
     models.Vuelo,
     models.Pasajero,
+    models.Tarjeta
     # No incluyas Tarjeta, Credito, y Debito
 ]
 
@@ -94,3 +98,4 @@ def export_data():
 
 # Ejecuta la función de exportación
 export_data()
+'''

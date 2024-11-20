@@ -1,7 +1,8 @@
 idUsuario,nombreUsuario,contrasena,tipoUsuario,nombre,apellido,dni,fechaNacimiento,lugarNacimiento,genero,correoElectronico,direccionFacturacion,foto
-1,root,$2b$12$arFufF3957MgKl9lv14gyOloJMDD0IOvMp2QIluR/Y7FI001vTfpa,Root,,,,,,,,,
-2,ADMIN1,$2b$12$eeWM/BXbSB9KNj0pKTnRn.x/Y19XUNwiGDs0mTN8U0YLTeaSavYaG,Administrador,Luis Fernando,Naranjo Jimenez,100051128.0,2004-11-22,"Colombia, Risaralda, Pereira",Masculino,admin1@example.com,"Calle 15, Cali, Valle del Cauca, Colombia",
-3,ADMIN2,$2b$12$ZiNN5olbKum6RcSa.35DY.r/N8SHUzT73aEivJj.OPRESgFEGCB.a,Administrador,,,,,,,admin2@example.com,,
-4,sebas1234,$2b$12$/d9Njom/IX.srPO7beXsyeuSCMnWFJQI30DkRV4F6lM6oSX/WTQEC,Cliente,Luis Sebastian,Conde Toro,1004756531.0,1999-04-22,"Colombia, Risaralda, Pereira",Masculino,luissebastian.conde@utp.edu.co,"Calle 15, Cali, Valle del Cauca, Colombia",
-5,anamaria91,$2b$12$NgTipMjnVfs.7Ua7OL1Q3OCc2N1J/8zCN8IUwfyrIf7F0q2zPfn72,Cliente,Ana María,Rodríguez Ruiz,12345678.0,2001-05-04,"Colombia, Risaralda, Pereira",Femenino,ana.rodriguez@example.com,"Calle 45, Bogotá, Colombia",
-6,carlosalberto1,$2b$12$yxV6RlIE6tIn2MoOLTZrq.F8I8Xwkkbjq08VvZSylseTGnqZU.cuG,Cliente,Carlos Alberto,Gómez Martínez,135790816.0,1987-08-06,"Colombia, Atlantico, Barranquilla",Masculino,carlos.gomez@example.com,"Calle 20 de Enero, Obregon, León, Guanajuato, México",
+1,root,$2b$12$GcbT3.HhlP8.NvCJdZN9l.wCnvOWVSx7ejRm0i2HBFdnDQVXFXY2e,Root,,,,,,,,,
+2,ADMIN1,$2b$12$eeWM/BXbSB9KNj0pKTnRn.x/Y19XUNwiGDs0mTN8U0YLTeaSavYaG,Administrador,Luis Fernando,Naranjo Jimenez,100051128,2004-11-22,"Colombia, Risaralda, Pereira",Masculino,admin1@example.com,"Calle 15, Cali, Valle del Cauca, Colombia",
+3,ADMIN2,$2b$12$ZiNN5olbKum6RcSa.35DY.r/N8SHUzT73aEivJj.OPRESgFEGCB.a,Administrador,Juan,Espinosa,111333,2004-01-22,"Brazil, Rio de Janeiro, Rio de Janeiro",Masculino,admin2@example.com,"California, EE. UU.",http://res.cloudinary.com/djwcsook3/image/upload/v1730258583/wqklylnaos9tpgelplux.webp
+4,sebas1234,$2b$12$/d9Njom/IX.srPO7beXsyeuSCMnWFJQI30DkRV4F6lM6oSX/WTQEC,Cliente,Luis Sebastian,Conde Toro,1004756531,1999-04-22,"Colombia, Risaralda, Pereira",Masculino,correo@gmail.com,"Calle 15, Cali, Valle del Cauca, Colombia",
+5,anamaria91,$2b$12$NgTipMjnVfs.7Ua7OL1Q3OCc2N1J/8zCN8IUwfyrIf7F0q2zPfn72,Cliente,Ana María,Rodríguez Ruiz,12345678,2001-05-04,"Colombia, Risaralda, Pereira",Femenino,ana.rodriguez@example.com,"Calle 45, Bogotá, Colombia",
+6,carlosalberto1,$2b$12$yxV6RlIE6tIn2MoOLTZrq.F8I8Xwkkbjq08VvZSylseTGnqZU.cuG,Cliente,Carlos Alberto,Gómez Martínez,135790816,1987-08-06,"Colombia, Atlantico, Barranquilla",Masculino,carlos.gomez@example.com,"Calle 20 de Enero, Obregon, León, Guanajuato, México",
+7,ADMIN5,$2b$12$9REHH.mqyw0ZV43AEHb1iurrlY0YRbJWM.vbGCiDZk8656Hrs6W5u,Administrador,,,1004756532,,,,luissebastian.conde@utp.edu.co,,

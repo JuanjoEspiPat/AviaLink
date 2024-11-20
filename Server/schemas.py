@@ -205,3 +205,20 @@ class Reserva(BaseModel):
     numeroMaletas: int
     vuelo_id: str
     usuario_id: int
+
+class AgregarMaleta(BaseModel):
+    tipo1: int
+    cantidad1: int
+    tipo2: int
+    cantidad2: int
+    id_tiquete: int
+
+class EditarMaleta(BaseModel):
+    tipo1: Optional[int]
+    cantidad1: Optional[int]
+    tipo2: Optional[int]
+    cantidad2: Optional[int]
+    id_tiquete: int
+
+class EliminarMaleta(BaseModel):
+    id_tiquete: int

@@ -560,6 +560,49 @@ def mis_reservas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_u
                  db: Session = Depends(_services.get_db)):
     return _services.mis_reservas(usuario_actual, db)
 
+# Ruta para agregar maletas
+@app.post("/api/agregar_maleta")
+def agregar_maleta(datos: _schemas.AgregarMaleta,
+                   db: Session = Depends(_services.get_db)):
+    if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2: 
+        raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
+    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
+        raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
+    if datos.cantidad1 > 2 or datos.cantidad2 > 2:
+        raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
+
+    return _services.agregar_maleta(datos, db)
+
+# Ruta para editar maletas
+@app.put("/api/editar_maleta")
+def editar_maleta(datos: _schemas.EditarMaleta,
+                  db: Session = Depends(_services.get_db)):
+    if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2:
+        raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
+    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
+        raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
+    if datos.cantidad1 > 2 or datos.cantidad2 > 2:
+        raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
+
+    return _services.editar_maleta(datos, db)
+
+# Ruta para eliminar maletas
+@app.delete("/api/eliminar_maleta")
+def eliminar_maleta(datos: _schemas.EliminarMaleta,
+                    db: Session = Depends(_services.get_db)):
+    return _services.eliminar_maleta(datos, db)
+
+# Lista de maletas 
+@app.get("/api/maletas")
+def maletas(id_tiquete: int, db: Session = Depends(_services.get_db)):
+    return _services.maletas(id_tiquete, db)
+
+# Lista de tiquetes para un usuario
+@app.get("/api/tiquetes_usuario")
+def tiquetes_usuario(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.obtener_tiquetes(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

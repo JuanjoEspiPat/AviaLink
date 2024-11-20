@@ -824,12 +824,6 @@ def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.Us
     pasajeros = datos.pasajeros
     if len(pasajeros) != datos.numAsientos:
         raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
-    
-    
-    # Obtener datos de los pasajeros
-    pasajeros = datos.pasajeros
-    if len(pasajeros) != datos.numAsientos:
-        raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de asientos")
 
     if datos.tipoOperacion == "Reservar":
         for pasajero in pasajeros:
@@ -1180,3 +1174,254 @@ def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Sessio
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     reservas = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario.idUsuario).all()
     return reservas
+
+# Agregar maletas 
+def agregar_maleta(
+    datos: _schemas.AgregarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Contar maletas existentes por tipo
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Contar maletas existentes por tipo
+    conteo_maletas = {
+        1: len([m for m in maletas_existentes if m.tipo == 1]),
+        2: len([m for m in maletas_existentes if m.tipo == 2])
+    }
+    
+    # Verificar límites para tipo 1
+    if datos.cantidad1 > 0:
+        if conteo_maletas[1] + datos.cantidad1 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 1"
+            )
+
+    # Verificar límites para tipo 2
+    if datos.cantidad2 > 0:
+        if conteo_maletas[2] + datos.cantidad2 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 2"
+            )
+
+    # Crear maletas de tipo 1
+    maletas_tipo1 = []
+    total1 = 0
+    for _ in range(datos.cantidad1):
+        precio_clase = 20000
+        total1 += precio_clase
+        nueva_maleta = _models.Maleta(
+            peso=10, # De mano
+            tipo=1,
+            precio=precio_clase,
+            tiquete_id=tiquete.id
+        )
+        maletas_tipo1.append(nueva_maleta)
+    
+    tiquete.precio += total1
+
+    # Crear maletas de tipo 2
+    maletas_tipo2 = []
+    total2 = 0
+    for _ in range(datos.cantidad2):
+        if tiquete.clase == "PrimeraClase":
+            precio_clase = 80000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=32, # De bodega premium
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+            maletas_tipo2.append(nueva_maleta)
+        else:
+            precio_clase = 40000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=23, # De bodega estándar
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+            maletas_tipo2.append(nueva_maleta)
+    
+    tiquete.precio += total2
+
+    # Preparar todas las maletas para agregar
+    maletas_to_add = maletas_tipo1 + maletas_tipo2
+    
+    # Agregar todas las maletas
+    if maletas_to_add:
+        db.add_all(maletas_to_add)
+        db.commit()
+        
+        # Refrescar para obtener los IDs
+        for maleta in maletas_to_add:
+            db.refresh(maleta)
+    
+    return {
+        "maletas_tipo1": maletas_tipo1,
+        "maletas_tipo2": maletas_tipo2
+    }
+
+
+# Editar maletas
+def editar_maleta(
+    datos: _schemas.EditarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Buscar maletas existentes para este tiquete
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Contar maletas existentes por tipo
+    conteo_maletas = {
+        1: len([m for m in maletas_existentes if m.tipo == 1]),
+        2: len([m for m in maletas_existentes if m.tipo == 2])
+    }
+    
+    # Verificar límites para tipo 1
+    if datos.cantidad1 > 0:
+        if conteo_maletas[1] + datos.cantidad1 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 1"
+            )
+
+    # Verificar límites para tipo 2
+    if datos.cantidad2 > 0:
+        if conteo_maletas[2] + datos.cantidad2 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 2"
+            )
+
+    # Eliminar maletas existentes del tiquete
+    db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).delete()
+    
+    # Crear maletas de tipo 1
+    maletas_tipo1 = []
+    total1 = 0
+    for _ in range(datos.cantidad1):
+        precio_clase = 20000
+        total1 += precio_clase
+        nueva_maleta = _models.Maleta(
+            peso=10,
+            tipo=1,
+            precio=precio_clase,
+            tiquete_id=tiquete.id
+        )
+        maletas_tipo1.append(nueva_maleta)
+
+    tiquete.precio += total1
+
+    # Crear maletas de tipo 2
+    maletas_tipo2 = []
+    total2 = 0
+    for _ in range(datos.cantidad2):
+        if tiquete.clase == "PrimeraClase":
+            precio_clase = 80000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=32,
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+        else:
+            precio_clase = 40000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=23,
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+        maletas_tipo2.append(nueva_maleta)
+
+    tiquete.precio += total2
+
+    # Preparar todas las maletas para agregar
+    maletas_to_add = maletas_tipo1 + maletas_tipo2
+    
+    # Agregar todas las maletas
+    if maletas_to_add:
+        db.add_all(maletas_to_add)
+        db.commit()
+        
+        # Refrescar para obtener los IDs
+        for maleta in maletas_to_add:
+            db.refresh(maleta)
+    
+    return {
+        "maletas_tipo1": maletas_tipo1,
+        "maletas_tipo2": maletas_tipo2
+    }
+    
+def eliminar_maleta(
+    datos: _schemas.EliminarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Buscar maletas existentes para este tiquete
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Si no hay maletas, no hay nada que eliminar
+    if not maletas_existentes:
+        raise HTTPException(status_code=400, detail="No hay maletas para eliminar")
+
+    # Calcular el precio total de las maletas a eliminar
+    total_eliminado = sum(maleta.precio for maleta in maletas_existentes)
+
+    # Actualizar precio del tiquete
+    tiquete.precio -= total_eliminado
+
+    # Eliminar todas las maletas del tiquete
+    db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).delete()
+    
+    db.commit()
+    
+    return {
+        "maletas_eliminadas": len(maletas_existentes),
+        "precio_eliminado": total_eliminado
+    }
+
+# Obtener lista de maletas para un tiquete
+def maletas(id_tiquete: int, db: Session = Depends(get_db)):
+    maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == id_tiquete).all()
+    return maletas
+
+# Obtener los tiquetes asociados a un usuario
+def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
+    return tiquetes
+

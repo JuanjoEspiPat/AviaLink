@@ -91,7 +91,7 @@ class Tiquetes(_database.Base):
     precio = _sql.Column(_sql.Float)
     fecha = _sql.Column(_sql.Date)
     estado = _sql.Column(_sql.String) #Reserva o Compra
-    numeroMaletas = _sql.Column(_sql.Integer) # Número de maletas permitidas
+    maletas = relationship("Maleta", back_populates="tiquete", cascade="all, delete-orphan")
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
     vuelo = relationship("Vuelo", back_populates="tiquetes")
     asiento_id = _sql.Column(_sql.String, _sql.ForeignKey('Asiento.id'))
@@ -167,3 +167,13 @@ class Pasajero(_database.Base):
     correoContacto = _sql.Column(_sql.String)
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
     vuelo = relationship("Vuelo", back_populates="pasajeros")
+
+# Clase para las maletas
+class Maleta(_database.Base):
+    __tablename__ = "Maleta"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    peso = _sql.Column(_sql.Float)
+    tipo = _sql.Column(_sql.Integer)
+    precio = _sql.Column(_sql.Float)
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))
+    tiquete = relationship("Tiquetes", back_populates="maletas") 
