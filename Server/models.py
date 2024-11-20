@@ -16,6 +16,7 @@ class UsuarioGeneral(_database.Base):
     __mapper_args__ = {'polymorphic_on': tipoUsuario}
 
     tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
+    pasajeros = relationship("Pasajero", back_populates="usuario", cascade="all, delete-orphan")  # Relación con pasajeros
 
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
@@ -167,3 +168,5 @@ class Pasajero(_database.Base):
     correoContacto = _sql.Column(_sql.String)
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
     vuelo = relationship("Vuelo", back_populates="pasajeros")
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
+    usuario = relationship("UsuarioGeneral", back_populates="pasajeros")  # Relación inversa con Usuario

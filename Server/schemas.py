@@ -171,7 +171,6 @@ class SeleccionarTiquete(BaseModel):
     numAsientos: int
     tipoClase: str  # ClaseEconomica o PrimeraClase
     tipoOperacion: str  # Comprar o Reservar
-    pasajeros: List[PasajeroReserva]
 
 class TiqueteCarrito(BaseModel):
     numeroAsiento: str
@@ -197,11 +196,14 @@ class EditarReserva(BaseModel):
 
 class Reserva(BaseModel):
     id: int
-    numeroAsiento: str
+    numeroAsiento: Optional[str] = None
     clase: str
-    precio: float
+    precio: Optional[float] = None
     fecha: date
     estado: str
     numeroMaletas: int
     vuelo_id: str
     usuario_id: int
+
+    class Config:
+        orm_mode = True

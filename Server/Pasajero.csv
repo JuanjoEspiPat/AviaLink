@@ -1,1 +1,9 @@
-id,tipoDocumento,numeroDocumento,nombre,apellido,fechaNacimiento,telefono,correoElectronico,genero,nombreContacto,correoContacto,vuelo_id
+id,tipoDocumento,numeroDocumento,nombre,apellido,fechaNacimiento,telefono,correoElectronico,genero,nombreContacto,correoContacto,vuelo_id,usuario_id
+1,string,1,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+2,string,2,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+3,string,3,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+4,string,4,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+5,string,5,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+6,string,6,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+7,string,7,string,string,2024-11-20,string,string,string,string,string,32FIYH,
+8,string,8,string,string,2024-11-20,string,string,string,string,string,32FIYH,
