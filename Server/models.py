@@ -170,3 +170,13 @@ class Pasajero(_database.Base):
     vuelo = relationship("Vuelo", back_populates="pasajeros")
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
     usuario = relationship("UsuarioGeneral", back_populates="pasajeros")  # Relación inversa con Usuario
+
+# Clase para las maletas
+class Maleta(_database.Base):
+    __tablename__ = "Maleta"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    peso = _sql.Column(_sql.Float)
+    tipo = _sql.Column(_sql.Integer)
+    precio = _sql.Column(_sql.Float)
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))
+    tiquete = relationship("Tiquetes", back_populates="maletas") 
