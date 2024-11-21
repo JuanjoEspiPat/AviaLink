@@ -90,7 +90,6 @@ function ResponsiveAppBar() {
         setPages2([
           { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
           { title: 'Historial de compras', link: '/historial', icon: 'icons/history.svg' },
-          { title: 'Mis maletas', link: '/maletas', icon: 'icons/suitcase.svg' },
           { title: 'Métodos de Pago', link: '/metodos_pago', icon: 'icons/credit-card.svg' },
           { title: 'Cerrar Sesión', link: '/logout', icon: 'icons/logout.svg' },
         ]);
@@ -276,9 +275,41 @@ function ResponsiveAppBar() {
             ): null }
           </Box>
           
-          <Box sx={{ flexGrow: 0, display: tipoUsuario === null || tipoUsuario === 'Root' ? { xs: 'flex', md: 'none' } : 'flex' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            {/* Agregar el botón del carrito */}
+            <Tooltip title="Carrito de compras">
+              <IconButton 
+                component={NavLink} 
+                to="/carrito"
+                sx={{ 
+                  margin:'0',
+                  padding: '10px 10px 10px 7px',
+                  borderRadius: '10px',
+                  color: 'white',
+                  '&:hover': { 
+                    backgroundColor: '#820606',
+                  },
+
+                }}
+              >
+                <img src="icons/shop.svg" alt="Carrito" style={{ width: '32px', height: '32px' }} />
+              </IconButton>
+            </Tooltip>
+
+            {/* Mantener el menú de usuario existente */}
             <Tooltip title="Abrir Ajustes">
-              <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+              <IconButton 
+                onClick={handleOpenUserMenu}
+                sx={{ 
+                  margin:'0',
+                  padding: '6px 9px 8px 7px',
+                  borderRadius: '10px',
+                  color: 'white',
+                  '&:hover': { 
+                    backgroundColor: '#820606',
+                  },
+                }}
+              >
                 <Avatar alt="user" src="icons/user_white.svg" />
               </IconButton>
             </Tooltip>
