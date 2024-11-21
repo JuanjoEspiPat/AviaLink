@@ -901,6 +901,9 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 # Agregar tiquetes al carrito
 def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
+    if datos.num_pasajeros < 1 or datos.num_pasajeros > 5:
+        raise HTTPException(status_code=400, detail="El número de pasajeros debe ser entre 1 y 5")
+
     if datos.clase not in ["ClaseEconomica", "PrimeraClase"]:
         raise HTTPException(status_code=400, detail="La clase debe ser 'ClaseEconomica' o 'PrimeraClase'")
 
@@ -1644,14 +1647,50 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
     finally:
         servidor.quit()  # Cerrar la conexión
 
-
+# Obtener tiquetes comprados
 def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                       db: Session = Depends(get_db)):
     tiquetes_comprados = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
                                                             _models.Tiquetes.estado == "Comprado").all()
     return tiquetes_comprados
 
+# Obtener vuelos en carrito
+def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                   db: Session = Depends(get_db)):
+    tiquetes_carrito = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                         _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes_carrito:
+        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
 
+    vuelos_carrito = []
+    for tiquete in tiquetes_carrito:
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+        if vuelo not in vuelos_carrito:
+            vuelos_carrito.append(vuelo)
+    
+    return vuelos_carrito
+
+# Verificar si un usuario tiene información completa (Reservó un vuelo)
+def verificar_informacion_completa(id_vuelo: str,
+                                   usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                                   db: Session = Depends(get_db)):
+    
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.vuelo_id == id_vuelo).all()
+    
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
+    
+    completa_info = False
+    for tiquete in tiquetes:
+        if tiquete.asiento_id != None and tiquete.numeroAsiento != None and tiquete.pasajero_id != None:
+            completa_info = True
+            break 
+        else:
+            completa_info = False
+    
+    return completa_info
 
 
 #--------------------------------------------------------------------------------------------------------------------
