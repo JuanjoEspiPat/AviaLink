@@ -1471,7 +1471,7 @@ def maletas(id_tiquete: int, db: Session = Depends(get_db)):
     return maletas
 
 # Obtener los tiquetes asociados a un usuario
-def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
+def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     return tiquetes
 
@@ -1605,6 +1605,13 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
         servidor.quit()  # Cerrar la conexión
 
 
+def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                      db: Session = Depends(get_db)):
+    tiquetes_comprados = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                            _models.Tiquetes.estado == "Comprado").all()
+    return tiquetes_comprados
+
+
 
 
 #--------------------------------------------------------------------------------------------------------------------
@@ -1699,3 +1706,5 @@ class GeneradorTiquete:
                     font=fuente_normal, fill=self.color_texto)
 
         return imagen
+    
+    
