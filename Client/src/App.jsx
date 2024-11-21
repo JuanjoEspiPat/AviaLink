@@ -33,6 +33,7 @@ import ReservarVuelo from './views/ReservarVuelo';
 import MisReservas from './views/MisReservas';
 import AgregarMaletas from './views/AgregarMaletas';
 import CambioSilla from './views/CambioSilla';
+import CarritoCompras from './views/CarritoCompras';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -176,6 +177,7 @@ function App() {
             } />}/>
         <Route path='/agregar_maletas' element={<AgregarMaletas />}/>
         <Route path='/cambio_silla' element={<CambioSilla />}/>
+        <Route path='/carrito' element={<CarritoCompras/>}/>
       </Routes>
     </>
   )
