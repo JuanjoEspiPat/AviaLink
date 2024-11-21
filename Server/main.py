@@ -627,6 +627,19 @@ def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(_services.
                       db: Session = Depends(_services.get_db)):
     return _services.historial_compras(usuario_actual, db)
 
+# Obtener los vuelos en el carrito de un usuario
+@app.get("/api/vuelos_carrito")
+def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                   db: Session = Depends(_services.get_db)):
+    return _services.vuelos_carrito(usuario_actual, db)
+
+# Ver que vuelos en el carrito tienen completa la información de reserva
+@app.get("/api/verificar_informacion_completa")
+def verificar_informacion_completa(id_vuelo: str, 
+                                   usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                                   db: Session = Depends(_services.get_db)):
+    return _services.verificar_informacion_completa(id_vuelo, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
