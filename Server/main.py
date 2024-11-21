@@ -614,6 +614,12 @@ def comprar_todo_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_servic
                      db: Session = Depends(_services.get_db)):
     return _services.comprar_todo_carrito(usuario_actual, db)
 
+#Ruta para obtener el historial de compras de un usuario
+@app.get("/api/historial_compras")
+def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.historial_compras(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
