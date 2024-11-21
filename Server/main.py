@@ -603,6 +603,17 @@ def tiquetes_usuario(usuario_actual: _schemas.UsuarioLogin = Depends(_services.g
                       db: Session = Depends(_services.get_db)):
     return _services.obtener_tiquetes(usuario_actual, db)
 
+# Lista de tiquetes para un vuelo
+@app.get("/api/tiquetes_vuelo")
+def tiquetes_usuario_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin, db: Session):
+    return _services.obtener_tiquetes_vuelo(id_vuelo, usuario, db)
+
+# Ruta para comprar todos los vuelos del carrito
+@app.post("/api/comprar_tiquetes")
+def comprar_todo_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.comprar_todo_carrito(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

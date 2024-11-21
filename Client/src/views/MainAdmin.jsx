@@ -3,10 +3,12 @@ import { UserContext } from "../context/UserContext";
 import RegistroAdmin from "./RegistroAdmin";
 import { fetchData } from "../services/Api";
 import { useNavigate } from "react-router-dom";
+import { LinearProgress } from "@mui/material";
 
 const MainAdmin = () => {
     const { tipoUsuario, userData, updateUserData} = useContext(UserContext);
     const [registroCompleto, setRegistroCompleto] = useState(true);
+    const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
     useEffect(() => {
         const verificarRegistroCompleto = async () => {
@@ -25,6 +27,21 @@ const MainAdmin = () => {
         updateUserData();
     }, [registroCompleto]);
 
+    useEffect(() => {
+        const fetchToken = async () => {
+          setTimeout(() => {
+            setLoading(false);
+          }, 50);
+        };
+    
+        fetchToken();
+    }, []);
+
+
+    if (loading) {
+        return <LinearProgress />
+    }
+    
     return (
         <section>
             {

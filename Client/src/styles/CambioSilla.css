@@ -1,0 +1,13 @@
+.section-cambio-silla{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;  
+    background-image:url(/img/avion.png);
+    background-size: cover;
+    background-position: 0px -235px;
+    background-repeat: no-repeat;
+    background-size: 100% 140%;
+    width: 100%;
+    height: 100vh;
+}
