@@ -1688,7 +1688,7 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
         print('Correo enviado exitosamente!')
 
     except Exception as e:
-        print(f'Error al enviar el correo: {e}')
+        print(f'Error al  enviar el correo: {e}')
 
     finally:
         servidor.quit()  # Cerrar la conexión
