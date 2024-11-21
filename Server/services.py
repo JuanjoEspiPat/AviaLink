@@ -1199,7 +1199,7 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     for reserva in reservas:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
         reservas_info.append({
-            "ideserva": reserva.id,
+            "IdReserva": reserva.id,
             "fecha_creacion": reserva.fecha_creacion,
             "vuelo": {
                 "id": vuelo.id,
