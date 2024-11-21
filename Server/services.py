@@ -901,6 +901,9 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 # Agregar tiquetes al carrito
 def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
+    if datos.num_pasajeros < 1 or datos.num_pasajeros > 5:
+        raise HTTPException(status_code=400, detail="El número de pasajeros debe ser entre 1 y 5")
+
     if datos.clase not in ["ClaseEconomica", "PrimeraClase"]:
         raise HTTPException(status_code=400, detail="La clase debe ser 'ClaseEconomica' o 'PrimeraClase'")
 
