@@ -534,6 +534,13 @@ def agregar_a_carrito(datos: _schemas.AgregarACarrito,
                       db: Session = Depends(_services.get_db)):
     return _services.agregar_a_carrito(datos, usuario_actual, db)
 
+# Ruta para eliminar tiquetes del carrito de compras
+@app.delete("/api/eliminar_carrito")
+def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, 
+                         usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                         db: Session = Depends(_services.get_db)):
+    return _services.eliminar_del_carrito(datos, usuario_actual, db)
+
 # Ruta para ver el carrito de compras
 @app.get("/api/ver_carrito")
 def ver_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
@@ -602,6 +609,23 @@ def maletas(id_tiquete: int, db: Session = Depends(_services.get_db)):
 def tiquetes_usuario(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                       db: Session = Depends(_services.get_db)):
     return _services.obtener_tiquetes(usuario_actual, db)
+
+# Lista de tiquetes para un vuelo
+@app.get("/api/tiquetes_vuelo")
+def tiquetes_usuario_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.obtener_tiquetes_vuelo(id_vuelo, usuario, db)
+
+# Ruta para comprar todos los vuelos del carrito
+@app.post("/api/comprar_tiquetes")
+def comprar_todo_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                     db: Session = Depends(_services.get_db)):
+    return _services.comprar_todo_carrito(usuario_actual, db)
+
+#Ruta para obtener el historial de compras de un usuario
+@app.get("/api/historial_compras")
+def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                      db: Session = Depends(_services.get_db)):
+    return _services.historial_compras(usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

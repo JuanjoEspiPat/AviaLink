@@ -90,8 +90,8 @@ class Tiquetes(_database.Base):
     numeroAsiento = _sql.Column(_sql.String)
     clase = _sql.Column(_sql.String)
     precio = _sql.Column(_sql.Float)
-    fecha = _sql.Column(_sql.Date)
-    estado = _sql.Column(_sql.String) #Reserva o Compra
+    fecha = _sql.Column(_sql.Date) #Fecha de creación
+    estado = _sql.Column(_sql.String) #Reservado o Comprado
     maletas = relationship("Maleta", back_populates="tiquete", cascade="all, delete-orphan")
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
     vuelo = relationship("Vuelo", back_populates="tiquetes")
@@ -99,6 +99,12 @@ class Tiquetes(_database.Base):
     asiento = relationship("Asiento", back_populates="tiquetes")
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
     usuario = relationship("UsuarioGeneral", back_populates="tiquetes")
+    pasajero_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Pasajero.id'), unique=True)
+    pasajero = relationship('Pasajero', 
+                            back_populates='tiquete', 
+                            uselist=False, 
+                            foreign_keys=[pasajero_id],
+                            primaryjoin="Tiquetes.pasajero_id == Pasajero.id")
     __mapper_args__ = {'polymorphic_on': estado}
     
 # Clase para las reservas (hereda de Tiquetes)
@@ -171,6 +177,12 @@ class Pasajero(_database.Base):
     vuelo = relationship("Vuelo", back_populates="pasajeros")
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
     usuario = relationship("UsuarioGeneral", back_populates="pasajeros")  # Relación inversa con Usuario
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'), unique=True)
+    tiquete = relationship('Tiquetes', 
+                           back_populates='pasajero', 
+                           uselist=False, 
+                           foreign_keys="[Tiquetes.pasajero_id]",
+                           primaryjoin="Pasajero.id == Tiquetes.pasajero_id")
 
 # Clase para las maletas
 class Maleta(_database.Base):

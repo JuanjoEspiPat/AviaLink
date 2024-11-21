@@ -1,25 +1,28 @@
-'''from database import SessionLocal  # Importa tu sesión de base de datos
+from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
+import services
 
 # Crear una instancia de la sesión
 db = SessionLocal()
 
 try:
-    # Obtener todos los tiquetes
+    #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
+    # Consultar todos los tiquetes para un usuario
     tiquetes = db.query(models.Tiquetes).all()
-    
-    # Imprimir los tiquetes
     for tiquete in tiquetes:
-        print(tiquete.clase, tiquete.precio, tiquete.estado, tiquete.id)
-    
+        print(tiquete.id, tiquete.asiento_id, tiquete.clase, tiquete.precio, tiquete.fecha, tiquete.estado, tiquete.pasajero_id, tiquete.usuario_id, tiquete.vuelo_id)
 
+    # Eliminar todos los tiquetes
+    #db.query(models.Tiquetes).delete()
+    #db.commit()
 except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
     db.close()
-'''
 
+
+'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -60,6 +63,8 @@ def importar_data():
 
 # Ejecuta la función de importación
 importar_data()
+'''
+
 '''
 import pandas as pd
 from sqlalchemy import create_engine

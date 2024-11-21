@@ -178,14 +178,19 @@ class SeleccionarTiquete(BaseModel):
     tipoOperacion: str  # Comprar o Reservar
 
 class TiqueteCarrito(BaseModel):
-    numeroAsiento: str
     clase: str
     precio: float
     fecha: date
     vuelo_id: str
+    num_pasajeros: int
 
 class AgregarACarrito(BaseModel):
-    tiquetes: List[TiqueteCarrito]
+    clase: str
+    vuelo_id: str
+    num_pasajeros: int
+
+class EliminarDelCarrito(BaseModel):
+    vuelo_id: str
 
 class EditarReserva(BaseModel):
     tipoDocumento: Optional[str]
