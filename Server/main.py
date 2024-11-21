@@ -555,7 +555,7 @@ def eliminar_reserva(id_reserva: int,
     return _services.eliminar_reserva(id_reserva, usuario_actual, db)
 
 # Ruta para ver todas las reservas realizadas
-@app.get("/api/mis_reservas", response_model=List[_schemas.Reserva])
+@app.get("/api/mis_reservas")
 def mis_reservas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                  db: Session = Depends(_services.get_db)):
     return _services.mis_reservas(usuario_actual, db)
