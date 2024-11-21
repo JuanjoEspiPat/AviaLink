@@ -36,7 +36,7 @@ const MisReservas = () => {
             ) : (
                 reservas.map((reserva) => (
                     <VueloCardReservas
-                        key={reserva.id}
+                        key={reserva.id_reserva} 
                         reserva={reserva}
                     />
                 ))
