@@ -946,14 +946,14 @@ def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.Usuario
     return {"detail": "Vuelo agregado al carrito correctamente"}
 
 # Eliminar tiquetes del carrito
-def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, usuario: _schemas.UsuarioLogin, db: Session):
-    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.vuelo_id).first()
+def eliminar_del_carrito(vuelo_id: str, clase: str, usuario: _schemas.UsuarioLogin, db: Session):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == vuelo_id).first()
 
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
     
     tiquetes = db.query(_models.Tiquetes).filter(
-        _models.Tiquetes.vuelo_id == datos.vuelo_id,
+        _models.Tiquetes.vuelo_id == vuelo_id,
         _models.Tiquetes.usuario_id == usuario.idUsuario,
         _models.Tiquetes.estado == "EnCarrito"
     ).all()
@@ -962,7 +962,8 @@ def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, usuario: _schemas.U
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes en el carrito para este vuelo")
 
     for tiquete in tiquetes:
-        db.delete(tiquete)
+        if tiquete.clase == clase:
+            db.delete(tiquete)
     
     db.commit()
     return {"detail": "Tiquetes eliminados del carrito correctamente"}
