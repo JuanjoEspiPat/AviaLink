@@ -25,6 +25,7 @@ from geopy.geocoders import Nominatim
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 from fastapi import HTTPException
 import datetime as _dt
+from email.mime.image import MIMEImage
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -1462,3 +1463,227 @@ def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     return tiquetes
 
+# Obtener los tiquetes asociados a un usuario para un vuelo
+def obtener_tiquetes_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.vuelo_id == id_vuelo).all()
+    return tiquetes
+
+# Comprar tiquetes
+def comprar_todo_carrito(usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.estado == "EnCarrito").all()
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
+    
+    for tiquete in tiquetes:
+        tiquete.estado = "Comprado"
+
+    generacion_tiquetes(usuario, tiquetes, db)
+    
+    db.commit()
+    return {"detail": "Tiquetes comprados correctamente"}
+
+# Generar tiquetes
+def generacion_tiquetes(usuario, tiquetes, db):
+    generador = GeneradorTiquete()
+
+    imagenes_cliente = []
+    for tiquete in tiquetes:
+        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.clase == tiquete.clase, _models.Asiento.vuelo_id == tiquete.vuelo_id, _models.Asiento.estado == "Disponible").all()
+        if not asientos_disponibles:
+            raise HTTPException(status_code=404, detail="No hay asientos disponibles")
+        
+        # Escoger un asiento aleatorio
+        asiento = random.choice(asientos_disponibles)
+        asiento.estado = "Comprado"
+        asiento.cliente_id = tiquete.usuario_id
+        tiquete.asiento_id = asiento.id
+
+        #Numero de asiento
+        numero_asiento = asiento.id.split("-")[1]
+        tiquete.numeroAsiento = numero_asiento
+
+        pasajero = db.query(_models.Pasajero).filter(
+            _models.Pasajero.usuario_id == usuario.idUsuario,
+            _models.Pasajero.vuelo_id == tiquete.vuelo_id,
+            _models.Pasajero.tiquete_id == None  # Buscar pasajero sin tiquete asignado
+        ).first()
+
+        if pasajero:
+            # Asignar el tiquete al pasajero
+            pasajero.tiquete_id = tiquete.id
+
+            vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+
+            # Datos para el tiquete
+            datos_tiquete = {
+                'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
+                'numero_vuelo': pasajero.vuelo_id,
+                'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
+                'destino': vuelo.ciudadDestino,
+                'fecha': vuelo.fecha,
+                'hora': vuelo.hora,
+                'asiento': numero_asiento,
+                'clase': tiquete.clase,
+                'puerta': '12',
+                'hora_embarque': '2 horas antes del vuelo',
+                'numero_tiquete': tiquete.id
+            }
+
+            # Crear imagen del tiquete
+            imagenes = []
+            imagen_tiquete = generador.crear_tiquete(datos_tiquete)
+            imagenes.append(imagen_tiquete)
+            imagenes_cliente.append(imagen_tiquete)
+
+            enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
+    
+    cliente = db.query(_models.Cliente).filter(_models.Cliente.idUsuario == usuario.idUsuario).first()
+    enviar_correo_imagenes(cliente.correoElectronico, "Tiquetes aéreos Avialink", "Adjunto encontrará sus tiquetes aéreos", imagenes_cliente)
+
+
+
+# Enviar correo con imagenes
+def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str, imagenes: list = None):
+    """
+    Envía un correo electrónico con soporte opcional para imágenes.
+    
+    :param destinatario: Dirección de correo del destinatario
+    :param subject: Asunto del correo
+    :param cuerpo_mensaje: Cuerpo del mensaje de texto
+    :param imagenes: Lista opcional de rutas de archivos de imagen
+    """
+    smtp_server = 'smtp.gmail.com'
+    smtp_port = 587
+    sender_email = 'soporte.avialink@gmail.com'
+    sender_password = 'ashh vuls mops fxgf'
+
+    # Crear el mensaje
+    mensaje = MIMEMultipart()
+    mensaje['From'] = sender_email
+    mensaje['To'] = destinatario  
+    mensaje['Subject'] = subject
+
+    # Agregar cuerpo del mensaje
+    mensaje.attach(MIMEText(cuerpo_mensaje, 'plain'))
+
+    # Agregar imágenes si se proporcionan
+    if imagenes:
+        for ruta_imagen in imagenes:
+            try:
+                with open(ruta_imagen, 'rb') as archivo_imagen:
+                    img = MIMEImage(archivo_imagen.read(), name=os.path.basename(ruta_imagen))
+                    mensaje.attach(img)
+            except Exception as e:
+                print(f'Error al adjuntar imagen {ruta_imagen}: {e}')
+
+    try:
+        # Conectar al servidor SMTP
+        servidor = smtplib.SMTP(smtp_server, smtp_port)
+        servidor.starttls()  # Iniciar la conexión segura
+        servidor.login(sender_email, sender_password)  # Iniciar sesión
+
+        # Enviar el correo
+        servidor.send_message(mensaje)
+        print('Correo enviado exitosamente!')
+
+    except Exception as e:
+        print(f'Error al enviar el correo: {e}')
+
+    finally:
+        servidor.quit()  # Cerrar la conexión
+
+
+
+
+#--------------------------------------------------------------------------------------------------------------------
+from PIL import Image, ImageDraw, ImageFont
+import os
+
+class GeneradorTiquete:
+    _instancia = None  # Atributo de clase para almacenar la instancia
+
+    def __new__(cls, *args, **kwargs):
+        if cls._instancia is None:
+            cls._instancia = super().__new__(cls)
+        return cls._instancia
+
+    def __init__(self):
+        self.ancho = 1000
+        self.alto = 500
+        self.color_fondo = (255, 255, 255)  # Blanco
+        self.color_texto = (0, 0, 0)        # Negro
+        self.color_header = (239, 35, 60)   # Rojo
+        
+    def crear_tiquete(self, datos_tiquete, nombre_archivo="tiquete.png"):
+        """
+        Crea una imagen de un tiquete aéreo
+        
+        Args:
+            datos_tiquete (dict): Diccionario con los datos del tiquete
+            nombre_archivo (str): Nombre del archivo de imagen a generar
+        """
+        # Crear imagen en blanco
+        imagen = Image.new('RGB', (self.ancho, self.alto), self.color_fondo)
+        dibujo = ImageDraw.Draw(imagen)
+        
+        # Intentar cargar fuentes, si no están disponibles usar default
+        try:
+            fuente_titulo = ImageFont.truetype("arial.ttf", 36)
+            fuente_normal = ImageFont.truetype("arial.ttf", 20)
+            fuente_pequena = ImageFont.truetype("arial.ttf", 16)
+        except:
+            # Si no encuentra las fuentes, usar default
+            fuente_titulo = ImageFont.load_default()
+            fuente_normal = ImageFont.load_default()
+            fuente_pequena = ImageFont.load_default()
+
+        # Dibujar header
+        dibujo.rectangle([0, 0, self.ancho, 80], fill=self.color_header)
+        dibujo.text((20, 20), "TIQUETE AÉREO - AEROLÍNEAS AVIALINK", font=fuente_titulo, fill=(255, 255, 255))
+
+        # Información principal
+        y_pos = 100
+        izquierda = 50
+        centro = 400
+        derecha = 700
+
+        # Origen - Destino
+        dibujo.text((izquierda, y_pos), f"ORIGEN", font=fuente_normal, fill=self.color_texto)
+        dibujo.text((centro, y_pos), "→", font=fuente_normal, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), f"DESTINO", font=fuente_normal, fill=self.color_texto)
+        
+        y_pos += 30
+        dibujo.text((izquierda, y_pos), datos_tiquete.get('origen', ''), font=fuente_titulo, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), datos_tiquete.get('destino', ''), font=fuente_titulo, fill=self.color_texto)
+
+        # Información del pasajero y vuelo
+        y_pos += 80
+        dibujo.text((izquierda, y_pos), f"Pasajero: {datos_tiquete.get('nombre_pasajero', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), f"Vuelo: {datos_tiquete.get('numero_vuelo', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+
+        y_pos += 40
+        dibujo.text((izquierda, y_pos), f"Fecha: {datos_tiquete.get('fecha', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), f"Hora: {datos_tiquete.get('hora', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+
+        y_pos += 40
+        dibujo.text((izquierda, y_pos), f"Asiento: {datos_tiquete.get('asiento', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), f"Puerta: {datos_tiquete.get('puerta', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+
+        y_pos += 40
+        dibujo.text((izquierda, y_pos), f"Clase: {datos_tiquete.get('clase', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+        dibujo.text((derecha, y_pos), f"Embarque: {datos_tiquete.get('hora_embarque', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+
+        # Número de tiquete en la parte inferior
+        y_pos = self.alto - 60
+        dibujo.text((centro - 100, y_pos), f"Ticket #: {datos_tiquete.get('numero_tiquete', '')}", 
+                    font=fuente_normal, fill=self.color_texto)
+
+        return imagen
