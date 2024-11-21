@@ -191,6 +191,11 @@
     margin-left: 30px;
 }
 
+.value-option{
+    text-align: center;
+}
+
+
 /* Estilos para pantallas pequeñas */
 
 @media screen and (max-width: 1164px) {

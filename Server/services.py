@@ -24,6 +24,7 @@ import time
 from geopy.geocoders import Nominatim
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 from fastapi import HTTPException
+import datetime as _dt
 
 # Cargar las variables del archivo .env
 load_dotenv()
@@ -127,16 +128,24 @@ def crear_cliente(usuario: _schemas.UsuarioCreate, db: Session = Depends(get_db)
     
     return nuevo_usuario
 
+def generar_contrasena_aleatoria(longitud=10):
+    caracteres = string.ascii_letters + string.digits + string.punctuation
+    contrasena = ''.join(random.choice(caracteres) for i in range(longitud))
+    return contrasena
+
 #Crear un nuevo usuario administrador
 def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depends(get_db)):
-    hashed_password = hash(usuario.contrasena)
+    contrasena_aleatoria = generar_contrasena_aleatoria()
+    contrasena_enviar = contrasena_aleatoria
+    contrasena_aleatoria = hash(contrasena_aleatoria)
+    hashed_password = contrasena_aleatoria
 
     nuevo_usuario = _models.Administrador(
         nombreUsuario=usuario.nombreUsuario,
         contrasena=hashed_password,
         nombre=None,
         apellido=None,
-        dni=None,
+        dni=usuario.dni,
         fechaNacimiento=None,
         lugarNacimiento=None,
         genero=None,
@@ -149,18 +158,23 @@ def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depe
     db.add(nuevo_usuario)
     db.commit()
     db.refresh(nuevo_usuario)
+
+    enviar_correo(usuario.correoElectronico, "Bienvenido administrador", f"\n\nTu cuenta de administrador ha sido creada exitosamente. Este es tu nombre de usuario y contraseña temporal:\n\nNombre de usuario: {nuevo_usuario.nombreUsuario}\nContraseña: {contrasena_enviar}\n\nPor favor, cambia tu contraseña en tu primer inicio de sesión.\n\nSaludos,\nEl equipo de Avialink")
     
     return nuevo_usuario
 
 # Completar registro de un administrador
 def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdministrador, usuario_actual: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
+    if usuario.nuevaContrasena != usuario.confirmarContrasena:
+        raise HTTPException(status_code=400, detail="Las contraseñas no coinciden")
+    
     usuario_db = get_usuario_by_id(db, usuario_actual.idUsuario)
 
     if (usuario_db.nombre == usuario.nombre and
         usuario_db.apellido == usuario.apellido and
-        usuario_db.dni == usuario.dni and
         usuario_db.fechaNacimiento == usuario.fechaNacimiento and
         usuario_db.lugarNacimiento == usuario.lugarNacimiento and
+        usuario_db.contrasena == hash(usuario.nuevaContrasena) and
         usuario_db.genero == usuario.genero and
         usuario_db.direccionFacturacion == usuario.direccionFacturacion and
         usuario_db.foto == usuario.foto):
@@ -168,7 +182,6 @@ def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdminist
     
     usuario_db.nombre = usuario.nombre
     usuario_db.apellido = usuario.apellido
-    usuario_db.dni = usuario.dni
     usuario_db.fechaNacimiento = usuario.fechaNacimiento
     usuario_db.lugarNacimiento = usuario.lugarNacimiento
     usuario_db.genero = usuario.genero
@@ -442,6 +455,28 @@ def generar_codigo_vuelo(db: Session):
 
 # Crear un vuelo
 def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
+    #Verificar que los vuelos no sean a la misma hora y si son vuelos con mismo origen y destino tengan una diferencia de 30 minutos
+    vuelos_existentes = db.query(_models.Vuelo).filter(
+        _models.Vuelo.ciudadOrigen == datos.ciudadOrigen,
+        _models.Vuelo.ciudadDestino == datos.ciudadDestino,
+        _models.Vuelo.fecha == datos.fecha
+    ).all()
+
+    # Conversión de la hora ingresada a objeto datetime para facilitar el manejo de tiempo
+    hora_nuevo_vuelo = datetime.combine(datos.fecha, datos.hora)
+
+
+    # Verificación de conflictos de tiempo con otros vuelos
+    for vuelo in vuelos_existentes:
+        hora_vuelo_existente = datetime.combine(vuelo.fecha, vuelo.hora)
+        diferencia_tiempo = abs((hora_nuevo_vuelo - hora_vuelo_existente).total_seconds() / 60)
+        
+        if diferencia_tiempo < 30:
+            raise HTTPException(
+                status_code=400,
+                detail="Ya existe un vuelo programado a la misma hora o dentro de los 30 minutos con el mismo origen y destino."
+            )
+
     nuevo_vuelo = _models.Vuelo(
         id = generar_codigo_vuelo(db),
         fecha = datos.fecha,
@@ -457,24 +492,28 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
         asientos = []     
     )
 
-    
+
     if datos.tipoVuelo == "Nacional":
         asientos = [
-                        # Primera clase (filas 1 y 2 completas)
+                        # Primera clase (fila 1)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
-                        for letra in 'ABCDEFGHI' for numero in range(1, 3)
+                        for letra in 'ABC' for numero in range(1, 2)
                     ] + [
-                        # Primera clase (fila 3 con letras específicas)
+                        # Primera clase (fila 2 a 5 con letras específicas)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
-                        for letra in 'ABDEFHI' for numero in range(3, 4)
+                        for letra in 'ABCDEF' for numero in range(2, 5)
                     ] + [
-                        # Clase económica (filas 4 a 16 completas)
-                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
-                        for letra in 'ABCDEFGHI' for numero in range(4, 17)
+                        # Primera clase (fila 5 con letras específicas)
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='PrimeraClase', estado='Disponible') 
+                        for letra in 'ABEF' for numero in range(5, 6)
                     ] + [
-                        # Clase económica (fila 17 con letras específicas)
+                        # Clase económica (filas 6 a 25 completas)
                         _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
-                        for letra in 'ABCDFGHI' for numero in range(17, 18)
+                        for letra in 'ABCDEF' for numero in range(6, 26)
+                    ] + [
+                        # Clase económica (fila 26 con letras específicas)
+                        _models.Asiento(cliente_id=None, id=f'{nuevo_vuelo.id}-{letra}{numero}', clase='ClaseEconomica', estado='Disponible') 
+                        for letra in 'ABDEF' for numero in range(26, 27)
                     ]
         
         nuevo_vuelo.asientos = asientos
@@ -623,6 +662,22 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
         consulta = consulta.union(consulta_vuelos_regreso)
     
     # Verificación de tipo de precio
+    if datos.precio_min is not None and datos.precio_max is not None:
+        if datos.precio_min < 0 or datos.precio_max < 0:
+            raise HTTPException(status_code=400, detail="El rango de precios debe ser mayor a 0")
+
+        # Filtro para vuelos que cumplen con el precio en al menos una de las clases
+        consulta = consulta.filter(
+            or_(
+                (_models.Vuelo.costoPrimeraClase <= datos.precio_max) & (_models.Vuelo.costoPrimeraClase >= datos.precio_min),
+                (_models.Vuelo.costoClaseEconomica <= datos.precio_max) & (_models.Vuelo.costoClaseEconomica >= datos.precio_min)
+            )
+        )
+
+        if not consulta.all():
+            raise HTTPException(status_code=404, detail="No se encontraron vuelos con los precios especificados")
+
+    # Filtrado por tipo de precio del asiento    
     if datos.tipo_precio in ["Clase económica", "Primera clase"]:
         clase_asiento = "ClaseEconomica" if datos.tipo_precio == "Clase económica" else "PrimeraClase"
         consulta = consulta.join(_models.Asiento).filter(
@@ -738,63 +793,120 @@ def actualizar_estado_vuelos(db: Session):
     for vuelo in vuelos:
         if vuelo.fecha < datetime.now().date():
             vuelo.estado = "Realizado"
-    
+        
     db.commit()
     return {"detail": "Estados de los vuelos actualizados correctamente"}
 
-#Un cliente puede seleccionar tiquetes
-def seleccionar_tiquete(datos: _schemas.SeleccionarTiquete, usuario: _schemas.UsuarioLogin, db: Session):
+# Completar una reserva
+def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Validar que la cantidad de pasajeros sea mayor a 0 y máximo 5
+    if datos.cantidadPasajeros < 1 or datos.cantidadPasajeros > 5:
+        raise HTTPException(status_code=400, detail="La cantidad de pasajeros debe ser entre 1 y 5")
+
+    # Obtener el vuelo
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
-    if vuelo is None:
+    if not vuelo:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
-    if vuelo.estado != "Programado":
-        raise HTTPException(status_code=400, detail="No se puede seleccionar un vuelo que no esté programado")
-    if datos.numAsientos < 1 or datos.numAsientos > 5:
-        raise HTTPException(status_code=400, detail="El número de pasajeros debe estar entre 1 y 5")
-    if datos.tipoClase not in ["ClaseEconomica", "PrimeraClase"]:
-        raise HTTPException(status_code=400, detail="El tipo de asiento debe ser 'ClaseEconomica' o 'PrimeraClase'")
-    if datos.tipoOperacion not in ["Reservar", "Comprar"]:
-        raise HTTPException(status_code=400, detail="El tipo de operación debe ser 'Reservar' o 'Comprar'")
-    
-    # Verificar el número total de tiquetes comprados o reservados por el usuario
-    tiquetes_usuario = db.query(_models.Asiento).filter(
-        _models.Asiento.cliente_id == usuario.idUsuario,
-        _models.Asiento.estado.in_(["Reservado", "Comprado"])
+
+    # Verificar si la reserva ya existe
+    reserva_existente = db.query(_models.Reserva).filter(
+        _models.Reserva.vuelo_id == datos.idVuelo,
+        _models.Reserva.usuario_id == usuario.idUsuario
+    ).first()
+
+    # Contar el número de tiquetes reservados por el usuario para este vuelo
+    tiquetes_reservados = db.query(_models.Pasajero).filter(
+        _models.Pasajero.vuelo_id == datos.idVuelo,
+        _models.Pasajero.usuario_id == usuario.idUsuario
     ).count()
-    
-    if tiquetes_usuario + datos.numAsientos > 5:
-        raise HTTPException(status_code=400, detail="No puede comprar o reservar más de 5 tiquetes en total")
-    
-    if datos.tipoClase == "ClaseEconomica":
-        costo = vuelo.costoClaseEconomica
-    else:
-        costo = vuelo.costoPrimeraClase
-    
-    if datos.tipoOperacion == "Comprar":
-        costo *= datos.numAsientos
-    
+
+    # Verificar que no se exceda el límite de 5 tiquetes por vuelo
+    if tiquetes_reservados + datos.cantidadPasajeros > 5:
+        raise HTTPException(status_code=400, detail="No puedes reservar más de 5 tiquetes por vuelo")
+
+    # Verificar que cada pasajero tenga un número de documento único para este vuelo
+    for pasajero_data in datos.pasajeros:
+        pasajero_existente = db.query(_models.Pasajero).filter(
+            _models.Pasajero.vuelo_id == datos.idVuelo,
+            _models.Pasajero.numeroDocumento == pasajero_data.numeroDocumento
+        ).first()
+        if pasajero_existente:
+            raise HTTPException(status_code=400, detail=f"El pasajero con documento {pasajero_data.numeroDocumento} ya está registrado para este vuelo")
+
+    # Verificar si hay suficientes asientos disponibles en la clase especificada
     asientos_disponibles = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo.id,
-        _models.Asiento.clase == datos.tipoClase,
+        _models.Asiento.vuelo_id == datos.idVuelo,
+        _models.Asiento.clase == datos.clase,
         _models.Asiento.estado == "Disponible"
     ).count()
-    
-    if asientos_disponibles < datos.numAsientos:
-        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles")
-    
-    asientos = db.query(_models.Asiento).filter(
-        _models.Asiento.vuelo_id == vuelo.id,
-        _models.Asiento.clase == datos.tipoClase,
-        _models.Asiento.estado == "Disponible"
-    ).limit(datos.numAsientos).all()
-    
-    for asiento in asientos:
-        asiento.estado = "Reservado" if datos.tipoOperacion == "Reservar" else "Comprado"
-        asiento.cliente_id = usuario.idUsuario  # Asignar el asiento al usuario
-    
+
+    if asientos_disponibles < datos.cantidadPasajeros:
+        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles en la clase especificada")
+
+    # Crear o actualizar la reserva
+    reserva = reserva_existente or _models.Reserva(
+        vuelo_id=datos.idVuelo,
+        usuario_id=usuario.idUsuario,
+        clase=datos.clase,
+        fecha_creacion=_dt.datetime.utcnow()
+    )
+
+    db.add(reserva)
     db.commit()
-    
-    return {"detail": "Tiquete seleccionado correctamente", "costo": costo}
+    db.refresh(reserva)
+
+    # Agregar los pasajeros a la reserva
+    for pasajero_data in datos.pasajeros:
+        pasajero = _models.Pasajero(
+            tipoDocumento=pasajero_data.tipoDocumento,
+            numeroDocumento=pasajero_data.numeroDocumento,
+            nombre=pasajero_data.nombre,
+            apellido=pasajero_data.apellido,
+            fechaNacimiento=pasajero_data.fechaNacimiento,
+            telefono=pasajero_data.telefono,
+            correoElectronico=pasajero_data.correoElectronico,
+            genero=pasajero_data.genero,
+            nombreContacto=pasajero_data.nombreContacto,
+            correoContacto=pasajero_data.correoContacto,
+            vuelo_id=datos.idVuelo,
+            usuario_id=usuario.idUsuario
+        )
+        db.add(pasajero)
+
+    db.commit()
+
+    # Obtener la información detallada de la reserva y del vuelo
+    reserva_info = {
+        "id_reserva": reserva.id,
+        "vuelo": {
+            "id": vuelo.id,
+            "origen": vuelo.ciudadOrigen,
+            "destino": vuelo.ciudadDestino,
+            "tiempoVuelo": vuelo.tiempoVuelo,
+            "fechaVuelo": vuelo.fecha,
+            "horaVuelo": vuelo.hora
+        },
+        "num_pasajeros": datos.cantidadPasajeros,
+        "clase": reserva.clase
+    }
+
+    return reserva_info
+
+# Agregar tiquetes al carrito
+def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
+    for tiquete in datos.tiquetes:
+        nuevo_tiquete = _models.Tiquetes(
+            numeroAsiento=tiquete.numeroAsiento,
+            clase=tiquete.clase,
+            precio=tiquete.precio,
+            fecha=tiquete.fecha,
+            estado="EnCarrito",
+            vuelo_id=tiquete.vuelo_id,
+            usuario_id=usuario.idUsuario
+        )
+        db.add(nuevo_tiquete)
+    db.commit()
+    return {"detail": "Tiquetes agregados al carrito correctamente"}
 
 # Cancelar un vuelo
 def cancelar_vuelo(idVuelo: str, motivo: str, db: Session = Depends(get_db)):
@@ -1051,3 +1163,303 @@ def obtener_tarjeta(id: int, usuario_actual: _schemas.UsuarioLogin, db: Session)
         tarjeta_data = db.query(_models.Debito).filter(_models.Debito.id == tarjeta.id).first()
     
     return tarjeta_data
+
+# Ver carrito de compras
+def ver_carrito(usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.estado == "EnCarrito").all()
+    return tiquetes
+
+# Editar una reserva
+def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    if not reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+    for key, value in datos.dict().items():
+        setattr(reserva, key, value)
+
+    db.commit()
+    db.refresh(reserva)
+    return reserva
+
+# Eliminar una reserva
+def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+    reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    if not reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+    db.delete(reserva)
+    db.commit()
+    return {"detail": "Reserva eliminada correctamente"}
+
+# Ver mis reservas
+def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
+    reservas = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario.idUsuario).all()
+    reservas_info = []
+    for reserva in reservas:
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
+        reservas_info.append({
+            "ideserva": reserva.id,
+            "fecha_creacion": reserva.fecha_creacion,
+            "vuelo": {
+                "id": vuelo.id,
+                "origen": vuelo.ciudadOrigen,
+                "destino": vuelo.ciudadDestino,
+                "tiempoVuelo": vuelo.tiempoVuelo,
+                "fechaVuelo": vuelo.fecha,
+                "horaVuelo": vuelo.hora
+            },
+            "cantidadPasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
+            "clase": reserva.clase
+        })
+    return reservas_info
+# Agregar maletas 
+def agregar_maleta(
+    datos: _schemas.AgregarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Contar maletas existentes por tipo
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Contar maletas existentes por tipo
+    conteo_maletas = {
+        1: len([m for m in maletas_existentes if m.tipo == 1]),
+        2: len([m for m in maletas_existentes if m.tipo == 2])
+    }
+    
+    # Verificar límites para tipo 1
+    if datos.cantidad1 > 0:
+        if conteo_maletas[1] + datos.cantidad1 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 1"
+            )
+
+    # Verificar límites para tipo 2
+    if datos.cantidad2 > 0:
+        if conteo_maletas[2] + datos.cantidad2 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 2"
+            )
+
+    # Crear maletas de tipo 1
+    maletas_tipo1 = []
+    total1 = 0
+    for _ in range(datos.cantidad1):
+        precio_clase = 20000
+        total1 += precio_clase
+        nueva_maleta = _models.Maleta(
+            peso=10, # De mano
+            tipo=1,
+            precio=precio_clase,
+            tiquete_id=tiquete.id
+        )
+        maletas_tipo1.append(nueva_maleta)
+    
+    tiquete.precio += total1
+
+    # Crear maletas de tipo 2
+    maletas_tipo2 = []
+    total2 = 0
+    for _ in range(datos.cantidad2):
+        if tiquete.clase == "PrimeraClase":
+            precio_clase = 80000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=32, # De bodega premium
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+            maletas_tipo2.append(nueva_maleta)
+        else:
+            precio_clase = 40000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=23, # De bodega estándar
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+            maletas_tipo2.append(nueva_maleta)
+    
+    tiquete.precio += total2
+
+    # Preparar todas las maletas para agregar
+    maletas_to_add = maletas_tipo1 + maletas_tipo2
+    
+    # Agregar todas las maletas
+    if maletas_to_add:
+        db.add_all(maletas_to_add)
+        db.commit()
+        
+        # Refrescar para obtener los IDs
+        for maleta in maletas_to_add:
+            db.refresh(maleta)
+    
+    return {
+        "maletas_tipo1": maletas_tipo1,
+        "maletas_tipo2": maletas_tipo2
+    }
+
+
+# Editar maletas
+def editar_maleta(
+    datos: _schemas.EditarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Buscar maletas existentes para este tiquete
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Contar maletas existentes por tipo
+    conteo_maletas = {
+        1: len([m for m in maletas_existentes if m.tipo == 1]),
+        2: len([m for m in maletas_existentes if m.tipo == 2])
+    }
+    
+    # Verificar límites para tipo 1
+    if datos.cantidad1 > 0:
+        if conteo_maletas[1] + datos.cantidad1 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 1"
+            )
+
+    # Verificar límites para tipo 2
+    if datos.cantidad2 > 0:
+        if conteo_maletas[2] + datos.cantidad2 > 2:
+            raise HTTPException(
+                status_code=400, 
+                detail="Excede el límite de 2 maletas de tipo 2"
+            )
+
+    # Eliminar maletas existentes del tiquete
+    db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).delete()
+    
+    # Crear maletas de tipo 1
+    maletas_tipo1 = []
+    total1 = 0
+    for _ in range(datos.cantidad1):
+        precio_clase = 20000
+        total1 += precio_clase
+        nueva_maleta = _models.Maleta(
+            peso=10,
+            tipo=1,
+            precio=precio_clase,
+            tiquete_id=tiquete.id
+        )
+        maletas_tipo1.append(nueva_maleta)
+
+    tiquete.precio += total1
+
+    # Crear maletas de tipo 2
+    maletas_tipo2 = []
+    total2 = 0
+    for _ in range(datos.cantidad2):
+        if tiquete.clase == "PrimeraClase":
+            precio_clase = 80000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=32,
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+        else:
+            precio_clase = 40000
+            total2 += precio_clase
+            nueva_maleta = _models.Maleta(
+                peso=23,
+                tipo=2,
+                precio=precio_clase,
+                tiquete_id=tiquete.id
+            )
+        maletas_tipo2.append(nueva_maleta)
+
+    tiquete.precio += total2
+
+    # Preparar todas las maletas para agregar
+    maletas_to_add = maletas_tipo1 + maletas_tipo2
+    
+    # Agregar todas las maletas
+    if maletas_to_add:
+        db.add_all(maletas_to_add)
+        db.commit()
+        
+        # Refrescar para obtener los IDs
+        for maleta in maletas_to_add:
+            db.refresh(maleta)
+    
+    return {
+        "maletas_tipo1": maletas_tipo1,
+        "maletas_tipo2": maletas_tipo2
+    }
+    
+def eliminar_maleta(
+    datos: _schemas.EliminarMaleta, 
+    db: Session = Depends(get_db)
+):
+    # Buscar tiquete en carrito o en reserva
+    tiquete = db.query(_models.Tiquetes)\
+        .filter(
+            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+        ).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
+    
+    # Buscar maletas existentes para este tiquete
+    maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+    
+    # Si no hay maletas, no hay nada que eliminar
+    if not maletas_existentes:
+        raise HTTPException(status_code=400, detail="No hay maletas para eliminar")
+
+    # Calcular el precio total de las maletas a eliminar
+    total_eliminado = sum(maleta.precio for maleta in maletas_existentes)
+
+    # Actualizar precio del tiquete
+    tiquete.precio -= total_eliminado
+
+    # Eliminar todas las maletas del tiquete
+    db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).delete()
+    
+    db.commit()
+    
+    return {
+        "maletas_eliminadas": len(maletas_existentes),
+        "precio_eliminado": total_eliminado
+    }
+
+# Obtener lista de maletas para un tiquete
+def maletas(id_tiquete: int, db: Session = Depends(get_db)):
+    maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == id_tiquete).all()
+    return maletas
+
+# Obtener los tiquetes asociados a un usuario
+def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
+    return tiquetes
+

@@ -214,10 +214,16 @@ const CrearVuelos = () => {
                 if (value <= 0 || isNaN(value)) {
                     error = "El costo debe ser mayor a 0";
                 }
+                if (!Number.isInteger(Number(value))){
+                    error = "El costo debe ser un número entero";
+                }
                 break;
             case "costoClaseEconomica":
                 if (value <= 0 || isNaN(value)) {
                     error = "El costo debe ser mayor a 0";
+                }
+                if (!Number.isInteger(Number(value))){
+                    error = "El costo debe ser un número entero";
                 }
                 break;
             case "fechaHora":
@@ -274,6 +280,8 @@ const CrearVuelos = () => {
             if (error.response) {
                 if (error.response.data.detail === "Tipo de vuelo no válido") {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Elija una opción de vuelo válida" }));
+                } else if (error.response.data.detail === "Ya existe un vuelo programado a la misma hora o dentro de los 30 minutos con el mismo origen y destino.") {
+                    setErrors(prevErrors => ({ ...prevErrors, fechaHora: "Ya existe un vuelo programado a la misma hora o dentro de los 30 minutos con el mismo origen y destino." }));
                 } else {
                     setError(error.response.data.detail || 'Error en la solicitud');
                 }

@@ -29,6 +29,8 @@ import CancelarVuelo from './views/CancelarVuelos';
 import MetodosPago from './views/MetodosPago';
 import AgregarTarjeta from './views/AgregarTarjeta';
 import EditarTarjeta from './views/EditarTarjeta';
+import ReservarVuelo from './views/ReservarVuelo';
+import MisReservas from './views/MisReservas';
 import AgregarMaletas from './views/AgregarMaletas';
 import CambioSilla from './views/CambioSilla';
 
@@ -158,6 +160,20 @@ function App() {
               : '/'
             } />}/>
         <Route path='/reintegracion_vuelo' element={!token ? <Navigate to="/" /> : <ReintegracionVuelo />}/>
+        <Route path="/reservar_vuelo" element={token && tipoUsuario === 'Cliente'  ? <ReservarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path="/reservas" element={token && tipoUsuario === 'Cliente'  ? <MisReservas/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
         <Route path='/agregar_maletas' element={<AgregarMaletas />}/>
         <Route path='/cambio_silla' element={<CambioSilla />}/>
       </Routes>

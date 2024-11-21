@@ -24,7 +24,9 @@ const Main = () => {
         tipoTrayecto: "",
         tipoPrecio: "",
         fechaVuelta: "",
-        numPasajeros: 0
+        numPasajeros: 0,
+        precioMin: 0,
+        precioMax: 0
     });
 
     const [errors, setErrors] = useState({
@@ -34,7 +36,10 @@ const Main = () => {
         tipoTrayecto: "",
         tipoPrecio: "",
         fechaVuelta: "",
-        numPasajeros: ""
+        numPasajeros: "",
+        rangoPrecio: "",
+        precioMin: "",
+        precioMax: ""
     });
 
     const [ciudadesOrigen, setCiudadesOrigen] = useState([]);
@@ -42,6 +47,7 @@ const Main = () => {
     const [error, setError] = useState(null);
     const [regex, setRegex] = useState(new RegExp("[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"));
     const [correoEnviado, setCorreoEnviado] = useState("");
+    const [rangoPrecio, setRangoPrecio] = useState("");
 
     const navigate = useNavigate();
     const handleNavigate = (result, buscado) => {
@@ -114,6 +120,27 @@ const Main = () => {
         }
     };
 
+    const handleChangePrecio = (e) => {
+        const value = e.target.value;
+        if (value === "") {
+            setRangoPrecio("");
+        } else {
+            setRangoPrecio(value);
+        }
+    
+        const precios = value.match(/\d+/g);
+        if (precios && precios.length === 2) {
+            const precio_min = parseInt(precios[0], 10);
+            const precio_max = parseInt(precios[1], 10);
+            
+            setFormData((prevData) => ({
+                ...prevData,
+                precioMin: precio_min || null,
+                precioMax: precio_max || null
+            }));
+        }
+    };
+
     useEffect(() => {
         if (formData.ciudadOrigen || formData.ciudadDestino || formData.fechaIda || formData.tipoTrayecto || formData.tipoPrecio || formData.fechaVuelta || formData.numPasajeros) {
             setError("");
@@ -122,12 +149,12 @@ const Main = () => {
 
     const handleSearch = async () => {
         setError(null); 
-    
-        if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros) {
+        if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros && !formData.precioMin && !formData.precioMax) {
             setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, llene alguno de los campos" }));
         } else {
             try {
                 const result = await fetchBuscarVuelos(formData);
+                console.log(result);
                 handleNavigate(result, formData); 
             } catch (error) {
                 const errorMessage = error.message || 'Ocurrió un error al buscar los vuelos';
@@ -148,6 +175,10 @@ const Main = () => {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Hubo un error con el número de pasajeros" }));
                 } else if (errorMessage === 'No se encontraron vuelos') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se encontraron vuelos disponibles" }));
+                } else if (errorMessage === 'El rango de precios debe ser mayor a 0') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Los precios deben ser mayores a 0" }));
+                } else if (errorMessage === 'No se encontraron vuelos con los precios especificados') {
+                    setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No hay vuelos en el rango de precios" }));
                 } else {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: errorMessage }));
                 }
@@ -190,7 +221,7 @@ const Main = () => {
                                 onChange={handleChange}
                                 value={formData.ciudadOrigen}
                                 className="input-password"
-                                style={{width: '70%', backgroundColor: 'white'}}
+                                style={{width: '70%', backgroundColor: 'var(--blanco)'}}
                             >
                                 <option value="">Seleccione</option>
                                 {ciudadesOrigen.map((ciudad, index) => (
@@ -208,7 +239,7 @@ const Main = () => {
                                 onChange={handleChange}
                                 value={formData.ciudadDestino}
                                 className="input-password"
-                                style={{width: '70%', backgroundColor: 'white'}}
+                                style={{width: '70%', backgroundColor: 'var(--blanco)'}}
                             >
                                 <option value="">Seleccione</option>
                                 {ciudadesDestino.map((ciudad, index) => (
@@ -227,8 +258,25 @@ const Main = () => {
                                 onChange={handleChange}
                                 value={formData.fechaIda}
                                 className="input-password"
-                                style={{width: '68%', backgroundColor: 'white', height: '40px'}}
+                                style={{width: '68%', backgroundColor: 'var(--blanco)', height: '40px'}}
                             />
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="rangoPrecios" className="roboto-bold">Personas</label>
+                            <select
+                                    id="numPasajeros"
+                                    name="numPasajeros"
+                                    onChange={handleChange}
+                                    value={formData.numPasajeros}
+                                    className="input-password user-black"
+                                >
+                                    <option value="0">+</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                            </select>
                         </div>
                     </div>
                     <div className="field-container-vuelo">
@@ -255,7 +303,7 @@ const Main = () => {
                                 onChange={handleChange}
                                 value={formData.tipoPrecio}
                                 className="input-password"
-                                style={{width: '70%', backgroundColor: 'white'}}
+                                style={{width: '70%', backgroundColor: 'var(--blanco)'}}
                             >
                                 <option value="">Seleccione</option>
                                 <option value="Clase económica">Económico</option>
@@ -271,26 +319,32 @@ const Main = () => {
                                 onChange={handleChange}
                                 value={formData.fechaVuelta}
                                 className="input-password"
-                                style={{width: '68%', backgroundColor: 'white', height: '40px'}}
+                                style={{width: '68%', backgroundColor: 'var(--blanco)', height: '40px'}}
                             />
+                        </div>
+                        <div className="field-container-vuelo-container">
+                            <label id="rangoPrecios" className="roboto-bold">Rango de precio</label>
+                            <select
+                                id="rangoPrecio"
+                                name="rangoPrecio"
+                                onChange={handleChangePrecio}
+                                className="input-password"
+                                style={{width: '85%', backgroundColor: 'var(--blanco)'}}
+                            >
+                                <option value="" className="value-option">Seleccione</option>
+                                <option value="50000-150000" className="value-option">50.000 - 150.000</option>
+                                <option value="150000-300000" className="value-option">150.000 - 300.000</option>
+                                <option value="300000-800000" className="value-option">300.000 - 800.000</option>
+                                <option value="800000-1200000" className="value-option">800.000 - 1.200.000</option>
+                                <option value="1200000-2200000" className="value-option">1.200.000 - 2.200.000</option>
+                                <option value="2200000-3500000" className="value-option">2.200.000 - 3.500.000</option>
+                                <option value="3500000-" className="value-option">3.500.000 -</option>
+                            </select>
                         </div>
                     </div>
                 </div>
                 <div className="search-container">
-                    <select
-                        id="numPasajeros"
-                        name="numPasajeros"
-                        onChange={handleChange}
-                        value={formData.numPasajeros}
-                        className="input-password user-black"
-                    >
-                        <option value="0">+</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                    </select>
+                    
                     <button className="roboto-bold button-submit btn-edit-user" type="submit" onClick={handleSearch} style={{marginLeft:'10px'}}>
                             Buscar
                     </button>

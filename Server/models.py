@@ -15,6 +15,9 @@ class UsuarioGeneral(_database.Base):
     tipoUsuario = _sql.Column(_sql.String)
     __mapper_args__ = {'polymorphic_on': tipoUsuario}
 
+    tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
+    pasajeros = relationship("Pasajero", back_populates="usuario", cascade="all, delete-orphan")  # Relación con pasajeros
+
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
       
@@ -78,7 +81,8 @@ class Vuelo(_database.Base):
     tiempoVuelo = _sql.Column(_sql.String)  # Duración del vuelo
     asientos = relationship("Asiento", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de asientos
     tiquetes = relationship("Tiquetes", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de tiquetes
-    
+    pasajeros = relationship("Pasajero", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de pasajeros
+
 # Clase para los tiquetes
 class Tiquetes(_database.Base):
     __tablename__ = "Tiquetes"
@@ -88,23 +92,29 @@ class Tiquetes(_database.Base):
     precio = _sql.Column(_sql.Float)
     fecha = _sql.Column(_sql.Date)
     estado = _sql.Column(_sql.String) #Reserva o Compra
-    numeroMaletas = _sql.Column(_sql.Integer) # Número de maletas permitidas
+    maletas = relationship("Maleta", back_populates="tiquete", cascade="all, delete-orphan")
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
     vuelo = relationship("Vuelo", back_populates="tiquetes")
     asiento_id = _sql.Column(_sql.String, _sql.ForeignKey('Asiento.id'))
     asiento = relationship("Asiento", back_populates="tiquetes")
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    usuario = relationship("UsuarioGeneral", back_populates="tiquetes")
     __mapper_args__ = {'polymorphic_on': estado}
-
+    
 # Clase para las reservas (hereda de Tiquetes)
 class Reserva(Tiquetes):
     __mapper_args__ = {'polymorphic_identity': 'Reserva'}
+    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.utcnow)
 
 # Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):
-    __mapper_args__ = {'polymorphic_identity': 'Compra'} 
-    metodoPago = _sql.Column(_sql.String)  # Método de pago Crédito o Débito
-    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id')) 
+    __mapper_args__ = {'polymorphic_identity': 'Compra'}
+    tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id'))  # Relación con Tarjeta
     tarjeta = relationship("Tarjeta", back_populates="compras")
+
+# Clase para los tiquetes en carrito (hereda de Tiquetes)
+class EnCarrito(Tiquetes):
+    __mapper_args__ = {'polymorphic_identity': 'EnCarrito'}
 
 # Clase para las tarjetas de crédito (no hereda de Compra)
 class Tarjeta(_database.Base):
@@ -117,7 +127,9 @@ class Tarjeta(_database.Base):
     direccionTitular = _sql.Column(_sql.String)
     tipoTarjeta = _sql.Column(_sql.String)  # Crédito o Débito
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
-    compras = relationship("Compra", back_populates="tarjeta")  # Relación inversa con compra
+
+    # Relación con Compra
+    compras = relationship("Compra", back_populates="tarjeta", primaryjoin="Tarjeta.id == Compra.tarjeta_id")
 
     # Restricción compuesta de unicidad en usuario_id y numeroTarjeta
     __table_args__ = (
@@ -141,3 +153,31 @@ class CorreosSuscritos(_database.Base):
     __tablename__ = "CorreosSuscritos"
     id_suscrito = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     correo = _sql.Column(_sql.String)
+
+class Pasajero(_database.Base):
+    __tablename__ = "Pasajero"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    tipoDocumento = _sql.Column(_sql.String)
+    numeroDocumento = _sql.Column(_sql.String)
+    nombre = _sql.Column(_sql.String)
+    apellido = _sql.Column(_sql.String)
+    fechaNacimiento = _sql.Column(_sql.Date)
+    telefono = _sql.Column(_sql.String)
+    correoElectronico = _sql.Column(_sql.String)
+    genero = _sql.Column(_sql.String)
+    nombreContacto = _sql.Column(_sql.String)
+    correoContacto = _sql.Column(_sql.String)
+    vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
+    vuelo = relationship("Vuelo", back_populates="pasajeros")
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
+    usuario = relationship("UsuarioGeneral", back_populates="pasajeros")  # Relación inversa con Usuario
+
+# Clase para las maletas
+class Maleta(_database.Base):
+    __tablename__ = "Maleta"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    peso = _sql.Column(_sql.Float)
+    tipo = _sql.Column(_sql.Integer)
+    precio = _sql.Column(_sql.Float)
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))
+    tiquete = relationship("Tiquetes", back_populates="maletas") 

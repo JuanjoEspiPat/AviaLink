@@ -20,17 +20,17 @@ const RegistroAdmin = () => {
         direccion: "",
         genero: "",
         lugarNacimiento: "",
-        documentoIdentidad: "",
+        nuevaContraseña: "",
+        confirmarContraseña: "",
         imagenPerfil: null,
     });
 
     const [errors, setErrors] = useState({
         nombre: "",
         apellido: "",
-        contraseña: "",
+        nuevaContraseña: "",
         confirmarContraseña: "",
         direccion: "",
-        documentoIdentidad: "",
         imagen: "",
     });
 
@@ -42,7 +42,7 @@ const RegistroAdmin = () => {
     const regex = {
         nombres: /^[A-Za-zÁÉÍÓÚáéíóúñÑ]+([ '-][A-Za-zÁÉÍÓÚáéíóúñÑ]+)*$/,
         direccion: /^[A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º][A-Za-z0-9ÁÉÍÓÚáéíóúñÑ#.,\-º\s]*$/,
-        documento: /^[0-9]*$/,
+        contraseña: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
     };
 
     const validateField = (name, value) => {
@@ -60,9 +60,14 @@ const RegistroAdmin = () => {
                     error = "Dirección inválida. Solo se permiten letras, números, espacios, y los caracteres #.,-º";
                 }
                 break;
-            case "documentoIdentidad":
-                if (value.length < 6 || value.length > 10 || !regex.documento.test(value)) {
-                    error = "Documento de identidad no valido";
+            case "nuevaContraseña":
+                if (!regex.contraseña.test(value)) {
+                    error = "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un caracter especial";
+                }
+                break;
+            case "confirmarContraseña":
+                if (value !== formData.nuevaContraseña) {
+                    error = "Las contraseñas no coinciden";
                 }
                 break;
             default:
@@ -118,9 +123,10 @@ const RegistroAdmin = () => {
         const data = {
             "nombre": formData.nombre,
             "apellido": formData.apellido,
-            "dni": formData.documentoIdentidad,
             "fechaNacimiento": formData.fechaNacimiento,
             "lugarNacimiento": formData.lugarNacimiento,
+            "nuevaContrasena": formData.nuevaContraseña,
+            "confirmarContrasena": formData.confirmarContraseña,
             "genero": formData.genero,
             "direccionFacturacion": formData.direccion,
             "foto": fotoUrl,
@@ -128,7 +134,7 @@ const RegistroAdmin = () => {
 
         try {
             const response = await postDataWithToken("/api/administrador/completar_registro", data, token);
-            setSuccess('Se ha completado el registro con exito');
+            setSuccess('Se ha completado el registro con éxito');
         } catch (error) {
             if (formData.imagenPerfil) {
                 await deleteImage(fotoId);
@@ -180,7 +186,7 @@ const RegistroAdmin = () => {
         <section className="main-container">
             <div className="container-1">
                 <img className="avionRegistro" src="/img/avionRegistro.png" alt="Avion" />
-                <p className="note roboto-bold">¡Hola Administrador! <br/> Completa el registor para poder continuar</p>
+                <p className="note roboto-bold">¡Hola Administrador! <br/> Completa el registro para poder continuar</p>
             </div>
             <div className="container-2">
                 <form className="register" onSubmit={handleSubmit}>
@@ -244,20 +250,31 @@ const RegistroAdmin = () => {
                         <SelectorCiudades setLugarNacimiento={(value) => setFormData(prevState => ({ ...prevState, lugarNacimiento: value }))} />
                     </div>
                     <div className="field row">
-                        <label className="label">Documento de Identidad</label>
-                        <div className="control">
-                            <input 
-                                type="text"
-                                name="documentoIdentidad"
-                                placeholder="Documento de Identidad *"
-                                value={formData.documentoIdentidad}
-                                onChange={handleChange}
-                                className="input"
-                                required
-                            />
-                        </div>
+                        <label className="label">Nueva contraseña</label>
+                        <input 
+                            type="password"
+                            name="nuevaContraseña"
+                            placeholder="Nueva contraseña *"
+                            value={formData.nuevaContraseña}
+                            onChange={handleChange}
+                            className="input control"
+                            required
+                        />
                     </div>
-                    <p className="roboto-bold error-message">{errors.documentoIdentidad}</p>
+                    <p className="roboto-bold error-message">{errors.nuevaContraseña}</p>
+                    <div className="field row">
+                        <label className="label">Confirmar contraseña</label>
+                        <input 
+                            type="password"
+                            name="confirmarContraseña"
+                            placeholder="Confirmar la contraseña *"
+                            value={formData.confirmarContraseña}
+                            onChange={handleChange}
+                            className="input control"
+                            required
+                        />
+                    </div>
+                    <p className="roboto-bold error-message">{errors.confirmarContraseña}</p>
                     <div className="field-container">
                         <div className="field field-size">
                             <label className="label">Género</label>

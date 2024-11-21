@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, List
 from datetime import date, time
 
 # Esquema base que puede ser heredado por otros esquemas
@@ -80,17 +80,18 @@ class CambiarNombreUsuario(BaseModel):
 
 #Esquema para crear un administrador
 class CrearAdministrador(BaseModel):
+    dni: str
     nombreUsuario: str
-    contrasena: str
     correoElectronico: EmailStr
 
 #Esquema para completar el registro un administrador
 class CompletarRegistroAdministrador(BaseModel):
     nombre: str
     apellido: str
-    dni: str
     fechaNacimiento: date
     lugarNacimiento: str
+    nuevaContrasena: str
+    confirmarContrasena: str 
     genero: str # Hombre, Mujer, Otro
     direccionFacturacion: str
     foto: Optional[str] = None
@@ -126,13 +127,8 @@ class BuscarVuelo(BaseModel):
     tipo_precio: Optional[str] = None 
     fecha_vuelta : Optional[date] = None
     num_pasajeros: Optional[str] = None
-
-# Esquema para que un cliente pueda seleccionar tiquetes
-class SeleccionarTiquete(BaseModel):
-    idVuelo: str
-    numAsientos: int
-    tipoClase: str # ClaseEconomica o PrimeraClase
-    tipoOperacion: str # Comprar o Reservar
+    precio_min: Optional[float] = None
+    precio_max: Optional[float] = None
 
 # Esquema para que un cliente pueda agregar tarjetas de credito o debito
 class AgregarTarjeta(BaseModel):
@@ -152,3 +148,81 @@ class TarjetaUpdate(BaseModel):
     codigoSeguridad: int
     direccionTitular: str
     tipoTarjeta: str  # Crédito o Débito
+
+class PasajeroReserva(BaseModel):
+    tipoDocumento: str
+    numeroDocumento: str
+    nombre: str
+    apellido: str
+    fechaNacimiento: date
+    telefono: str
+    correoElectronico: str
+    genero: str
+    nombreContacto: str
+    correoContacto: str
+
+class CompletarReserva(BaseModel):
+    idVuelo: str
+    clase: str  # ClaseEconomica o PrimeraClase
+    cantidadPasajeros: int  # Cantidad de pasajeros (máximo 5)
+    pasajeros: List[PasajeroReserva]
+
+    class Config:
+        from_attributes = True
+
+# Esquema para que un cliente pueda seleccionar tiquetes
+class SeleccionarTiquete(BaseModel):
+    idVuelo: str
+    numAsientos: int
+    tipoClase: str  # ClaseEconomica o PrimeraClase
+    tipoOperacion: str  # Comprar o Reservar
+
+class TiqueteCarrito(BaseModel):
+    numeroAsiento: str
+    clase: str
+    precio: float
+    fecha: date
+    vuelo_id: str
+
+class AgregarACarrito(BaseModel):
+    tiquetes: List[TiqueteCarrito]
+
+class EditarReserva(BaseModel):
+    tipoDocumento: Optional[str]
+    numeroDocumento: Optional[str]
+    nombre: Optional[str]
+    apellido: Optional[str]
+    fechaNacimiento: Optional[date]
+    telefono: Optional[str]
+    correoElectronico: Optional[str]
+    genero: Optional[str]
+    nombreContacto: Optional[str]
+    correoContacto: Optional[str]
+
+class Reserva(BaseModel):
+    id: int
+    numeroAsiento: Optional[str] = None
+    clase: str
+    precio: Optional[float] = None
+    fecha: date
+    estado: str
+    numeroMaletas: int
+    vuelo_id: str
+    usuario_id: int
+
+class AgregarMaleta(BaseModel):
+    tipo1: int
+    cantidad1: int
+    tipo2: int
+    cantidad2: int
+    id_tiquete: int
+
+class EditarMaleta(BaseModel):
+    tipo1: Optional[int]
+    cantidad1: Optional[int]
+    tipo2: Optional[int]
+    cantidad2: Optional[int]
+    id_tiquete: int
+
+class EliminarMaleta(BaseModel):
+    id_tiquete: int

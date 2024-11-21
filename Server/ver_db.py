@@ -1,22 +1,25 @@
-from database import SessionLocal  # Importa tu sesión de base de datos
+'''from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 
 # Crear una instancia de la sesión
 db = SessionLocal()
 
 try:
-    # Realiza tu consulta
-    tarjetas = db.query(models.Tarjeta).all()
-    for tarjeta in tarjetas:
-        print(tarjeta.id, tarjeta.numeroTarjeta, tarjeta.usuario_id)
+    # Obtener todos los tiquetes
+    tiquetes = db.query(models.Tiquetes).all()
+    
+    # Imprimir los tiquetes
+    for tiquete in tiquetes:
+        print(tiquete.clase, tiquete.precio, tiquete.estado, tiquete.id)
+    
 
 except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
     db.close()
-
 '''
+
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -36,6 +39,8 @@ clases_a_importar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
+    models.Pasajero,
+    models.Tarjeta
 ]
 
 def importar_data():
@@ -56,8 +61,6 @@ def importar_data():
 # Ejecuta la función de importación
 importar_data()
 '''
-
-'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -77,6 +80,8 @@ clases_a_exportar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
+    models.Pasajero,
+    models.Tarjeta
     # No incluyas Tarjeta, Credito, y Debito
 ]
 
