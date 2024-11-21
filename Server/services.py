@@ -1471,7 +1471,7 @@ def maletas(id_tiquete: int, db: Session = Depends(get_db)):
     return maletas
 
 # Obtener los tiquetes asociados a un usuario
-def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
+def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     return tiquetes
 

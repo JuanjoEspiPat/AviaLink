@@ -605,7 +605,7 @@ def tiquetes_usuario(usuario_actual: _schemas.UsuarioLogin = Depends(_services.g
 
 # Lista de tiquetes para un vuelo
 @app.get("/api/tiquetes_vuelo")
-def tiquetes_usuario_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin, db: Session = Depends(_services.get_db)):
+def tiquetes_usuario_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
     return _services.obtener_tiquetes_vuelo(id_vuelo, usuario, db)
 
 # Ruta para comprar todos los vuelos del carrito
