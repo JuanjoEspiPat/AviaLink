@@ -536,10 +536,10 @@ def agregar_a_carrito(datos: _schemas.AgregarACarrito,
 
 # Ruta para eliminar tiquetes del carrito de compras
 @app.delete("/api/eliminar_carrito")
-def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, 
+def eliminar_del_carrito(vuelo_id: str, clase: str, 
                          usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                          db: Session = Depends(_services.get_db)):
-    return _services.eliminar_del_carrito(datos, usuario_actual, db)
+    return _services.eliminar_del_carrito(vuelo_id, clase, usuario_actual, db)
 
 # Ruta para ver el carrito de compras
 @app.get("/api/ver_carrito")
@@ -626,6 +626,19 @@ def comprar_todo_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_servic
 def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                       db: Session = Depends(_services.get_db)):
     return _services.historial_compras(usuario_actual, db)
+
+# Obtener los vuelos en el carrito de un usuario
+@app.get("/api/vuelos_carrito")
+def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                   db: Session = Depends(_services.get_db)):
+    return _services.vuelos_carrito(usuario_actual, db)
+
+# Ver que vuelos en el carrito tienen completa la información de reserva
+@app.get("/api/verificar_informacion_completa")
+def verificar_informacion_completa(id_vuelo: str, 
+                                   usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                                   db: Session = Depends(_services.get_db)):
+    return _services.verificar_informacion_completa(id_vuelo, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

@@ -44,15 +44,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
 
 
     const submit = async (clase) => {
-        const data = {
-            "idVuelo": vuelo.id,
-            "numAsientos": cantidadTiquetes,
-            "tipoClase": clase,
-            "tipoOperacion": operacion
-        }
-
         try {
-            //const response = await postDataWithToken('/api/seleccionar_tiquetes', data,token);
             if (operacion === 'Reservar') {
                 navigate('/reservar_vuelo', {
                     state: {
@@ -62,7 +54,18 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                     }
                 });
             } else {
-                setSuccess(`Tiquetes comprados exitosamente`);
+                const data = {
+                    "clase": clase,
+                    "vuelo_id": vuelo.id,
+                    "num_pasajeros": cantidadTiquetes
+                }
+                try {
+                    const response = await postDataWithToken('/api/agregar_a_carrito', data, token);
+                    setSuccess(`Tiquetes agregados al carrito de compras`);
+                } catch (error) {
+                    console.error("Error al procesar la selección de tiquetes:", error);
+                    setError(error.response.data.detail);
+                }
             }
         }
         catch (error) {

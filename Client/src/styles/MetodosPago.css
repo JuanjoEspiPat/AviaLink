@@ -12,6 +12,7 @@
 }
 
 .container-card{
+    user-select: none;
     display: flex;
     justify-content: center;
     margin-top: 20px;
@@ -20,6 +21,10 @@
     border-radius: 20px;
     width: fit-content;
     padding: 10px;
+}
+
+.container-card-select{
+    border: 2px solid var(--color4);
 }
 
 .options-pagos{
