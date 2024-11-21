@@ -1217,26 +1217,61 @@ def ver_carrito(usuario: _schemas.UsuarioLogin, db: Session):
 
 # Editar una reserva
 def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener la reserva
     reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    
     if not reserva:
         raise HTTPException(status_code=404, detail="Reserva no encontrada")
 
-    for key, value in datos.dict().items():
-        setattr(reserva, key, value)
+    # Obtener los pasajeros asociados a la reserva
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+
+    # Actualizar la información de los pasajeros
+    for pasajero in pasajeros:
+        if datos.tipoDocumento:
+            pasajero.tipoDocumento = datos.tipoDocumento
+        if datos.numeroDocumento:
+            pasajero.numeroDocumento = datos.numeroDocumento
+        if datos.nombre:
+            pasajero.nombre = datos.nombre
+        if datos.apellido:
+            pasajero.apellido = datos.apellido
+        if datos.fechaNacimiento:
+            pasajero.fechaNacimiento = datos.fechaNacimiento
+        if datos.telefono:
+            pasajero.telefono = datos.telefono
+        if datos.correoElectronico:
+            pasajero.correoElectronico = datos.correoElectronico
+        if datos.genero:
+            pasajero.genero = datos.genero
+        if datos.nombreContacto:
+            pasajero.nombreContacto = datos.nombreContacto
+        if datos.correoContacto:
+            pasajero.correoContacto = datos.correoContacto
 
     db.commit()
     db.refresh(reserva)
-    return reserva
+
+    return {"detail": "Reserva y pasajeros actualizados correctamente"}
 
 # Eliminar una reserva
 def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener la reserva
     reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    
     if not reserva:
         raise HTTPException(status_code=404, detail="Reserva no encontrada")
 
+    # Eliminar los pasajeros asociados a la reserva
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+    for pasajero in pasajeros:
+        db.delete(pasajero)
+
+    # Eliminar la reserva
     db.delete(reserva)
     db.commit()
-    return {"detail": "Reserva eliminada correctamente"}
+    
+    return {"detail": "Reserva y pasajeros eliminados correctamente"}
 
 # Ver mis reservas
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
@@ -1644,50 +1679,14 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
     finally:
         servidor.quit()  # Cerrar la conexión
 
-# Obtener tiquetes comprados
+
 def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                       db: Session = Depends(get_db)):
     tiquetes_comprados = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
                                                             _models.Tiquetes.estado == "Comprado").all()
     return tiquetes_comprados
 
-# Obtener vuelos en carrito
-def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
-                   db: Session = Depends(get_db)):
-    tiquetes_carrito = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
-                                                         _models.Tiquetes.estado == "EnCarrito").all()
-    
-    if not tiquetes_carrito:
-        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
 
-    vuelos_carrito = []
-    for tiquete in tiquetes_carrito:
-        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
-        if vuelo not in vuelos_carrito:
-            vuelos_carrito.append(vuelo)
-    
-    return vuelos_carrito
-
-# Verificar si un usuario tiene información completa (Reservó un vuelo)
-def verificar_informacion_completa(id_vuelo: str,
-                                   usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
-                                   db: Session = Depends(get_db)):
-    
-    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
-                                                 _models.Tiquetes.vuelo_id == id_vuelo).all()
-    
-    if not tiquetes:
-        raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
-    
-    completa_info = False
-    for tiquete in tiquetes:
-        if tiquete.asiento_id != None and tiquete.numeroAsiento != None and tiquete.pasajero_id != None:
-            completa_info = True
-            break 
-        else:
-            completa_info = False
-    
-    return completa_info
 
 
 #--------------------------------------------------------------------------------------------------------------------
@@ -1783,4 +1782,41 @@ class GeneradorTiquete:
 
         return imagen
     
-    
+def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+    reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva).first()
+
+    if not reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+    # Verificar que la reserva pertenece al usuario actual
+    if reserva.usuario_id != usuario.idUsuario:
+        raise HTTPException(status_code=403, detail="No tienes permiso para ver esta reserva")
+
+    # Incluir la información de los pasajeros
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+
+    # Convertir los pasajeros a un formato adecuado para la respuesta
+    pasajeros_data = [
+        {
+            "tipoDocumento": pasajero.tipoDocumento,
+            "numeroDocumento": pasajero.numeroDocumento,
+            "nombre": pasajero.nombre,
+            "apellido": pasajero.apellido,
+            "fechaNacimiento": pasajero.fechaNacimiento,
+            "telefono": pasajero.telefono,
+            "correoElectronico": pasajero.correoElectronico,
+            "genero": pasajero.genero,
+            "nombreContacto": pasajero.nombreContacto,
+            "correoContacto": pasajero.correoContacto
+        }
+        for pasajero in pasajeros
+    ]
+
+    return {
+        "id_reserva": reserva.id,
+        "id_vuelo": reserva.vuelo_id,
+        "cantidad_pasajeros": len(pasajeros),
+        "tipo_clase": reserva.clase,
+        "pasajeros": pasajeros_data
+    }
+
