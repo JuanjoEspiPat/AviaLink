@@ -640,6 +640,13 @@ def verificar_informacion_completa(id_vuelo: str,
                                    db: Session = Depends(_services.get_db)):
     return _services.verificar_informacion_completa(id_vuelo, usuario_actual, db)
 
+# Ruta para obtener una reserva específica
+@app.get("/api/reserva/{id_reserva}", response_model=_schemas.ReservaResponse)
+def obtener_reserva(id_reserva: int, 
+                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), 
+                    db: Session = Depends(_services.get_db)):
+    return _services.obtener_reserva(id_reserva, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
