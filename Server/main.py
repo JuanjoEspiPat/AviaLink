@@ -57,7 +57,7 @@ def verificar_mitad_asientos_vendidos():
     db = next(_services.get_db())
     try:
         _services.verificar_mitad_asientos_vendidos(db) # Llama a la función para verificar la mitad de asientos vendidos
-        print("Verificación de asientos vendidos")
+        print("Verificación de asientos vendidoss")
     finally:
         db.close()
 
