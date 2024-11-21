@@ -1883,3 +1883,40 @@ def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session
         "pasajeros": pasajeros_data
     }
 
+def reintegracion_vuelo(id_vuelo_cancelado: str, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener el vuelo cancelado
+    vuelo_cancelado = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_cancelado).first()
+    
+    if not vuelo_cancelado:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+
+    # Buscar vuelos similares (mismo origen y destino) en diferentes fechas
+    vuelos_similares = db.query(_models.Vuelo).filter(
+        _models.Vuelo.ciudadOrigen == vuelo_cancelado.ciudadOrigen,
+        _models.Vuelo.ciudadDestino == vuelo_cancelado.ciudadDestino,
+        _models.Vuelo.fecha != vuelo_cancelado.fecha,
+        _models.Vuelo.estado == "Programado"
+    ).all()
+
+    if not vuelos_similares:
+        return {"detail": "No hay vuelos disponibles para reubicación"}
+
+    return vuelos_similares
+
+def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session):
+    # Obtener el tiquete y el nuevo vuelo
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    vuelo_nuevo = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_nuevo).first()
+
+    if not tiquete or not vuelo_nuevo:
+        raise HTTPException(status_code=404, detail="Tiquete o vuelo no encontrado")
+
+    # Actualizar el tiquete con el nuevo vuelo
+    tiquete.vuelo_id = vuelo_nuevo.id
+    tiquete.fecha = vuelo_nuevo.fecha
+    tiquete.estado = "Reubicado"
+
+    db.commit()
+    db.refresh(tiquete)
+
+    return {"detail": "Reubicación confirmada", "tiquete": tiquete}

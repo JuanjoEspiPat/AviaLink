@@ -235,3 +235,4 @@ class ReservaResponse(BaseModel):
     cantidad_pasajeros: int
     tipo_clase: str
     pasajeros: List[PasajeroReserva]
+

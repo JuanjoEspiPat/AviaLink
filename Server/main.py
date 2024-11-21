@@ -647,6 +647,14 @@ def obtener_reserva(id_reserva: int,
                     db: Session = Depends(_services.get_db)):
     return _services.obtener_reserva(id_reserva, usuario_actual, db)
 
+@app.get("/api/reintegracion_vuelo/{id_vuelo_cancelado}")
+async def reintegracion_vuelo(id_vuelo_cancelado: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.reintegracion_vuelo(id_vuelo_cancelado, usuario_actual, db)
+
+@app.post("/api/confirmar_reubicacion")
+async def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session = Depends(_services.get_db)):
+    return _services.confirmar_reubicacion(id_vuelo_nuevo, id_tiquete, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
