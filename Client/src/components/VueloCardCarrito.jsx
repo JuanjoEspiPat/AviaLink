@@ -1,26 +1,37 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import '../styles/VueloCard.css';
 import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import { useNavigate } from 'react-router-dom';
+import { deleteDataWithToken } from '../services/Api';
+import { UserContext } from '../context/UserContext';
 
-const VueloCardCompra = ({ carrito }) => {
-    const shopImage = '/icons/shop.svg';
+const VueloCardCompra = ({ vuelo, clase, cantidad}) => {
+    const navigate = useNavigate();
+    const { token } = useContext(UserContext);
     const suitcaseImage = '/icons/suitcase_white.svg'
-    const editImage = '/icons/edit.svg';
     const deleteImage = '/icons/trash.svg';
-    const vuelo = carrito.vuelo
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
 
     const agregarMaletas = () => {
-        console.log("Agregar maletas");
+        navigate('/agregar_maletas', {
+            state: {
+                id: vuelo.id,
+                clase: clase,
+                cantidad: cantidadTiquetes
+            }
+        });
     };
 
-    const eliminarCompra = () => {
-        console.log("Eliminar compra"); 
+    const eliminarCompra = async (idVuelo) => {
+        try {
+            //const response = await deleteDataWithToken(`/api/eliminar_carrito`, token);
+        } catch (error) {
+            console.error("Error al eliminar la compra:", error);
+        }
     }
 
     const fetchTiempoVueloData = async (origen, destino) => {
@@ -98,13 +109,21 @@ const VueloCardCompra = ({ carrito }) => {
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
 
     const handlePrice = () => {
-        const tipoPrecio = carrito.clase;
-        const numPasajeros = carrito.numPasajeros;
-        if (tipoPrecio === "Clase económica") {
-            const precio = vuelo.costoClaseEconomica * numPasajeros;
+        if (clase === 'ClaseEconomica' ) {
+            const precio = vuelo.costoClaseEconomica;
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         } else {
-            const precio = vuelo.costoPrimeraClase * numPasajeros;
+            const precio = vuelo.costoPrimeraClase;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+        }
+    };
+
+    const handlePriceTotal = () => {
+        if (clase === 'ClaseEconomica' ) {
+            const precio = vuelo.costoClaseEconomica * cantidad;
+            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+        } else {
+            const precio = vuelo.costoPrimeraClase * cantidad;
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         }
     };
@@ -118,7 +137,11 @@ const VueloCardCompra = ({ carrito }) => {
                         url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
                     }}>
                     <p className='roboto-bold content vuelo-tipo'>
-                        {"Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha)}
+                        {clase === 'ClaseEconomica' ? (
+                            "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Clase Económica"
+                        ): (
+                            "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Primera Clase"
+                        )}
                     </p>
                     <div className='content vuelo-info'>
                         <div className='vuelo-ciudad'>
@@ -146,7 +169,7 @@ const VueloCardCompra = ({ carrito }) => {
                     </div>
                 </div>
             </Grid>
-            <Grid size={{ xs: 12, md: 1.5 }} className='vuelo-precio'>
+            <Grid size={{ xs: 4, md: 2 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
                     Precio
                 </p>
@@ -159,15 +182,15 @@ const VueloCardCompra = ({ carrito }) => {
                     </p>
                 </div>
             </Grid>
-            <Grid size={{ xs: 6, md: 1 }} className='vuelo-precio'>
+            <Grid size={{ xs: 4, md: 1 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
                     Cantidad
                 </p>
                 <p className='roboto precio-monto'>
-                    {1}
+                    {cantidad}
                 </p>
             </Grid>
-            <Grid size={{ xs: 6, md: 1.5 }} className='vuelo-precio'>
+            <Grid size={{ xs: 4, md: 2 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
                     Precio Total
                 </p>
@@ -176,16 +199,16 @@ const VueloCardCompra = ({ carrito }) => {
                         COP
                     </p>
                     <p className='roboto precio-monto'>
-                        {handlePrice()}
+                        {handlePriceTotal()}
                     </p>
                 </div>
             </Grid>
-            <Grid size={{ xs: 6, md: 3 }} className='vuelo-reserva'>
+            <Grid size={{ xs: 4, md: 2 }} offset={{ xs: 4, md:0 }} className='vuelo-reserva'>
                 <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
                     <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                 </button>
 
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarCompra()}>
+                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarCompra(vuelo.id)}>
                     <img src={deleteImage} alt='Eliminar' className='button-icon-reserva' />
                 </button>
             </Grid>

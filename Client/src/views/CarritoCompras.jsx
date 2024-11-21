@@ -1,52 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import SeleccionarMetodoPago from './SeleccionarMetodoPago';
+import VueloCardCarrito from '../components/VueloCardCarrito';
 import '../styles/CarritoCompras.css';
+import { getDataWithToken } from '../services/Api';
+import { UserContext } from '../context/UserContext';
 
 const CarritoCompras = () => {
+    const { token } = useContext(UserContext);
     const [mostrarMetodosPago, setMostrarMetodosPago] = useState(false);
-    const [totalCompra, setTotalCompra] = useState(1000000);
+    const [totalCompra, setTotalCompra] = useState(0);
+    const [vuelosCarrito, setVuelosCarrito] = useState({});
+
+    useEffect(() => {
+        ObtenerVuelosCarrito();
+    }, []);
+
+    useEffect(() => {
+        calcularTotal();
+    }, [vuelosCarrito]);
+
+    const calcularTotal = () => {
+        let total = 0;
+        Object.values(vuelosCarrito).forEach(({ vuelo, clases }) => {
+            Object.entries(clases).forEach(([nombreClase, cantidad]) => {
+                const costo = nombreClase === 'PrimeraClase' 
+                    ? vuelo.costoPrimeraClase 
+                    : vuelo.costoClaseEconomica;
+                total += costo * cantidad;
+            });
+        });
+        setTotalCompra(total);
+    };
+
     const handleComprarTodo = () => {
         setMostrarMetodosPago(true);
     }
 
-    const Carrito = [
-        {
-            id:1,
-            clase: 'Clase económica',
-            numPasajeros: 2,
-            vuelo:{
-                "id": "2BBL9Z",
-                "tipoVuelo": "Nacional",
-                "ciudadDestino": "Bogotá",
-                "costoPrimeraClase": 150000,
-                "capacidad": 150,
-                "fecha": "2024-12-05",
-                "hora": "16:59:00",
-                "ciudadOrigen": "Medellín",
-                "costoClaseEconomica": 80000,
-                "estado": "Programado",
-                "tiempoVuelo": "16min"
-            }
-        },
-        {
-            id:2,
-            clase: 'Clase económica',
-            numPasajeros: 1,
-            vuelo:{
-                "id": "M6QXIV",
-                "tipoVuelo": "Nacional",
-                "ciudadDestino": "Bogotá",
-                "costoPrimeraClase": 120000,
-                "capacidad": 150,
-                "fecha": "2024-12-05",
-                "hora": "18:54:00",
-                "ciudadOrigen": "Medellín",
-                "costoClaseEconomica": 70000,
-                "estado": "Programado",
-                "tiempoVuelo": "16min"
-            }
+    const ObtenerVuelosCarrito = async () => {
+        try {
+            const response = await getDataWithToken('/api/vuelos_carrito', token);
+            setVuelosCarrito(response);
+        } catch (error) {
+            console.error("Error al obtener los vuelos del carrito:", error);
         }
-    ]
+    }
 
     const handleVolver = () => {
         setMostrarMetodosPago(false);
@@ -59,16 +56,42 @@ const CarritoCompras = () => {
                 />;
     }
 
+    const renderVuelosCarrito = () => {
+        return Object.entries(vuelosCarrito).flatMap(([vueloId, vueloData]) => {
+            const { vuelo, clases } = vueloData;
+            return Object.entries(clases).map(([nombreClase, cantidad]) => {
+                if (cantidad > 0) {
+                    const vueloInfo = {
+                        ...vuelo
+                    };
+                    
+                    return (
+                        <VueloCardCarrito
+                            key={`${vueloId}-${nombreClase}`}
+                            vuelo={vueloInfo}
+                            clase={nombreClase}
+                            cantidad={cantidad} // Pasamos la cantidad como prop separada
+                        />
+                    );
+                }
+                return null;
+            }).filter(Boolean);
+        });
+    };
+
     return (
         <section className="section-carrito">
             <h1 className="title">CARRITO DE COMPRAS</h1>
 
+            <div className="vuelos-carrito">
+                {renderVuelosCarrito()}
+            </div>
             <div className="precio-container-carrito">
                 <div className="precio-carrito">
                     <h3>Total de la compra: </h3>
                     <div className="precio-carrito-2">
                         <p className='precio-tipo'>COP</p>
-                        <p className='precio-valor'>{totalCompra}</p>
+                        <p className='precio-valor'>{totalCompra.toLocaleString()}</p>
                     </div>
                 </div>
                 <button 
