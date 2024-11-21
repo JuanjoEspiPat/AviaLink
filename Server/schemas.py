@@ -163,7 +163,12 @@ class PasajeroReserva(BaseModel):
 
 class CompletarReserva(BaseModel):
     idVuelo: str
+    clase: str  # ClaseEconomica o PrimeraClase
+    cantidadPasajeros: int  # Cantidad de pasajeros (máximo 5)
     pasajeros: List[PasajeroReserva]
+
+    class Config:
+        from_attributes = True
 
 # Esquema para que un cliente pueda seleccionar tiquetes
 class SeleccionarTiquete(BaseModel):
