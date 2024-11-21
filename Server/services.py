@@ -799,6 +799,10 @@ def actualizar_estado_vuelos(db: Session):
 
 # Completar una reserva
 def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Validar que la cantidad de pasajeros sea mayor a 0 y máximo 5
+    if datos.cantidadPasajeros < 1 or datos.cantidadPasajeros > 5:
+        raise HTTPException(status_code=400, detail="La cantidad de pasajeros debe ser entre 1 y 5")
+
     # Obtener el vuelo
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
     if not vuelo:
@@ -817,7 +821,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
     ).count()
 
     # Verificar que no se exceda el límite de 5 tiquetes por vuelo
-    if tiquetes_reservados + len(datos.pasajeros) > 5:
+    if tiquetes_reservados + datos.cantidadPasajeros > 5:
         raise HTTPException(status_code=400, detail="No puedes reservar más de 5 tiquetes por vuelo")
 
     # Verificar que cada pasajero tenga un número de documento único para este vuelo
@@ -829,11 +833,22 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         if pasajero_existente:
             raise HTTPException(status_code=400, detail=f"El pasajero con documento {pasajero_data.numeroDocumento} ya está registrado para este vuelo")
 
+    # Verificar si hay suficientes asientos disponibles en la clase especificada
+    asientos_disponibles = db.query(_models.Asiento).filter(
+        _models.Asiento.vuelo_id == datos.idVuelo,
+        _models.Asiento.clase == datos.clase,
+        _models.Asiento.estado == "Disponible"
+    ).count()
+
+    if asientos_disponibles < datos.cantidadPasajeros:
+        raise HTTPException(status_code=400, detail="No hay suficientes asientos disponibles en la clase especificada")
+
     # Crear o actualizar la reserva
     reserva = reserva_existente or _models.Reserva(
         vuelo_id=datos.idVuelo,
         usuario_id=usuario.idUsuario,
-        clase="ClaseEconomica"  # O "PrimeraClase" según la selección del usuario
+        clase=datos.clase,
+        fecha_creacion=_dt.datetime.utcnow()
     )
 
     db.add(reserva)
@@ -871,7 +886,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
             "fechaVuelo": vuelo.fecha,
             "horaVuelo": vuelo.hora
         },
-        "num_pasajeros": len(datos.pasajeros),
+        "num_pasajeros": datos.cantidadPasajeros,
         "clase": reserva.clase
     }
 
@@ -1180,14 +1195,12 @@ def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Sessio
 # Ver mis reservas
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     reservas = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario.idUsuario).all()
-    
     reservas_info = []
     for reserva in reservas:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
-        pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == reserva.vuelo_id, _models.Pasajero.usuario_id == usuario.idUsuario).count()
-        
-        reserva_info = {
-            "id_reserva": reserva.id,
+        reservas_info.append({
+            "ideserva": reserva.id,
+            "fecha_creacion": reserva.fecha_creacion,
             "vuelo": {
                 "id": vuelo.id,
                 "origen": vuelo.ciudadOrigen,
@@ -1196,11 +1209,9 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
                 "fechaVuelo": vuelo.fecha,
                 "horaVuelo": vuelo.hora
             },
-            "cantidad_pasajeros": pasajeros,
-            "tipo_clase": reserva.clase
-        }
-        reservas_info.append(reserva_info)
-    
+            "cantidadPasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
+            "clase": reserva.clase
+        })
     return reservas_info
 # Agregar maletas 
 def agregar_maleta(
