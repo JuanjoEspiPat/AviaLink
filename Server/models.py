@@ -90,7 +90,7 @@ class Tiquetes(_database.Base):
     numeroAsiento = _sql.Column(_sql.String)
     clase = _sql.Column(_sql.String)
     precio = _sql.Column(_sql.Float)
-    fecha = _sql.Column(_sql.Date)
+    fecha = _sql.Column(_sql.Date) #Fecha de creación
     estado = _sql.Column(_sql.String) #Reservado o Comprado
     maletas = relationship("Maleta", back_populates="tiquete", cascade="all, delete-orphan")
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 

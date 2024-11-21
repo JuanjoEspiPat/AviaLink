@@ -188,6 +188,7 @@ def completar_registro_administrador(usuario: _schemas.CompletarRegistroAdminist
     usuario_db.genero = usuario.genero
     usuario_db.direccionFacturacion = usuario.direccionFacturacion
     usuario_db.foto = usuario.foto
+    usuario_db.contrasena = hash(usuario.nuevaContrasena)
 
     db.commit()
     db.refresh(usuario_db)
@@ -900,19 +901,58 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 # Agregar tiquetes al carrito
 def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
-    for tiquete in datos.tiquetes:
-        nuevo_tiquete = _models.Tiquetes(
-            numeroAsiento=tiquete.numeroAsiento,
-            clase=tiquete.clase,
-            precio=tiquete.precio,
-            fecha=tiquete.fecha,
+    if datos.clase not in ["ClaseEconomica", "PrimeraClase"]:
+        raise HTTPException(status_code=400, detail="La clase debe ser 'ClaseEconomica' o 'PrimeraClase'")
+
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.vuelo_id).first()
+
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    precio_unitario = 0
+    if datos.clase == "ClaseEconomica":
+        precio_unitario = vuelo.costoClaseEconomica
+    else:
+        precio_unitario = vuelo.costoPrimeraClase
+
+    # Crear ese número de tiquetes en el carrito y vacios
+    for _ in range(datos.num_pasajeros):
+        tiquete = _models.Tiquetes(
+            numeroAsiento=None,
+            clase = datos.clase,
+            precio = precio_unitario,
+            fecha = datetime.now(),
             estado="EnCarrito",
-            vuelo_id=tiquete.vuelo_id,
-            usuario_id=usuario.idUsuario
+            vuelo_id=datos.vuelo_id,
+            asiento_id = None,
+            usuario_id=usuario.idUsuario,
+            pasajero_id=None
         )
-        db.add(nuevo_tiquete)
+        db.add(tiquete)
     db.commit()
-    return {"detail": "Tiquetes agregados al carrito correctamente"}
+    return {"detail": "Vuelo agregado al carrito correctamente"}
+
+# Eliminar tiquetes del carrito
+def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, usuario: _schemas.UsuarioLogin, db: Session):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.vuelo_id).first()
+
+    if vuelo is None:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    tiquetes = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.vuelo_id == datos.vuelo_id,
+        _models.Tiquetes.usuario_id == usuario.idUsuario,
+        _models.Tiquetes.estado == "EnCarrito"
+    ).all()
+
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No se encontraron tiquetes en el carrito para este vuelo")
+
+    for tiquete in tiquetes:
+        db.delete(tiquete)
+    
+    db.commit()
+    return {"detail": "Tiquetes eliminados del carrito correctamente"}
 
 # Cancelar un vuelo
 def cancelar_vuelo(idVuelo: str, motivo: str, db: Session = Depends(get_db)):

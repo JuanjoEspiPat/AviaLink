@@ -534,6 +534,13 @@ def agregar_a_carrito(datos: _schemas.AgregarACarrito,
                       db: Session = Depends(_services.get_db)):
     return _services.agregar_a_carrito(datos, usuario_actual, db)
 
+# Ruta para eliminar tiquetes del carrito de compras
+@app.delete("/api/eliminar_carrito")
+def eliminar_del_carrito(datos: _schemas.EliminarDelCarrito, 
+                         usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                         db: Session = Depends(_services.get_db)):
+    return _services.eliminar_del_carrito(datos, usuario_actual, db)
+
 # Ruta para ver el carrito de compras
 @app.get("/api/ver_carrito")
 def ver_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),

@@ -6,9 +6,15 @@ import services
 db = SessionLocal()
 
 try:
-    services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    
+    #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
+    # Consultar todos los tiquetes para un usuario
+    tiquetes = db.query(models.Tiquetes).all()
+    for tiquete in tiquetes:
+        print(tiquete.id, tiquete.asiento_id, tiquete.clase, tiquete.precio, tiquete.fecha, tiquete.estado, tiquete.pasajero_id, tiquete.usuario_id, tiquete.vuelo_id)
 
+    # Eliminar todos los tiquetes
+    #db.query(models.Tiquetes).delete()
+    #db.commit()
 except Exception as e:
     print(f"Error: {e}")
 finally:
