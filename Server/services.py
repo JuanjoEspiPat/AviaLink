@@ -903,6 +903,16 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.UsuarioLogin, db: Session):
     if datos.num_pasajeros < 1 or datos.num_pasajeros > 5:
         raise HTTPException(status_code=400, detail="El número de pasajeros debe ser entre 1 y 5")
+    
+    # Verificar que no se agreguen más de 5 tiquetes del mismo vuelo al carrito
+    tiquetes_carrito = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.vuelo_id == datos.vuelo_id,
+        _models.Tiquetes.usuario_id == usuario.idUsuario,
+        _models.Tiquetes.estado == "EnCarrito"
+    ).count()
+
+    if tiquetes_carrito + datos.num_pasajeros > 5:
+        raise HTTPException(status_code=400, detail="No puedes agregar más de 5 tiquetes del mismo vuelo al carrito")
 
     if datos.clase not in ["ClaseEconomica", "PrimeraClase"]:
         raise HTTPException(status_code=400, detail="La clase debe ser 'ClaseEconomica' o 'PrimeraClase'")
@@ -1666,8 +1676,8 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_a
     vuelos_carrito = []
     for tiquete in tiquetes_carrito:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
-        if vuelo not in vuelos_carrito:
-            vuelos_carrito.append(vuelo)
+        if (vuelo, tiquete.clase) not in vuelos_carrito:
+            vuelos_carrito.append((vuelo, tiquete.clase))
     
     return vuelos_carrito
 
