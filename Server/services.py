@@ -884,7 +884,12 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
             "destino": vuelo.ciudadDestino,
             "tiempoVuelo": vuelo.tiempoVuelo,
             "fechaVuelo": vuelo.fecha,
-            "horaVuelo": vuelo.hora
+            "horaVuelo": vuelo.hora,
+            "tipoVuelo": vuelo.tipoVuelo,
+            "capacidad": vuelo.capacidad,
+            "costoClaseEconomica": vuelo.costoClaseEconomica,
+            "costoPrimeraClase": vuelo.costoPrimeraClase,
+            "estado": vuelo.estado
         },
         "num_pasajeros": datos.cantidadPasajeros,
         "clase": reserva.clase
@@ -1199,7 +1204,7 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     for reserva in reservas:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
         reservas_info.append({
-            "IdReserva": reserva.id,
+            "id_reserva": reserva.id,
             "fecha_creacion": reserva.fecha_creacion,
             "vuelo": {
                 "id": vuelo.id,
@@ -1207,12 +1212,18 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
                 "destino": vuelo.ciudadDestino,
                 "tiempoVuelo": vuelo.tiempoVuelo,
                 "fechaVuelo": vuelo.fecha,
-                "horaVuelo": vuelo.hora
+                "horaVuelo": vuelo.hora,
+                "tipoVuelo": vuelo.tipoVuelo,
+                "capacidad": vuelo.capacidad,
+                "costoClaseEconomica": vuelo.costoClaseEconomica,
+                "costoPrimeraClase": vuelo.costoPrimeraClase,
+                "estado": vuelo.estado
             },
-            "cantidadPasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
+            "num_pasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
             "clase": reserva.clase
         })
     return reservas_info
+
 # Agregar maletas 
 def agregar_maleta(
     datos: _schemas.AgregarMaleta, 
