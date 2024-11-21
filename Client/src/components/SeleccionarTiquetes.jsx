@@ -62,6 +62,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                     }
                 });
             } else {
+                
                 setSuccess(`Tiquetes comprados exitosamente`);
             }
         }

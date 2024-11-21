@@ -1,0 +1,76 @@
+.section-carrito{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.precio-container-carrito{
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.precio-container-carrito button{
+    max-width: 500px;
+}
+
+.precio-container-carrito-2{
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.precio-container-carrito-2 button{
+    max-width: 250px;
+}
+
+.precio-carrito{
+    max-width: 500px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background-color: var(--color3);
+    border-radius: 5px;
+    border: 2px solid var(--color2);
+    width: 100%;
+    padding: 0px 20px;
+    margin-right: 10px;
+}
+
+.precio-carrito-2{
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+
+}
+
+.precio-carrito-2 p{
+    margin: 0px;
+}
+
+.section-metodos-pago{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 70%;
+    margin: 0 auto;
+}
+
+@media screen and (max-width: 735px) {
+    .precio-container-carrito{
+        flex-direction: column;
+    }
+
+    .precio-carrito{
+        margin-right: 0px;
+        margin-top: 10px;
+    }
+    
+}
