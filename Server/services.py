@@ -1701,8 +1701,15 @@ def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuari
     return tiquetes_comprados
 
 
-<<<<<<< HEAD
-=======
+def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                   db: Session = Depends(get_db)):
+    
+    tiquetes_carrito = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                         _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes_carrito:
+        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
+
     vuelos_carrito = {}
 
     for tiquete in tiquetes_carrito:
@@ -1743,7 +1750,6 @@ def verificar_informacion_completa(id_vuelo: str,
             completa_info = False
     
     return completa_info
->>>>>>> 2f3e868a4f50a48528714b7b441927ca1eab5502
 
 
 #--------------------------------------------------------------------------------------------------------------------
