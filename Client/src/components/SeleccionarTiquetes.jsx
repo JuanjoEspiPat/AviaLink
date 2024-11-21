@@ -52,7 +52,6 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
         }
 
         try {
-            //const response = await postDataWithToken('/api/seleccionar_tiquetes', data,token);
             if (operacion === 'Reservar') {
                 navigate('/reservar_vuelo', {
                     state: {
@@ -62,7 +61,12 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                     }
                 });
             } else {
-                
+                const data = {
+                    "clase": clase,
+                    "vuelo_id": vuelo.id,
+                    "num_pasajeros": cantidadTiquetes
+                }
+                postDataWithToken('/api/agregar_a_carrito', data, token);
                 setSuccess(`Tiquetes comprados exitosamente`);
             }
         }
