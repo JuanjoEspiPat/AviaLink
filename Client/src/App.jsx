@@ -31,6 +31,9 @@ import AgregarTarjeta from './views/AgregarTarjeta';
 import EditarTarjeta from './views/EditarTarjeta';
 import ReservarVuelo from './views/ReservarVuelo';
 import MisReservas from './views/MisReservas';
+import EditarReservas from './views/EditarReservas';
+
+
 import AgregarMaletas from './views/AgregarMaletas';
 import CambioSilla from './views/CambioSilla';
 
@@ -168,6 +171,13 @@ function App() {
               : '/'
             } />}/>
         <Route path="/reservas" element={token && tipoUsuario === 'Cliente'  ? <MisReservas/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path="/editar_reservas" element={token && tipoUsuario === 'Cliente'  ? <EditarReservas/> : <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 

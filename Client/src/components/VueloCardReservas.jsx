@@ -4,19 +4,38 @@ import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
+import { useNavigate } from 'react-router-dom';
 
-const VueloCardReservas = ({ vuelo, reserva, onSeleccionarTiquete }) => {
+const VueloCardReservas = ({ reserva }) => {
     const shopImage = '/icons/shop.svg';
-    const suitcaseImage = '/icons/suitcase_white.svg';
+    const suitcaseImage = '/icons/suitcase_white.svg'
     const editImage = '/icons/edit.svg';
     const deleteImage = '/icons/trash.svg';
-
+    const vuelo = reserva.vuelo
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
     
-    const SeleccionarTiquete = (operacion) => {
-        onSeleccionarTiquete(vuelo, operacion);
+    const comprarReserva = () => {
+
     };
+
+    const editarReserva = () =>{
+        navigate('/editar_reservas', {
+            state: {
+                idReserva: reserva.id, // Suponiendo que 'reserva' tiene un ID
+                cantidadPasajeros: reserva.cantidadPasajeros, // Suponiendo que 'reserva' tiene esta propiedad
+                pasajerosData: reserva.pasajerosData // Suponiendo que 'reserva' tiene los datos de los pasajeros
+            }
+        });
+    };
+
+    const agregarMaletas = () => {
+
+    };
+
+    const eliminarReserva = () => {
+
+    }
 
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
@@ -178,20 +197,20 @@ const VueloCardReservas = ({ vuelo, reserva, onSeleccionarTiquete }) => {
                 </div>
             </Grid>
             <Grid size={{ xs: 6, md: 3 }} className='vuelo-reserva'>
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => SeleccionarTiquete("Comprar")}>
+                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => comprarReserva("Comprar")}>
                     <p>Comprar</p>
                     <img src={shopImage} alt='Carrito' className='button-icon-reserva' />
                 </button>
                 
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => AgregarMaletas()}>
+                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
                     <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                 </button>
 
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => EditarReserva()}>
+                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => editarReserva()}>
                     <img src={editImage} alt='Editar' className='button-icon-reserva' />
                 </button>
 
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => EliminarReserva()}>
+                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarReserva()}>
                     <img src={deleteImage} alt='Eliminar' className='button-icon-reserva' />
                 </button>
             </Grid>
