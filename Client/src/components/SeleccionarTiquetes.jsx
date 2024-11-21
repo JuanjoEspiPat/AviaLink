@@ -67,7 +67,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                     "num_pasajeros": cantidadTiquetes
                 }
                 postDataWithToken('/api/agregar_a_carrito', data, token);
-                setSuccess(`Tiquetes comprados exitosamente`);
+                setSuccess(`Tiquetes agregados al carrito de compras`);
             }
         }
         catch (error) {

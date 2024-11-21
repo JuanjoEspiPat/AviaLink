@@ -9,6 +9,45 @@ const CarritoCompras = () => {
         setMostrarMetodosPago(true);
     }
 
+    const Carrito = [
+        {
+            id:1,
+            clase: 'Clase económica',
+            numPasajeros: 2,
+            vuelo:{
+                "id": "2BBL9Z",
+                "tipoVuelo": "Nacional",
+                "ciudadDestino": "Bogotá",
+                "costoPrimeraClase": 150000,
+                "capacidad": 150,
+                "fecha": "2024-12-05",
+                "hora": "16:59:00",
+                "ciudadOrigen": "Medellín",
+                "costoClaseEconomica": 80000,
+                "estado": "Programado",
+                "tiempoVuelo": "16min"
+            }
+        },
+        {
+            id:2,
+            clase: 'Clase económica',
+            numPasajeros: 1,
+            vuelo:{
+                "id": "M6QXIV",
+                "tipoVuelo": "Nacional",
+                "ciudadDestino": "Bogotá",
+                "costoPrimeraClase": 120000,
+                "capacidad": 150,
+                "fecha": "2024-12-05",
+                "hora": "18:54:00",
+                "ciudadOrigen": "Medellín",
+                "costoClaseEconomica": 70000,
+                "estado": "Programado",
+                "tiempoVuelo": "16min"
+            }
+        }
+    ]
+
     const handleVolver = () => {
         setMostrarMetodosPago(false);
     }
