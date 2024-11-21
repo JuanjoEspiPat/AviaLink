@@ -17,7 +17,6 @@ const ReservarVuelo = () => {
     const navigate = useNavigate();
     const { id, clase, cantidad } = location.state || {};
     const { token } = useContext(UserContext);
-    
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,7 +32,7 @@ const ReservarVuelo = () => {
             correoElectronico: "",
             genero: "",
             nombreContacto: "",
-            correoContacto: ""  // Cambiado de telefonoContacto a correoContacto
+            correoContacto: ""
         }))
     );
 
@@ -184,7 +183,7 @@ const ReservarVuelo = () => {
         const requestData = {
             idVuelo: id,
             clase: clase,
-            cantidadPasajeros: cantidad,
+            cantidadPasajeros: cantidad, 
             pasajeros: formData.map(pasajero => ({
                 tipoDocumento: pasajero.tipoDocumento,
                 numeroDocumento: pasajero.numeroDocumento,

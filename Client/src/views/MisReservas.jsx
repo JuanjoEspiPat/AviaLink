@@ -8,12 +8,6 @@ const MisReservas = () => {
     const [error, setError] = useState("");
     const { token } = useContext(UserContext);
 
-    // Función para manejar la selección de una reserva
-    const handleSeleccionarReserva = (vuelo, operacion) => {
-        console.log("Seleccionar tiquete", vuelo, operacion);
-        // Implement your ticket selection logic here
-    };
-
     // Función para obtener las reservas
     const fetchReservas = async () => {
         try {
@@ -43,22 +37,7 @@ const MisReservas = () => {
                 reservas.map((reserva) => (
                     <VueloCardReservas
                         key={reserva.id}
-                        vuelo={{
-                            id: reserva.id,
-                            ciudadOrigen: reserva.ciudadOrigen || 'Ciudad de Origen', // Añadir campos faltantes
-                            ciudadDestino: reserva.ciudadDestino || 'Ciudad de Destino',
-                            hora: reserva.hora || '00:00',
-                            horaLlegada: reserva.horaLlegada || '00:00',
-                            numeroAsiento: reserva.numeroAsiento,
-                            clase: reserva.clase,
-                            precio: reserva.precio,
-                            fecha: reserva.fecha,
-                            estado: reserva.estado,
-                            numeroMaletas: reserva.numeroMaletas,
-                            vuelo_id: reserva.vuelo_id,
-                            usuario_id: reserva.usuario_id
-                        }}
-                        onSeleccionarTiquete={handleSeleccionarReserva}
+                        reserva={reserva}
                     />
                 ))
             )}

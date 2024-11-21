@@ -1,0 +1,126 @@
+/* Estilo para el contenedor principal */
+.form-container {
+    max-width: 800px; /* Ancho máximo del contenedor */
+    margin: 0 auto; /* Centrar el contenedor horizontalmente */
+    padding: 20px; 
+}
+
+/* Títulos del formulario */
+.form-container h1 {
+    text-align: center; /* Centrar el texto */
+    margin-bottom: 20px; /* Espaciado inferior si es necesario */
+    color: var(--color4); /* Color de texto */
+}
+
+/* Estilo para cada formulario de pasajero */
+.pasajero-form {
+    display: grid; /* Usar grid para la disposición de los campos */
+    grid-template-columns: repeat(3, 1fr); /* Tres columnas de igual tamaño */
+    gap: 15px; /* Espacio entre los campos */
+    border: 1px solid #d3d3d3; /* Contorno gris claro */
+    border-radius: 5px; /* Bordes redondeados */
+    padding: 15px; /* Espaciado interno */
+    margin-bottom: 30px; /* Aumentar el espaciado entre formularios de pasajeros */
+    background-color: var(--color3); /* Fondo blanco */
+}
+
+/* Estilo para cada campo dentro del grupo */
+.pasajero-form .field-group {
+    display: contents; /* Permite que los elementos hijos hereden el grid layout del padre */
+}
+
+.pasajero-form .field-group label {
+    margin-bottom: 5px; /* Espacio inferior entre la etiqueta y el campo */
+}
+
+.pasajero-form .field-group input,
+.pasajero-form .field-group select {
+    width: 100%; /* Asegura que los campos ocupen todo el ancho disponible en su celda de grid */
+    padding: 10px; /* Espaciado interno en los campos (aumentado) */
+    border: 1px solid #ccc; /* Borde gris claro para los campos */
+    border-radius: 4px; /* Bordes redondeados para los campos */
+    box-sizing: border-box; /* Asegura que el padding y el borde se incluyan en el ancho total */
+}
+
+/* Estilo para el contenedor de botones */
+.button-container {
+    display: flex;
+    justify-content: space-between; /* Espacio entre botones */
+    margin-top: 20px; /* Espaciado superior entre el formulario y los botones */
+}
+
+/* Estilo para los botones */
+.btn {
+    padding: 15px 30px; /* Aumentar espaciado interno para botones más grandes */
+    border: none; /* Sin borde */
+    border-radius: 5px; /* Bordes redondeados */
+    cursor: pointer; /* Cambiar cursor al pasar sobre el botón */
+    font-size: 16px; /* Tamaño de fuente */
+}
+
+/* Estilo específico para el botón Reservar */
+.reservar-btn {
+    background-color: var(--color4); 
+    color: white; 
+}
+
+/* Estilo específico para el botón Volver */
+.volver-btn {
+    background-color: var(--color1); 
+    color: white;
+}
+
+/* Efecto hover para ambos botones */
+.btn:hover {
+    opacity: 0.8;
+}
+
+.pasajero-tittle {
+    display: flex;
+    align-items: center;
+}
+
+.pasajero-tittle img{
+    width: 30px;
+    height: 30px;
+    margin: 0;
+}
+
+.pasajero-tittle h2{
+    margin: 0;
+    margin-left: 10px;
+}
+
+/* Ocultar los controles deslizantes en inputs de tipo number */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Media Queries para Responsividad */
+
+/* Pantallas pequeñas (móviles)*/
+@media (max-width: 600px) {
+    .pasajero-form {
+        grid-template-columns: repeat(1, 1fr); /* Una sola columna en pantallas pequeñas */ 
+    }
+
+    .button-container {
+        flex-direction: column;
+        align-items:flex-start;
+        justify-content:flex-start;
+        width:auto;
+    }
+
+    .btn {
+        width :100%;
+        margin-bottom :10px;
+    }
+   /* Ocultar los controles deslizantes en inputs de tipo number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
