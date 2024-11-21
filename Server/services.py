@@ -1476,7 +1476,7 @@ def obtener_tiquetes(usuario: _schemas.UsuarioLogin, db: Session):
     return tiquetes
 
 # Obtener los tiquetes asociados a un usuario para un vuelo
-def obtener_tiquetes_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin, db: Session):
+def obtener_tiquetes_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin, db: Session = Depends(get_db)):
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.vuelo_id == id_vuelo).all()
     return tiquetes
 
