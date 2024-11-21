@@ -1673,11 +1673,23 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_a
     if not tiquetes_carrito:
         raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
 
-    vuelos_carrito = []
+    vuelos_carrito = {}
+
     for tiquete in tiquetes_carrito:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
-        if (vuelo, tiquete.clase) not in vuelos_carrito:
-            vuelos_carrito.append((vuelo, tiquete.clase))
+        # Usa el ID como clave principal
+        if vuelo.id not in vuelos_carrito:
+            vuelos_carrito[vuelo.id] = {
+                'vuelo': vuelo,
+                'clases': {}
+            }
+        
+        # Agrega o incrementa el contador para la clase
+        if tiquete.clase not in vuelos_carrito[vuelo.id]['clases']:
+            vuelos_carrito[vuelo.id]['clases'][tiquete.clase] = 1
+        else:
+            vuelos_carrito[vuelo.id]['clases'][tiquete.clase] += 1
+
     
     return vuelos_carrito
 
