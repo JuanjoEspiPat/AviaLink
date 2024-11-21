@@ -189,9 +189,6 @@ class AgregarACarrito(BaseModel):
     vuelo_id: str
     num_pasajeros: int
 
-class EliminarDelCarrito(BaseModel):
-    vuelo_id: str
-
 class EditarReserva(BaseModel):
     tipoDocumento: Optional[str]
     numeroDocumento: Optional[str]

@@ -148,7 +148,7 @@ const SeleccionarVuelos = () => {
                     <div>
                         <p>No hay paquetes de ida y vuelta disponibles</p>
                         <button classname='button-submit-vuelo'
-                         onClick={manejarRegresar}>Regresar</button>
+                        onClick={manejarRegresar}>Regresar</button>
                     </div>
                 )
             ) : (
@@ -177,7 +177,7 @@ const SeleccionarVuelos = () => {
                     <div>
                         <p>No hay resultados disponibles</p>
                         <button classname='button-submit-vuelo'
-                         onClick={manejarRegresar}>Regresar</button>
+                        onClick={manejarRegresar}>Regresar</button>
                     </div>
                 )
             )}
