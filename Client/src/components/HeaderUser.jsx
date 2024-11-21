@@ -302,7 +302,7 @@ function ResponsiveAppBar() {
                 onClick={handleOpenUserMenu}
                 sx={{ 
                   margin:'0',
-                  padding: '6px 9px 8px 7px',
+                  padding: '6px 9px 8px 4px',
                   borderRadius: '10px',
                   color: 'white',
                   '&:hover': { 
