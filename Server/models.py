@@ -99,8 +99,12 @@ class Tiquetes(_database.Base):
     asiento = relationship("Asiento", back_populates="tiquetes")
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
     usuario = relationship("UsuarioGeneral", back_populates="tiquetes")
-    pasajero_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Pasajero.id'))
-    pasajero = relationship("Pasajero", back_populates="tiquete")
+    pasajero_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Pasajero.id'), unique=True)
+    pasajero = relationship('Pasajero', 
+                            back_populates='tiquete', 
+                            uselist=False, 
+                            foreign_keys=[pasajero_id],
+                            primaryjoin="Tiquetes.pasajero_id == Pasajero.id")
     __mapper_args__ = {'polymorphic_on': estado}
     
 # Clase para las reservas (hereda de Tiquetes)
@@ -173,8 +177,12 @@ class Pasajero(_database.Base):
     vuelo = relationship("Vuelo", back_populates="pasajeros")
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
     usuario = relationship("UsuarioGeneral", back_populates="pasajeros")  # Relación inversa con Usuario
-    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))
-    tiquete = relationship("Tiquetes", back_populates="pasajero")
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'), unique=True)
+    tiquete = relationship('Tiquetes', 
+                           back_populates='pasajero', 
+                           uselist=False, 
+                           foreign_keys="[Tiquetes.pasajero_id]",
+                           primaryjoin="Pasajero.id == Tiquetes.pasajero_id")
 
 # Clase para las maletas
 class Maleta(_database.Base):
