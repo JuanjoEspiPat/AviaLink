@@ -106,6 +106,7 @@ class Tiquetes(_database.Base):
 # Clase para las reservas (hereda de Tiquetes)
 class Reserva(Tiquetes):
     __mapper_args__ = {'polymorphic_identity': 'Reserva'}
+    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.utcnow)
 
 # Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):

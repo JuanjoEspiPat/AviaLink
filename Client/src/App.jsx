@@ -31,6 +31,8 @@ import AgregarTarjeta from './views/AgregarTarjeta';
 import EditarTarjeta from './views/EditarTarjeta';
 import ReservarVuelo from './views/ReservarVuelo';
 import MisReservas from './views/MisReservas';
+import AgregarMaletas from './views/AgregarMaletas';
+import CambioSilla from './views/CambioSilla';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -120,7 +122,13 @@ function App() {
             } />}/>
         <Route path="*" element={<PaginaNoValida/>} />
         <Route path="/crear_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <CrearVuelos /> : <Navigate to="/gestion_vuelos" />} />
-        <Route path="/gestion_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <GestionarVuelos /> : <Navigate to="/" />}/>
+        <Route path="/gestion_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <GestionarVuelos /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : registroCompleto === false
+              ? '/admin'
+              : '/'
+            } />}/>
         <Route path="/editar_vuelos" element={token && tipoUsuario === 'Administrador' && registroCompleto? <EditarVuelos /> : <Navigate to="/gestion_vuelos" />} />
         <Route path='/cancelar_vuelo' element={token && tipoUsuario === 'Administrador' && registroCompleto? <CancelarVuelo /> : <Navigate to="/" />}/>
         <Route path="/seleccionar_vuelo" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <SeleccionarVuelo /> : <Navigate to={
@@ -166,6 +174,8 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
+        <Route path='/agregar_maletas' element={<AgregarMaletas />}/>
+        <Route path='/cambio_silla' element={<CambioSilla />}/>
       </Routes>
     </>
   )
