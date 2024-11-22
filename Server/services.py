@@ -1579,6 +1579,10 @@ def comprar_todo_carrito(usuario: _schemas.UsuarioLogin, db: Session):
     for tiquete in tiquetes:
         tiquete.estado = "Comprado"
 
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+        if asiento:
+            asiento.estado = "Comprado"
+
     generacion_tiquetes(usuario, tiquetes, db)
     
     db.commit()
@@ -1590,54 +1594,36 @@ def generacion_tiquetes(usuario, tiquetes, db):
 
     imagenes_cliente = []
     for tiquete in tiquetes:
-        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.clase == tiquete.clase, _models.Asiento.vuelo_id == tiquete.vuelo_id, _models.Asiento.estado == "Disponible").all()
-        if not asientos_disponibles:
-            raise HTTPException(status_code=404, detail="No hay asientos disponibles")
-        
-        # Escoger un asiento aleatorio
-        asiento = random.choice(asientos_disponibles)
-        asiento.estado = "Comprado"
-        asiento.cliente_id = tiquete.usuario_id
-        tiquete.asiento_id = asiento.id
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if not pasajero:
+            raise HTTPException(status_code=404, detail="No se encontró un pasajero asociado al tiquete")
 
-        #Numero de asiento
-        numero_asiento = asiento.id.split("-")[1]
-        tiquete.numeroAsiento = numero_asiento
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="No se encontró un vuelo asociado al tiquete")
 
-        pasajero = db.query(_models.Pasajero).filter(
-            _models.Pasajero.usuario_id == usuario.idUsuario,
-            _models.Pasajero.vuelo_id == tiquete.vuelo_id,
-            _models.Pasajero.tiquete_id == None  # Buscar pasajero sin tiquete asignado
-        ).first()
+        # Datos para el tiquete
+        datos_tiquete = {
+            'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
+            'numero_vuelo': pasajero.vuelo_id,
+            'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
+            'destino': vuelo.ciudadDestino,
+            'fecha': vuelo.fecha,
+            'hora': vuelo.hora,
+            'asiento': tiquete.numeroAsiento,
+            'clase': tiquete.clase,
+            'puerta': '12',
+            'hora_embarque': '2 horas antes del vuelo',
+            'numero_tiquete': tiquete.id
+        }
 
-        if pasajero:
-            # Asignar el tiquete al pasajero
-            pasajero.tiquete_id = tiquete.id
+        # Crear imagen del tiquete
+        imagenes = []
+        imagen_tiquete = generador.crear_tiquete(datos_tiquete)
+        imagenes.append(imagen_tiquete)
+        imagenes_cliente.append(imagen_tiquete)
 
-            vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
-
-            # Datos para el tiquete
-            datos_tiquete = {
-                'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
-                'numero_vuelo': pasajero.vuelo_id,
-                'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
-                'destino': vuelo.ciudadDestino,
-                'fecha': vuelo.fecha,
-                'hora': vuelo.hora,
-                'asiento': numero_asiento,
-                'clase': tiquete.clase,
-                'puerta': '12',
-                'hora_embarque': '2 horas antes del vuelo',
-                'numero_tiquete': tiquete.id
-            }
-
-            # Crear imagen del tiquete
-            imagenes = []
-            imagen_tiquete = generador.crear_tiquete(datos_tiquete)
-            imagenes.append(imagen_tiquete)
-            imagenes_cliente.append(imagen_tiquete)
-
-            enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
+        enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
     
     cliente = db.query(_models.Cliente).filter(_models.Cliente.idUsuario == usuario.idUsuario).first()
     enviar_correo_imagenes(cliente.correoElectronico, "Tiquetes aéreos Avialink", "Adjunto encontrará sus tiquetes aéreos", imagenes_cliente)
