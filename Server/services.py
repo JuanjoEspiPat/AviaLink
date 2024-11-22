@@ -814,7 +814,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
 
     # Si ya existe una reserva para este vuelo, no permitir crear otra
-    reserva_existente = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.pasajero_id != None).first()
+    reserva_existente = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.estado == "Reservado").first()
     if reserva_existente:
         raise HTTPException(status_code=400, detail="Ya existe una reserva completa para este vuelo")
 
@@ -928,17 +928,16 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 
 # Pasar tiquetes de reservado a en carrito
-def pasar_a_carrito(id_tiquete: int, 
+def pasar_a_carrito(id_vuelo: str,
+                    clase: str, 
                     usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                     db: Session = Depends(get_db)):
-    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
-    if tiquete is None:
-        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == id_vuelo, _models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.clase == clase, _models.Tiquetes.estado == "Reservado").all()
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
     
-    if tiquete.estado != "Reservado":
-        raise HTTPException(status_code=400, detail="El tiquete no está en estado 'Reservado'")
-    
-    tiquete.estado = "EnCarrito"
+    for tiquete in tiquetes:
+        tiquete.estado = "EnCarrito"
     db.commit()
 
     return {"detail": "Tiquete movido al carrito correctamente"}
@@ -1723,17 +1722,21 @@ def generacion_tiquetes(usuario, tiquetes, db):
         }
 
         # Crear imagen del tiquete
-        imagenes = []
         imagen_tiquete = generador.crear_tiquete(datos_tiquete)
-        imagenes.append(imagen_tiquete)
-        imagenes_cliente.append(imagen_tiquete)
 
-        enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
-    
+        # Guardar la imagen en el sistema de archivos
+        nombre_imagen = os.path.join("Tiquetes_images", f"tiquete_{tiquete.id}.png")
+        imagen_tiquete.save(nombre_imagen)  # Suponiendo que imagen_tiquete es un objeto PIL.Image
+
+        # Agregar solo el nombre del archivo a la lista de imágenes
+        imagenes_cliente.append(nombre_imagen)
+
+        # Enviar correo al pasajero con su tiquete
+        enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", [nombre_imagen])
+
+    # Enviar correo al cliente con todos los tiquetes
     cliente = db.query(_models.Cliente).filter(_models.Cliente.idUsuario == usuario.idUsuario).first()
     enviar_correo_imagenes(cliente.correoElectronico, "Tiquetes aéreos Avialink", "Adjunto encontrará sus tiquetes aéreos", imagenes_cliente)
-
-
 
 # Enviar correo con imagenes
 def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str, imagenes: list = None):
@@ -1760,14 +1763,15 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
     mensaje.attach(MIMEText(cuerpo_mensaje, 'plain'))
 
     # Agregar imágenes si se proporcionan
+    # Agregar imágenes si se proporcionan
     if imagenes:
-        for ruta_imagen in imagenes:
+        for nombre_imagen in imagenes:
             try:
-                with open(ruta_imagen, 'rb') as archivo_imagen:
-                    img = MIMEImage(archivo_imagen.read(), name=os.path.basename(ruta_imagen))
+                with open(nombre_imagen, 'rb') as archivo_imagen:
+                    img = MIMEImage(archivo_imagen.read(), name=os.path.basename(nombre_imagen))
                     mensaje.attach(img)
             except Exception as e:
-                print(f'Error al adjuntar imagen {ruta_imagen}: {e}')
+                print(f'Error al adjuntar imagen {nombre_imagen}: {e}')
 
     try:
         # Conectar al servidor SMTP
