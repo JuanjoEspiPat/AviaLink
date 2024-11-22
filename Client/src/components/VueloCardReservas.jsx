@@ -3,6 +3,8 @@ import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import '../styles/VueloCardReservas.css';
+import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
+import { Link, useNavigate } from 'react-router-dom';
 
 const VueloCardReservas = ({ reserva }) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
@@ -18,19 +20,38 @@ const VueloCardReservas = ({ reserva }) => {
         }
     };
 
+    const navigate = useNavigate();
+    const handleNavigateEditar = (id_reserva, clase, id_vuelo, cant_pasajeros) => {
+        navigate('/editar_reservas', { state: { id_reserva, clase, id_vuelo, cant_pasajeros } });
+    };
+
     // Calcula el tiempo restante de la reserva
     const calcularTiempoRestante = () => {
         const fechaCreacion = new Date(reserva.fecha_creacion);
-        const fechaLimite = new Date(fechaCreacion.getTime() + 24 * 60 * 60 * 1000); // 24 horas después
-        const ahora = new Date();
+        // Obtener el UTC del destino
+        const indexDestino = CiudadesIJSON.vuelos_internacionales.destino.indexOf(vuelo.ciudadDestino);
+        const utcDestino = indexDestino !== -1 
+            ? parseInt(CiudadesIJSON.vuelos_internacionales.utc[indexDestino], 10) 
+            : 0;
         
-        const diferencia = fechaLimite - ahora;
+        // Ajustar la fecha límite considerando UTC
+        const fechaLimite = new Date(fechaCreacion.getTime() + (24 * 60 * 60 * 1000));
+        const ahora = new Date();
+    
+        // Ajustar la diferencia considerando UTC
+        const diferencia = fechaLimite - ahora - (utcDestino * 60 * 60 * 1000);
         
         if (diferencia <= 0) return "Reserva expirada";
-
-        const horas = Math.floor(diferencia / (1000 * 60 * 60));
+    
+        // Calcular horas y minutos de manera más precisa
+        const horasTotal = Math.floor(diferencia / (1000 * 60 * 60));
         const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
-        return `${horas}:${minutos.toString().padStart(2, '0')}`;
+    
+        // Formatear la salida para mostrar siempre en formato "HH:MM"
+        const horasFormateadas = horasTotal.toString();
+        const minutosFormateados = minutos.toString().padStart(2, '0');
+    
+        return `${horasFormateadas}:${minutosFormateados}`;
     };
 
     // Actualiza el tiempo restante cada segundo
@@ -55,7 +76,50 @@ const VueloCardReservas = ({ reserva }) => {
         });
     };
 
-    const obtenerHoraLlegada = () => vuelo.horaVuelo;
+    // Función modificada para calcular hora de llegada con UTC
+    const obtenerLlegada = (horaVuelo, tiempoVuelo) => {
+        // Obtener el UTC del destino
+        const indexDestino = CiudadesIJSON.vuelos_internacionales.destino.indexOf(vuelo.ciudadDestino);
+        const utcDestino = indexDestino !== -1 
+            ? parseInt(CiudadesIJSON.vuelos_internacionales.utc[indexDestino], 10) 
+            : 0;
+
+        // Convertir la hora de vuelo a objeto Date
+        const [hours, minutes] = horaVuelo.split(':').map(Number);
+        const fechaSalida = new Date();
+        fechaSalida.setHours(hours, minutes, 0, 0);
+    
+        // Procesar el tiempo de vuelo
+        let horasAdicionales = 0;
+        let minutosAdicionales = 0;
+    
+        // Separar horas y minutos del tiempo de vuelo
+        const partes = tiempoVuelo.split(' ');
+        partes.forEach(parte => {
+        if (parte.includes('h')) {
+            horasAdicionales = parseInt(parte);
+        } else if (parte.includes('min')) {
+            minutosAdicionales = parseInt(parte);
+        }
+        });
+    
+        // Calcular la hora de llegada ajustando UTC
+        const fechaLlegada = new Date(fechaSalida);
+        fechaLlegada.setHours(
+        fechaLlegada.getHours() + horasAdicionales + utcDestino,
+        fechaLlegada.getMinutes() + minutosAdicionales
+        );
+    
+        // Formatear la hora de llegada
+        const horaLlegada = fechaLlegada.toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+        });
+    
+        return horaLlegada;
+    };
+        
 
     const formatearPrecioTotal = () => {
         const precioBase = reserva.clase === "ClaseEconomica" ? vuelo.costoClaseEconomica : vuelo.costoPrimeraClase;
@@ -82,15 +146,15 @@ const VueloCardReservas = ({ reserva }) => {
     }, [vuelo.origen, vuelo.destino]);
 
     return (
-        <Grid container rowSpacing={1} columnSpacing={1} className='square mb-4 border rounded-lg shadow-md bg-white'>
-            <Grid item xs={12} md={6}>
+        <Grid className='square-reserva' container rowSpacing={1} columnSpacing={1}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <div className='image-container-card' style={{
                     backgroundImage: `
                         url(/img/${vuelo.origen.replace(/ /g, '%20')}.png),
                         url(/img/${vuelo.destino.replace(/ /g, '%20')}.png)`
-                }}>
-                    <p className='roboto-bold content vuelo-tipo text-white'>
-                        {"Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fechaVuelo)}
+                    }}>
+                    <p className='roboto-bold content vuelo-tipo text-white text-clase'>
+                        {"Vuelo " + vuelo.tipoVuelo + " - " + reserva.clase}
                     </p>
                     <div className='content vuelo-info'>
                         <div className='vuelo-ciudad'>
@@ -103,13 +167,13 @@ const VueloCardReservas = ({ reserva }) => {
                         </div>
                         <div className='vuelo-ruta'>
                             <ResponsiveFlightRoute />
-                            <p className='vuelo-duracion text-white'>
+                            <p className='vuelo-duracion-reserva'>
                                 {tiempoVuelo}
                             </p>
                         </div>
                         <div className='vuelo-ciudad'>
                             <p className='roboto-bold vuelo-hora text-white'>
-                                {obtenerHoraLlegada()}
+                                {obtenerLlegada(vuelo.horaVuelo, tiempoVuelo)}
                             </p>
                             <p className='roboto-bold vuelo-codigo text-white'>
                                 {ciudades[vuelo.destino]}
@@ -118,81 +182,65 @@ const VueloCardReservas = ({ reserva }) => {
                     </div>
                 </div>
             </Grid>
-            <Grid item xs={12} md={6} className='p-4 bg-white'>
-                <div className='flex flex-col gap-2'>
-                    <div className='flex justify-between items-center'>
-                        <p className='text-lg font-bold text-gray-800'>Reserva #{reserva.id_reserva}</p>
-                        <div className='text-sm'>
-                            <p className='text-gray-500 mb-1'>Tiempo restante:</p>
-                            <span className={`px-3 py-1 rounded-full ${tiempoRestante === 'Reserva expirada' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                                {tiempoRestante === 'Reserva expirada' ? 'Expirada' : tiempoRestante}
-                            </span>
+            <Grid size={{ xs: 6, md: 4.5 }}>
+                <div className='flex-titulos'>
+                    <div className='flex-precio'>
+                        <p className='roboto-bold precio-titulo'>Precio</p>
+                        <div className='precio-valor'>
+                            <p className="precio-tipo">
+                                COP
+                            </p>
+                            <p className='precio-result precio-valor-reserva'>
+                                {formatearPrecioUnitario()}
+                            </p>
                         </div>
                     </div>
-                    <div className='bg-gray-50 p-4 rounded-lg mt-2'>
-                        <p className='text-sm text-gray-600 mb-2'>Fecha de reserva: {formatearFechaCreacion(reserva.fecha_creacion)}</p>
-                        <p className='text-sm text-gray-600 mb-2'>Tipo de vuelo: {vuelo.tipoVuelo}</p>
-                        <p className='text-sm text-gray-600 mb-2'>Clase: {reserva.clase === "ClaseEconomica" ? "Económica" : "Primera Clase"}</p>
-                        <p className='text-sm text-gray-600'>Estado: {vuelo.estado}</p>
+                    <div className='flex-pasajeros'>
+                        <p className='roboto-bold precio-titulo'>Cantidad</p>
+                        <p className='roboto-bold precio-result precio-valor-reserva'>{reserva.num_pasajeros}</p>
                     </div>
-                    <div className='bg-white border border-gray-200 p-4 rounded-lg mt-2'>
-                        <div className='flex justify-between items-center mb-2'>
-                            <p className='text-sm text-gray-600'>Precio por pasajero:</p>
-                            <p className='font-semibold text-gray-800'>COP {formatearPrecioUnitario()}</p>
-                        </div>
-                        <div className='flex justify-between items-center mb-2'>
-                            <p className='text-sm text-gray-600'>Cantidad de pasajeros:</p>
-                            <p className='font-semibold text-gray-800'>{reserva.num_pasajeros}</p>
-                        </div>
-                        <div className='border-t pt-2 mt-2'>
-                            <div className='flex justify-between items-center'>
-                                <p className='text-sm font-bold text-gray-600'>Total:</p>
-                                <p className='text-xl font-bold text-blue-600'>COP {formatearPrecioTotal()}</p>
-                            </div>
+                    <div className='flex-total'>
+                        <p className='roboto-bold precio-titulo'>Precio total</p>
+                        <div className='precio-valor'>
+                            <p className="precio-tipo">
+                                COP
+                            </p>
+                            <p className='precio-result precio-valor-reserva'>
+                                {formatearPrecioTotal()}
+                            </p>
                         </div>
                     </div>
-
-                    {/* Botones con iconos */}
-                    <div className="flex justify-between mt-4">
-                        {/* Botón Editar */}
-                        <button 
-                            className="button-card-vuelos button-submit roboto-bold flex items-center"
-                            onClick={() => {/* Lógica para editar */}}
-                        >
-                            Editar
-                            <img src='/icons/calendar_clock.svg' alt='Editar' className='button-icon ml-1' />
-                        </button>
-
-                        {/* Botón Cancelar */}
-                        <button 
-                            className="button-card-vuelos button-submit roboto-bold flex items-center"
-                            onClick={() => {/* Lógica para cancelar */}}
-                        >
-                            Cancelar
-                            <img src='/icons/trash.svg' alt='Cancelar' className='button-icon ml-1' />
-                        </button>
-
-                        {/* Botón Adicional 1 */}
-                        <button 
-                            className="button-card-vuelos button-submit roboto-bold flex items-center"
-                            onClick={() => {/* Lógica para otra acción */}}
-                        >
-                            Otra Acción
-                            <img src='/icons/suitcase_white.svg' alt='Otra Acción' className='button-icon ml-1' />
-                        </button>
-
-                        {/* Botón Adicional 2 */}
-                        <button 
-                            className="button-card-vuelos button-submit roboto-bold flex items-center"
-                            onClick={() => {/* Lógica para otra acción */}}
-                        >
-                            Más Opciones
-                            <img src='/icons/edit.svg' alt='Más Opciones' className='button-icon ml-1' />
-                        </button>
-
-                    </div>
-
                 </div>
+            </Grid>
+            <Grid size = {{ xs: 6, md: 3.5 }} className='btns-reserva'> 
+                <button 
+                    className="button-card-vuelos button-submit roboto-bold flex items-center comprar-text"
+                    onClick={() => {
+                    }}
+                >
+                    COMPRAR
+                    <img src='/icons/shop.svg' alt='Otra Acción' className='ml-1' />
+                </button>
+                <button 
+                    className="button-card-vuelos button-submit roboto-bold flex items-center"
+                    onClick={() => {/* Lógica para otra acción */}}
+                >
+                    <img src='/icons/suitcase_white.svg' alt='Más Opciones' className='button-icon-reserva ml-1 ' />
+                </button>
+                <button 
+                    className="button-card-vuelos button-submit roboto-bold flex items-center"
+                    onClick={() => { 
+                        handleNavigateEditar(reserva.id_reserva, reserva.clase, vuelo.id, reserva.num_pasajeros);
+                    }}
+                >
+                    <img src='/icons/edit.svg' alt='Más Opciones' className='button-icon-reserva1 ml-1' />
+                </button>
+                <button 
+                    className="button-card-vuelos button-submit roboto-bold flex items-center"
+                    onClick={() => {/* Lógica para cancelar */}}
+                >
+                    <img src='/icons/trash.svg' alt='Cancelar' className='button-icon-reserva1 ml-1' />
+                </button>  
             </Grid>
         </Grid>
     );
