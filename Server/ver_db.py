@@ -1,3 +1,4 @@
+'''
 from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 import services
@@ -20,9 +21,8 @@ except Exception as e:
 finally:
     # Cierra la sesión
     db.close()
-
-
 '''
+
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -63,7 +63,6 @@ def importar_data():
 
 # Ejecuta la función de importación
 importar_data()
-'''
 
 '''
 import pandas as pd

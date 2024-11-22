@@ -228,3 +228,11 @@ class EditarMaleta(BaseModel):
 
 class EliminarMaleta(BaseModel):
     id_tiquete: int
+
+class ReservaResponse(BaseModel):
+    id_reserva: int
+    id_vuelo: str
+    cantidad_pasajeros: int
+    tipo_clase: str
+    pasajeros: List[PasajeroReserva]
+

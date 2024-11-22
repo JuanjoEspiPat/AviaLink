@@ -1231,26 +1231,61 @@ def ver_carrito(usuario: _schemas.UsuarioLogin, db: Session):
 
 # Editar una reserva
 def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener la reserva
     reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    
     if not reserva:
         raise HTTPException(status_code=404, detail="Reserva no encontrada")
 
-    for key, value in datos.dict().items():
-        setattr(reserva, key, value)
+    # Obtener los pasajeros asociados a la reserva
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+
+    # Actualizar la información de los pasajeros
+    for pasajero in pasajeros:
+        if datos.tipoDocumento:
+            pasajero.tipoDocumento = datos.tipoDocumento
+        if datos.numeroDocumento:
+            pasajero.numeroDocumento = datos.numeroDocumento
+        if datos.nombre:
+            pasajero.nombre = datos.nombre
+        if datos.apellido:
+            pasajero.apellido = datos.apellido
+        if datos.fechaNacimiento:
+            pasajero.fechaNacimiento = datos.fechaNacimiento
+        if datos.telefono:
+            pasajero.telefono = datos.telefono
+        if datos.correoElectronico:
+            pasajero.correoElectronico = datos.correoElectronico
+        if datos.genero:
+            pasajero.genero = datos.genero
+        if datos.nombreContacto:
+            pasajero.nombreContacto = datos.nombreContacto
+        if datos.correoContacto:
+            pasajero.correoContacto = datos.correoContacto
 
     db.commit()
     db.refresh(reserva)
-    return reserva
+
+    return {"detail": "Reserva y pasajeros actualizados correctamente"}
 
 # Eliminar una reserva
 def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener la reserva
     reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva, _models.Reserva.usuario_id == usuario.idUsuario).first()
+    
     if not reserva:
         raise HTTPException(status_code=404, detail="Reserva no encontrada")
 
+    # Eliminar los pasajeros asociados a la reserva
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+    for pasajero in pasajeros:
+        db.delete(pasajero)
+
+    # Eliminar la reserva
     db.delete(reserva)
     db.commit()
-    return {"detail": "Reserva eliminada correctamente"}
+    
+    return {"detail": "Reserva y pasajeros eliminados correctamente"}
 
 # Ver mis reservas
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
@@ -1304,7 +1339,7 @@ def agregar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1312,7 +1347,7 @@ def agregar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1405,7 +1440,7 @@ def editar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1413,11 +1448,11 @@ def editar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
-                detail="Excede el límite de 2 maletas de tipo 2"
+                detail="Excede el límite de 2 maletas de tipo 2 "
             )
 
     # Eliminar maletas existentes del tiquete
@@ -1653,21 +1688,22 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
         print('Correo enviado exitosamente!')
 
     except Exception as e:
-        print(f'Error al enviar el correo: {e}')
+        print(f'Error al  enviar el correo: {e}')
 
     finally:
         servidor.quit()  # Cerrar la conexión
 
-# Obtener tiquetes comprados
+
 def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                       db: Session = Depends(get_db)):
     tiquetes_comprados = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
                                                             _models.Tiquetes.estado == "Comprado").all()
     return tiquetes_comprados
 
-# Obtener vuelos en carrito
+
 def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                    db: Session = Depends(get_db)):
+    
     tiquetes_carrito = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
                                                          _models.Tiquetes.estado == "EnCarrito").all()
     
@@ -1809,4 +1845,78 @@ class GeneradorTiquete:
 
         return imagen
     
+def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+    reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva).first()
+
+    if not reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+    # Verificar que la reserva pertenece al usuario actual
+    if reserva.usuario_id != usuario.idUsuario:
+        raise HTTPException(status_code=403, detail="No tienes permiso para ver esta reserva")
+
+    # Incluir la información de los pasajeros
+    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+
+    # Convertir los pasajeros a un formato adecuado para la respuesta
+    pasajeros_data = [
+        {
+            "tipoDocumento": pasajero.tipoDocumento,
+            "numeroDocumento": pasajero.numeroDocumento,
+            "nombre": pasajero.nombre,
+            "apellido": pasajero.apellido,
+            "fechaNacimiento": pasajero.fechaNacimiento,
+            "telefono": pasajero.telefono,
+            "correoElectronico": pasajero.correoElectronico,
+            "genero": pasajero.genero,
+            "nombreContacto": pasajero.nombreContacto,
+            "correoContacto": pasajero.correoContacto
+        }
+        for pasajero in pasajeros
+    ]
+
+    return {
+        "id_reserva": reserva.id,
+        "id_vuelo": reserva.vuelo_id,
+        "cantidad_pasajeros": len(pasajeros),
+        "tipo_clase": reserva.clase,
+        "pasajeros": pasajeros_data
+    }
+
+def reintegracion_vuelo(id_vuelo_cancelado: str, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener el vuelo cancelado
+    vuelo_cancelado = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_cancelado).first()
     
+    if not vuelo_cancelado:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+
+    # Buscar vuelos similares (mismo origen y destino) en diferentes fechas
+    vuelos_similares = db.query(_models.Vuelo).filter(
+        _models.Vuelo.ciudadOrigen == vuelo_cancelado.ciudadOrigen,
+        _models.Vuelo.ciudadDestino == vuelo_cancelado.ciudadDestino,
+        _models.Vuelo.fecha != vuelo_cancelado.fecha,
+        _models.Vuelo.estado == "Programado"
+    ).all()
+
+    if not vuelos_similares:
+        return {"detail": "No hay vuelos disponibles para reubicación"}
+
+    return vuelos_similares
+
+def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session):
+    # Obtener el tiquete y el nuevo vuelo
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    vuelo_nuevo = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_nuevo).first()
+
+    if not tiquete or not vuelo_nuevo:
+        raise HTTPException(status_code=404, detail="Tiquete o vuelo no encontrado")
+
+    # Actualizar el tiquete con el nuevo vuelo
+    tiquete.vuelo_id = vuelo_nuevo.id
+    tiquete.fecha = vuelo_nuevo.fecha
+    tiquete.estado = "Reubicado"
+
+    db.commit()
+    db.refresh(tiquete)
+
+    return {"detail": "Reubicación confirmada", "tiquete": tiquete}
