@@ -814,7 +814,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
 
     # Si ya existe una reserva para este vuelo, no permitir crear otra
-    reserva_existente = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.pasajero_id != None).first()
+    reserva_existente = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.usuario_id == usuario.idUsuario, _models.Tiquetes.estado == "Reservado").first()
     if reserva_existente:
         raise HTTPException(status_code=400, detail="Ya existe una reserva completa para este vuelo")
 
