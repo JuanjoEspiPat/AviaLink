@@ -928,17 +928,17 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 
 # Pasar tiquetes de reservado a en carrito
-def pasar_a_carrito(id_vuelo: str, 
+def pasar_a_carrito(id_tiquete: int, 
                     usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                     db: Session = Depends(get_db)):
-    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == id_vuelo, _models.Tiquetes.usuario_id == usuario_actual.idUsuario).all()
-    if not tiquetes:
-        raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    if tiquete is None:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
     
-    for tiquete in tiquetes:
-        if tiquete.estado != "Reservado":
-            raise HTTPException(status_code=400, detail="El tiquete no está en estado 'Reservado'")
-        tiquete.estado = "EnCarrito"
+    if tiquete.estado != "Reservado":
+        raise HTTPException(status_code=400, detail="El tiquete no está en estado 'Reservado'")
+    
+    tiquete.estado = "EnCarrito"
     db.commit()
 
     return {"detail": "Tiquete movido al carrito correctamente"}
@@ -1354,6 +1354,9 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
         if vuelo.id not in vuelos_procesados:
             vuelos_procesados.add(vuelo.id)  # Agregar el vuelo al conjunto de vuelos procesados
             
+            # Obtener los pasajeros para este vuelo
+            pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).all()
+            
             reservas_info.append({
                 "id_reserva": reserva.id,
                 "fecha_creacion": reserva.fecha_creacion,
@@ -1370,14 +1373,28 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
                     "costoPrimeraClase": vuelo.costoPrimeraClase,
                     "estado": vuelo.estado
                 },
-                "num_pasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
-                "clase": reserva.clase
+                "num_pasajeros": len(pasajeros),  # Contar el número de pasajeros
+                "clase": reserva.clase,
+                "pasajeros": [  # Agregar la lista de pasajeros aquí
+                    {
+                        "id_pasajero": pasajero.id,
+                        "nombre": pasajero.nombre, 
+                        "apellido": pasajero.apellido,
+                        "fechaNacimiento": pasajero.fechaNacimiento,
+                        "telefono": pasajero.telefono,
+                        "correoElectronico": pasajero.correoElectronico,
+                        "genero": pasajero.genero,
+                        "nombreContacto": pasajero.nombreContacto,
+                        "correoContacto": pasajero.correoContacto,
+                        "tipoDocumento": pasajero.tipoDocumento,
+                        "numeroDocumento": pasajero.numeroDocumento,
+                        "vuelo_id": pasajero.vuelo_id,
+                        "usuario_id": pasajero.usuario_id,
+                        "tiquete_id": pasajero.tiquete_id
+                        # Agrega otros campos necesarios del pasajero aquí
+                    } for pasajero in pasajeros
+                ]
             })
-
-        # Agregar información de pasajeros independientemente de si el vuelo fue procesado o no
-        reservas_info.append({
-            "pasajero": db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
-        })
 
     return reservas_info
 
