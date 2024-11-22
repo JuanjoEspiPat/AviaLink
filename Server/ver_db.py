@@ -12,8 +12,10 @@ try:
     pasajeros = db.query(models.Pasajero).all()
     vuelo = db.query(models.Vuelo).filter(models.Vuelo.id == pasajeros[0].vuelo_id).first()
     tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == pasajeros[0].vuelo_id).first()
-
+    correo = "luissebastian.conde@utp.edu.co"
     pasajero = pasajeros[0]
+
+    generador = services.GeneradorTiquete()
     datos_tiquete = {
             'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
             'numero_vuelo': pasajero.vuelo_id,
@@ -27,8 +29,10 @@ try:
             'hora_embarque': '2 horas antes del vuelo',
             'numero_tiquete': tiquete.id
         }
+    
+    imagen = generador.crear_tiquete(datos_tiquete)
 
-    services.enviar_correo_imagenes
+    services.enviar_correo_imagenes(correo, "Prueba", "Prueba", [imagen])
     
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
