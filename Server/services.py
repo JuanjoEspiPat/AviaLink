@@ -1832,7 +1832,7 @@ def verificar_informacion_completa(id_vuelo: str,
                                                  _models.Tiquetes.vuelo_id == id_vuelo,
                                                  _models.Tiquetes.clase == clase).all()
     
-    if not tiquetes:
+    if tiquetes is None:
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
     
     completa_info = False

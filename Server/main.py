@@ -636,9 +636,10 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get
 # Ver que vuelos en el carrito tienen completa la información de reserva
 @app.get("/api/verificar_informacion_completa")
 def verificar_informacion_completa(id_vuelo: str, 
+                                   clase: str,
                                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                                    db: Session = Depends(_services.get_db)):
-    return _services.verificar_informacion_completa(id_vuelo, usuario_actual, db)
+    return _services.verificar_informacion_completa(id_vuelo, clase, usuario_actual, db)
 
 # Ruta para obtener una reserva específica
 @app.get("/api/reserva/{id_reserva}", response_model=_schemas.ReservaResponse)
