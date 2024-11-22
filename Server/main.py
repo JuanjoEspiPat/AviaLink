@@ -654,6 +654,13 @@ async def reintegracion_vuelo(id_vuelo_cancelado: str, usuario_actual: _schemas.
 async def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session = Depends(_services.get_db)):
     return _services.confirmar_reubicacion(id_vuelo_nuevo, id_tiquete, db)
 
+#Ruta para completar información de un vuelo en el carrito de compras
+@app.post("/api/completar_información_carrito")
+def completar_información_carrito(datos: _schemas.CompletarInformacion, 
+                                usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                                db: Session = Depends(_services.get_db)):
+    return _services.completar_información_carrito(datos, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
