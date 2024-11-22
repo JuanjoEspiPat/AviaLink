@@ -1579,6 +1579,10 @@ def comprar_todo_carrito(usuario: _schemas.UsuarioLogin, db: Session):
     for tiquete in tiquetes:
         tiquete.estado = "Comprado"
 
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+        if asiento:
+            asiento.estado = "Comprado"
+
     generacion_tiquetes(usuario, tiquetes, db)
     
     db.commit()
