@@ -48,7 +48,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
         navigate('/agregar_maletas', {
             state: {
                 tiquetes: tiquetesFiltrados,
-                precioTotal: precioTotal2, 
+                precioTotal: precioTotal, 
             }
         });
     };

@@ -5,7 +5,7 @@ import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import '../styles/VueloCardReservas.css';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import { Link, useNavigate } from 'react-router-dom';
-import { deleteDataWithToken, getDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken, postDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
@@ -34,6 +34,16 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
             setTiquetes(response);
         } catch (error) {
             throw new Error("Error al obtener los tiquetes del usuario:", error);
+        }
+    };
+
+    const agregarCarrito = async () => {
+        try {
+            const response = await postDataWithToken(`/api/pasar_a_carrito?id_vuelo=${vuelo.id}&clase=${reserva.clase}`,token, token);
+            console.log("Vuelo agregado al carrito:", response);
+            navigate('/carrito');
+        } catch (error) {
+            console.error("Error al agregar el vuelo al carrito:", error);
         }
     };
 
@@ -231,9 +241,7 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
                 <Grid size={{ xs: 6, md: 3.5 }} className='btns-reserva'> 
                     <button 
                         className="button-card-vuelos button-submit roboto-bold flex items-center comprar-text"
-                        onClick={() => {
-                            // Lógica para comprar
-                        }}
+                        onClick={() => agregarCarrito()}
                     >
                         COMPRAR
                         <img src='/icons/shop.svg' alt='Otra Acción' className='ml-1' />
