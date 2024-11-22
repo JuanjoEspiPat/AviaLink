@@ -31,6 +31,7 @@ const AgregarMaletas = () => {
         const fetchMaletas = async () => {
             setIsLoading(true);
             try {
+                console.log(tiquetes);
                 const maletasPromises = tiquetes.map(tiquete => 
                     fetchData(`/api/maletas?id_tiquete=${tiquete.id}`)
                 );

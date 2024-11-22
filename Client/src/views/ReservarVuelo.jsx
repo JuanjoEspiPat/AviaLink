@@ -15,7 +15,7 @@ const regex = {
 const ReservarVuelo = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { id, clase, cantidad } = location.state || {};
+    const { id, clase, cantidad,tipo} = location.state || {};
     const { token } = useContext(UserContext);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -199,9 +199,13 @@ const ReservarVuelo = () => {
         };
 
         try {
-            const response = await postDataWithToken("/api/completar_reserva", requestData, token);
-            setSuccess('Reserva completada con éxito');
-            
+            if (tipo === 'carrito') {
+                const response = await postDataWithToken("/api/completar_información_carrito", requestData, token);
+                setSuccess('Se ha completado la información de los pasajeros');
+            } else {
+                const response = await postDataWithToken("/api/completar_reserva", requestData, token);
+                setSuccess('Reserva completada con éxito');
+            }
         } catch (error) {
             setSuccess("");
             setError(
@@ -427,7 +431,7 @@ const ReservarVuelo = () => {
                 <div className="button-container">
                     <button 
                         type="button" 
-                        className="btn volver-btn" 
+                        className="btn volver-btn roboto-bold" 
                         onClick={() => navigate(-1)}
                         disabled={isSubmitting}
                     >
@@ -435,14 +439,14 @@ const ReservarVuelo = () => {
                     </button>
                     <button 
                         type="submit" 
-                        className="btn reservar-btn"
+                        className="btn reservar-btn roboto-bold"
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? 'Procesando...' : 'Reservar'}
+                        {isSubmitting ? 'Procesando...' : tipo === 'carrito' ? 'Completar Información' : 'Reservar'}
                     </button>                
                 </div>               
             </form>
-            {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/'}/>)} 
+            {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={tipo === 'carrito' ? '/carrito' : '/'}/>)} 
             {error && <Alertas mensaje={error} tipo="error"/>} 
         </div>
     );

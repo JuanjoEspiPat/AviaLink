@@ -111,6 +111,21 @@ const CarritoCompras = () => {
         });
     };
 
+    const handleComprarTodo = () => {
+        setMostrarMetodosPago(true);
+    }
+
+    const handleVolver = () => {
+        setMostrarMetodosPago(false);
+    }
+
+    if (mostrarMetodosPago) {
+        return <SeleccionarMetodoPago 
+                    totalCompra={totalCompra}
+                    onVolver={handleVolver}
+                />;
+    }
+
     return (
         <section className="section-carrito">
             <h1 className="title">CARRITO DE COMPRAS</h1>
@@ -131,7 +146,7 @@ const CarritoCompras = () => {
                         </div>
                         <button 
                             className="button-submit roboto-bold" 
-                            onClick={() => setMostrarMetodosPago(true)}
+                            onClick={handleComprarTodo}
                         >
                             COMPRAR TODO
                         </button>

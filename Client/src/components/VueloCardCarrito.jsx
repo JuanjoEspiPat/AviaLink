@@ -19,10 +19,22 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
     const [tiquetes, setTiquetes] = useState([]);
+    const [informacionCompeta, setInformacionCompleta] = useState(false);
+    const [permitirMaletas, setPermitirMaletas] = useState(false);
+
+    const estadoInformacion = async () => {
+        try {
+            const response = await getDataWithToken(`/api/verificar_informacion_completa?id_vuelo=${vuelo.id}`, token);
+            setInformacionCompleta(response);
+        } catch (error) {
+            console.error("Error al verificar la información completa:", error);
+        }
+    };
 
     const obtenerTiquetes = async () => {
         try {
             const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
+            setTiquetes(response);
         } catch (error) {
             throw new Error("Error al obtener los tiquetes del usuario:", error);
         }
@@ -30,7 +42,9 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
 
     const agregarMaletas = () => {
         //Filtar los tiquetes que corresponden al vuelo y clase
+        console.log(tiquetes);
         const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === clase);
+        console.log(tiquetesFiltrados)
         navigate('/agregar_maletas', {
             state: {
                 tiquetes: tiquetesFiltrados,
@@ -39,13 +53,16 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
         });
     };
 
-    const eliminarCompra = async (idVuelo,clase) => {
-        try {
-            const response = await deleteDataWithToken(`/api/eliminar_carrito?vuelo_id=${idVuelo}&clase=${clase}`, token);
-        } catch (error) {
-            console.error("Error al eliminar la compra:", error);
-        }
-    }
+    const completarInformacion = () => {
+        navigate('/completar_informacion', {
+            state: {
+                id: vuelo.id,
+                clase: clase,
+                cantidad: cantidad,
+                tipo: 'carrito'
+            }
+        });
+    };
 
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
@@ -120,7 +137,15 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     useEffect(() => {
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
         obtenerTiquetes();
+        estadoInformacion();
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
+
+    useEffect(() => {
+        if (informacionCompeta == true) {
+            setPermitirMaletas(true);
+            console.log(permitirMaletas);
+        }
+    }, [informacionCompeta]);
 
     const handlePrice = () => {
         if (clase === 'ClaseEconomica' ) {
@@ -195,7 +220,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}}>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio
                     </p>
@@ -208,7 +233,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         </p>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}}>
+                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Cantidad
                     </p>
@@ -216,7 +241,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         {cantidad}
                     </p>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}}>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio Total
                     </p>
@@ -230,10 +255,10 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                     </div>
                 </Grid>
                 <Grid size={{ desktop: 3, laptop: 5, tablet: 6, mobile:12   }} offset={{desktop: 0, laptop:3.5, tablet: 2.5}}className='vuelo-reserva'>
-                    <button className='button-card-vuelos-carrito button-submit roboto-bold' onClick={() => completarInformacion()}>
+                    <button className={`${informacionCompeta ? 'button-disable-carrito' : ''} button-card-vuelos-carrito button-submit roboto-bold `} onClick={() => completarInformacion()} disabled={informacionCompeta}>
                         Completar información
                     </button>
-                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
+                    <button style={{maxWidth:'50px'}} className={`${permitirMaletas ? '' : 'button-disable-carrito'} button-card-vuelos-reserva button-submit roboto-bold`} onClick={() => agregarMaletas()} disabled={permitirMaletas}>
                         <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                     </button>
                     <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => onEliminar()}>

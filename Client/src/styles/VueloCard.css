@@ -244,6 +244,24 @@
     margin: 0px;
 }
 
+.contenido-card-carrito{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: auto 0;
+    padding: 0px;
+}
+
+.button-disable-carrito{
+    background-color: var(--color2);
+}
+
+.button-disable-carrito:hover{
+    cursor:default;
+    background-color: var(--color2);
+}
+
 @media screen and (max-width: 899px) {
     .route-container {
         margin: 0 2px;

@@ -23,7 +23,7 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
         };
 
         fetchTarjetas();
-    }, [token]); // Added token to dependency array
+    }, [token]); 
 
     const tarjetasCredito = tarjetas.filter(tarjeta => tarjeta.tipoTarjeta === "Credito");
     const tarjetasDebito = tarjetas.filter(tarjeta => tarjeta.tipoTarjeta === "Debito");
@@ -59,8 +59,8 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
                     {tarjetasCredito.length > 0 && <h2 className="titulo-tipo">Credito</h2>}
                     {tarjetasCredito.map((tarjeta) => (
                         <div key={tarjeta.id} 
-                             className={`container-card ${focusedId === tarjeta.id ? 'container-card-select' : ''}`} 
-                             onClick={() => handleFocusChange(tarjeta.id)}>
+                                className={`container-card ${focusedId === tarjeta.id ? 'container-card-select' : ''}`} 
+                                onClick={() => handleFocusChange(tarjeta.id)}>
                             <Cards
                                 number={numeroTarjeta(tarjeta.numeroTarjeta)}
                                 expiry={tarjeta.fechaVencimiento.slice(2, 7).replace('-', '/')}
@@ -82,8 +82,8 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
                     {tarjetasDebito.length > 0 && <h2 className="titulo-tipo">Debito</h2>}
                     {tarjetasDebito.map((tarjeta) => (
                         <div key={tarjeta.id} 
-                             className={`container-card ${focusedId === tarjeta.id ? 'container-card-select' : ''}`} 
-                             onClick={() => handleFocusChange(tarjeta.id)}>
+                                className={`container-card ${focusedId === tarjeta.id ? 'container-card-select' : ''}`} 
+                                onClick={() => handleFocusChange(tarjeta.id)}>
                             <Cards
                                 number={numeroTarjeta(tarjeta.numeroTarjeta)}
                                 expiry={tarjeta.fechaVencimiento.slice(2, 7).replace('-', '/')}

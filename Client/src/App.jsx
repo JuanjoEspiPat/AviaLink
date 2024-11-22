@@ -185,9 +185,34 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
-        <Route path='/agregar_maletas' element={<AgregarMaletas />}/>
-        <Route path='/cambio_silla' element={<CambioSilla />}/>
-        <Route path='/carrito' element={<CarritoCompras/>}/>
+        <Route path='/agregar_maletas' element={token && tipoUsuario === 'Cliente'  ? <AgregarMaletas /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path='/cambio_silla' element={token && tipoUsuario === 'Cliente'  ? <CambioSilla />: <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path='/carrito' element={token && tipoUsuario === 'Cliente'  ? <CarritoCompras/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path="/completar_informacion" element={token && tipoUsuario === 'Cliente'  ? <ReservarVuelo /> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
       </Routes>
     </>
   )
