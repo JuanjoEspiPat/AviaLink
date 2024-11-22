@@ -844,7 +844,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         tiquete = _models.Tiquetes(
             clase=datos.clase,
             precio=precio,
-            estado="EnCarrito",
+            estado="Reservado",
             fecha=vuelo.fecha,
             vuelo_id=datos.idVuelo,
             usuario_id=usuario.idUsuario
