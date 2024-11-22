@@ -90,7 +90,7 @@ class Tiquetes(_database.Base):
     numeroAsiento = _sql.Column(_sql.String)
     clase = _sql.Column(_sql.String)
     precio = _sql.Column(_sql.Float)
-    fecha = _sql.Column(_sql.Date) #Fecha de creación
+    fecha = _sql.Column(_sql.Date) 
     estado = _sql.Column(_sql.String) #Comprado, Reubicado, EnCarrito --> si un se hace una reserva debe pasar a EnCarrito
     maletas = relationship("Maleta", back_populates="tiquete", cascade="all, delete-orphan")
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id')) 
@@ -105,13 +105,7 @@ class Tiquetes(_database.Base):
                             uselist=False, 
                             foreign_keys=[pasajero_id],
                             primaryjoin="Tiquetes.pasajero_id == Pasajero.id")
-    __mapper_args__ = {'polymorphic_on': estado}
-    
-# Clase para las reservas (hereda de Tiquetes)
-class Reserva(Tiquetes):
-    __mapper_args__ = {'polymorphic_identity': 'Reserva'}
     fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.utcnow)
-    pasajeros = relationship("Pasajero", back_populates="reserva", cascade="all, delete-orphan", foreign_keys="[Pasajero.tiquete_id]")
 
 # Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):
@@ -184,7 +178,6 @@ class Pasajero(_database.Base):
                            uselist=False, 
                            foreign_keys="[Tiquetes.pasajero_id]",
                            primaryjoin="Pasajero.id == Tiquetes.pasajero_id")
-    reserva = relationship("Reserva", back_populates="pasajeros", foreign_keys="[Pasajero.tiquete_id]")
 
 # Clase para las maletas
 class Maleta(_database.Base):
