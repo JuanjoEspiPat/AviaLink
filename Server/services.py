@@ -1339,7 +1339,7 @@ def agregar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1347,7 +1347,7 @@ def agregar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1440,7 +1440,7 @@ def editar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1448,11 +1448,11 @@ def editar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
-                detail="Excede el límite de 2 maletas de tipo 2"
+                detail="Excede el límite de 2 maletas de tipo 2 "
             )
 
     # Eliminar maletas existentes del tiquete
