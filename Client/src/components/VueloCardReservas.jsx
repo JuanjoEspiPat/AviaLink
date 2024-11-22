@@ -9,7 +9,7 @@ import { deleteDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
-const VueloCardReservas = ({ reserva }) => {
+const VueloCardReservas = ({ reserva, onEliminar }) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const [tiempoRestante, setTiempoRestante] = useState("");
     const ciudades = AbreviacionesJSON;
@@ -17,6 +17,7 @@ const VueloCardReservas = ({ reserva }) => {
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const [alertaEliminar, setAlertaEliminar] = useState(null);
+    const [tiquetes, setTiquetes] = useState([]);
 
     const fetchTiempoVueloData = async () => {
         try {
@@ -26,25 +27,35 @@ const VueloCardReservas = ({ reserva }) => {
         }
     };
 
+    const obtenerTiquetes = async () => {
+        try {
+            const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
+            console.log("Tiquetes obtenidos:", response);
+            setTiquetes(response);
+        } catch (error) {
+            throw new Error("Error al obtener los tiquetes del usuario:", error);
+        }
+    };
+
     const handleNavigateEditar = (id_reserva, clase, id_vuelo, cant_pasajeros) => {
         navigate('/editar_reservas', { state: { id_reserva, clase, id_vuelo, cant_pasajeros } });
     };
 
-    // Función para eliminar la reserva
-    const eliminarReserva = async (idReserva) => {
-        try {
-            const response = await deleteDataWithToken(`/api/eliminar_reserva/${idReserva}`, token);
-            setAlertaEliminar("Reserva eliminada exitosamente.");
+    const agregarMaletas = () => {
+        const precioBase = reserva.clase === "ClaseEconomica" ? vuelo.costoClaseEconomica : vuelo.costoPrimeraClase;
+        const precioTotal = precioBase * reserva.num_pasajeros;
 
-            // Llama a la función pasada desde el componente padre
-            onReservaEliminada(idReserva);
-        } catch (error) {
-            console.error("Error al eliminar la reserva:", error);
-            setAlertaEliminar("Error al eliminar la reserva. Por favor, intente nuevamente.");
-        }
+        //Filtar los tiquetes que corresponden al vuelo y clase
+        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === reserva.clase && tiquete.estado === "Reserva");
+        
+        navigate('/agregar_maletas', {
+            state: {
+                tiquetes: tiquetesFiltrados,
+                precioTotal: precioTotal, 
+                tipo: "Reserva"
+            }
+        });
     };
-
-    
 
     // Calcula el tiempo restante de la reserva
     const calcularTiempoRestante = () => {
@@ -130,15 +141,13 @@ const VueloCardReservas = ({ reserva }) => {
 
     const formatearPrecioTotal = () => {
         const precioBase = reserva.clase === "ClaseEconomica" ? vuelo.costoClaseEconomica : vuelo.costoPrimeraClase;
-        const factor = vuelo.tipoVuelo === "Internacional" ? 1.5 : 1;
-        const precioTotal = precioBase * factor * reserva.num_pasajeros;
+        const precioTotal = precioBase * reserva.num_pasajeros;
         return precioTotal.toLocaleString('es-ES', { minimumFractionDigits: 0 });
     };
 
     const formatearPrecioUnitario = () => {
         const precioBase = reserva.clase === "ClaseEconomica" ? vuelo.costoClaseEconomica : vuelo.costoPrimeraClase;
-        const factor = vuelo.tipoVuelo === "Internacional" ? 1.5 : 1;
-        return (precioBase * factor).toLocaleString('es-ES', { minimumFractionDigits: 0 });
+        return (precioBase).toLocaleString('es-ES', { minimumFractionDigits: 0 });
     };
 
     const formatearFechaCreacion = (fechaCreacion) => {
@@ -150,6 +159,7 @@ const VueloCardReservas = ({ reserva }) => {
 
     useEffect(() => {
         fetchTiempoVueloData();
+        obtenerTiquetes();
     }, [vuelo.origen, vuelo.destino]);
 
     return (
@@ -190,33 +200,31 @@ const VueloCardReservas = ({ reserva }) => {
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ xs: 6, md: 4.5 }}>
-                    <div className='flex-titulos'>
-                        <div className='flex-precio'>
-                            <p className='roboto-bold precio-titulo'>Precio</p>
-                            <div className='precio-valor'>
-                                <p className="precio-tipo">
-                                    COP
-                                </p>
-                                <p className='precio-result precio-valor-reserva'>
-                                    {formatearPrecioUnitario()}
-                                </p>
-                            </div>
+                <Grid size={{ xs: 6, md: 4.5 }}className='flex-titulos'>
+                    <div className='flex-precio'>
+                        <p className='roboto-bold precio-titulo'>Precio</p>
+                        <div className='precio-valor'>
+                            <p className="precio-tipo">
+                                COP
+                            </p>
+                            <p className='precio-result precio-valor-reserva'>
+                                {formatearPrecioUnitario()}
+                            </p>
                         </div>
-                        <div className='flex-pasajeros'>
-                            <p className='roboto-bold precio-titulo'>Cantidad</p>
-                            <p className='roboto-bold precio-result precio-valor-reserva'>{reserva.num_pasajeros}</p>
-                        </div>
-                        <div className='flex-total'>
-                            <p className='roboto-bold precio-titulo'>Precio total</p>
-                            <div className='precio-valor'>
-                                <p className="precio-tipo">
-                                    COP
-                                </p>
-                                <p className='precio-result precio-valor-reserva'>
-                                    {formatearPrecioTotal()}
-                                </p>
-                            </div>
+                    </div>
+                    <div className='flex-pasajeros'>
+                        <p className='roboto-bold precio-titulo'>Cantidad</p>
+                        <p className='roboto-bold precio-result precio-valor-reserva'>{reserva.num_pasajeros}</p>
+                    </div>
+                    <div className='flex-total'>
+                        <p className='roboto-bold precio-titulo'>Precio total</p>
+                        <div className='precio-valor'>
+                            <p className="precio-tipo">
+                                COP
+                            </p>
+                            <p className='precio-result precio-valor-reserva'>
+                                {formatearPrecioTotal()}
+                            </p>
                         </div>
                     </div>
                 </Grid>
@@ -232,7 +240,7 @@ const VueloCardReservas = ({ reserva }) => {
                     </button>
                     <button 
                         className="button-card-vuelos button-submit roboto-bold flex items-center"
-                        onClick={() => {/* Lógica para maletas */}}
+                        onClick={() => agregarMaletas()}
                     >
                         <img src='/icons/suitcase_white.svg' alt='Más Opciones' className='button-icon-reserva ml-1 ' />
                     </button>
@@ -246,7 +254,7 @@ const VueloCardReservas = ({ reserva }) => {
                     </button>
                     <button 
                         className="button-card-vuelos button-submit roboto-bold flex items-center"
-                        onClick={() => eliminarReserva(reserva.id_reserva)}
+                        onClick={() => onEliminar()}
                     >
                         <img src='/icons/trash.svg' alt='Cancelar' className='button-icon-reserva1 ml-1' />
                     </button>  

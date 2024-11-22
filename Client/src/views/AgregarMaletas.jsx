@@ -9,7 +9,7 @@ import Alertas from '../components/Alertas';
 const AgregarMaletas = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { tiquetes, precioTotal } = location.state || {};
+    const { tiquetes, precioTotal,tipo } = location.state || {};
     const [precioBoleto] = useState(Number(precioTotal).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
     const [precioMaletas, setPrecioMaletas] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
@@ -28,10 +28,10 @@ const AgregarMaletas = () => {
     );
 
     useEffect(() => {
+        console.log('Tiquetes:', tiquetes);
         const fetchMaletas = async () => {
             setIsLoading(true);
             try {
-                console.log(tiquetes);
                 const maletasPromises = tiquetes.map(tiquete => 
                     fetchData(`/api/maletas?id_tiquete=${tiquete.id}`)
                 );
@@ -202,7 +202,7 @@ const AgregarMaletas = () => {
                     {isLoading ? 'PROCESANDO...' : 'ACEPTAR'}
                 </button>
             </div>
-            {alerta && <Alertas mensaje={alerta} redirige={true} link={'/carrito'}/>}
+            {alerta && <Alertas mensaje={alerta} redirige={true} link={tipo === 'Reserva' ? '/reservas' : '/carrito'}/>}
         </section>
     );
 }

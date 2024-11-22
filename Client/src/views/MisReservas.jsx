@@ -1,15 +1,18 @@
 import React, { useEffect, useState, useContext } from 'react';
 import VueloCardReservas from "../components/VueloCardReservas";
 import { UserContext } from "../context/UserContext";
-import { getDataWithToken } from '../services/Api';
+import { getDataWithToken, deleteDataWithToken } from '../services/Api';
 import '../styles/MisReservas.css';
-import { useNavigate } from 'react-router-dom'; 
+import { useNavigate } from 'react-router-dom';
+import Alertas from '../components/Alertas';
 
 const MisReservas = () => {
     const [reservas, setReservas] = useState([]);
     const [error, setError] = useState("");
     const { token } = useContext(UserContext);
-    const navigate = useNavigate(); 
+    const navigate = useNavigate();
+    const [reservaEliminar, setReservaEliminar] = useState(null);
+    const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
     // Función para obtener las reservas
     const fetchReservas = async () => {
@@ -30,10 +33,31 @@ const MisReservas = () => {
         }
     }, [token]);
 
-    const eliminarReservaPorId = (idReserva) => {
-        setReservas((prevReservas) => 
-            prevReservas.filter((reserva) => reserva.id_reserva !== idReserva)
-        );
+    const handleEliminarReserva = async () => {
+        if (!reservaEliminar) return;
+        
+        try {
+            // Realizar la eliminación en el backend
+            await deleteDataWithToken(`/api/eliminar_reserva/${reservaEliminar.id_reserva}`, token);
+            
+            // Actualizar el estado local
+            setReservas(prevReservas => 
+                prevReservas.filter(reserva => reserva.id_reserva !== reservaEliminar.id_reserva)
+            );
+            
+            // Limpiar el estado de eliminación
+            setReservaEliminar(null);
+            setShowConfirmDialog(false);
+        } catch (error) {
+            console.error("Error al eliminar la reserva:", error);
+            setError("Error al eliminar la reserva. Por favor, intenta nuevamente.");
+        }
+    };
+
+    const handleConfirmDelete = (reserva) => {
+        console.log("Reserva a eliminar:", reserva);
+        setReservaEliminar(reserva);
+        setShowConfirmDialog(true);
     };
 
     return (
@@ -46,7 +70,7 @@ const MisReservas = () => {
                     <VueloCardReservas
                         key={reserva.id_reserva} 
                         reserva={reserva}
-                        onReservaEliminada={eliminarReservaPorId}
+                        onEliminar={() => handleConfirmDelete(reserva)}
                     />
                 ))
             ) : (
@@ -59,6 +83,17 @@ const MisReservas = () => {
                         Regresar
                     </button>
                 </div>
+            )}
+
+            {showConfirmDialog && reservaEliminar && (
+                <Alertas
+                    mensaje={`¿Estás seguro de que quieres cancelar la reserva del vuelo de ${reservaEliminar.vuelo.origen} a ${reservaEliminar.vuelo.destino}?`}
+                    onConfirm={handleEliminarReserva}
+                    onCancel={() => {
+                        setReservaEliminar(null);
+                        setShowConfirmDialog(false);
+                    }}
+                />
             )}
         </section>
     );
