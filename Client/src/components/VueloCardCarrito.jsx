@@ -11,7 +11,7 @@ import { ThemeProvider } from '@emotion/react';
 import { createTheme } from '@mui/material';
 import Alertas from './Alertas';
 
-const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => {
+const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onComplete}) => {
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const suitcaseImage = '/icons/suitcase_white.svg'
@@ -21,10 +21,12 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     const [tiquetes, setTiquetes] = useState([]);
     const [informacionCompeta, setInformacionCompleta] = useState(false);
     const [permitirMaletas, setPermitirMaletas] = useState(false);
+    const [precioTotal2, setPrecioTotal2] = useState(0);
+    const [maletasListas, setMaletasListas] = useState(false);
 
     const estadoInformacion = async () => {
         try {
-            const response = await getDataWithToken(`/api/verificar_informacion_completa?id_vuelo=${vuelo.id}`, token);
+            const response = await getDataWithToken(`/api/verificar_informacion_completa?id_vuelo=${vuelo.id}&clase=${clase}`, token);
             setInformacionCompleta(response);
         } catch (error) {
             console.error("Error al verificar la información completa:", error);
@@ -46,7 +48,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
         navigate('/agregar_maletas', {
             state: {
                 tiquetes: tiquetesFiltrados,
-                precioTotal: precioTotal, 
+                precioTotal: precioTotal2, 
             }
         });
     };
@@ -136,6 +138,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
         obtenerTiquetes();
         estadoInformacion();
+        setPrecioTotal2(vuelo.costoClaseEconomica * cantidad)
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
 
     useEffect(() => {
@@ -157,6 +160,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     const handlePriceTotal = () => {
         if (clase === 'ClaseEconomica' ) {
             const precio = vuelo.costoClaseEconomica * cantidad;
+            
             return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
         } else {
             const precio = vuelo.costoPrimeraClase * cantidad;

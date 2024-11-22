@@ -61,9 +61,7 @@ const AgregarMaletas = () => {
                             };
                             
                             // Actualizar precio total
-                            if (cantidadTipo1 === 2) {
-                                precioTotalMaletas += 20000;
-                            }
+                            precioTotalMaletas += (cantidadTipo1 * 20000);
                             precioTotalMaletas += (cantidadTipo2 * 40000);
                         }
                     }
@@ -86,13 +84,9 @@ const AgregarMaletas = () => {
     const handleMaletaChange = (tiqueteId, tipo, cantidad) => {
         setMaletasSeleccionadas(prev => prev.map(maleta => {
             if (maleta.id_tiquete === tiqueteId) {
-                if (tipo === 1 && cantidad === '1') {
-                    if (maleta.cantidad1 === 2) {
-                        setPrecioMaletas(prev => prev - 20000);
-                    }
-                    return { ...maleta, cantidad1: parseInt(cantidad) };
-                } else if (tipo === 1 && cantidad === '2') {
-                    setPrecioMaletas(prev => prev + 20000);
+                if (tipo === 1) {
+                    setPrecioMaletas(prev => prev - (maleta.cantidad1 * 20000));
+                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * 20000));
                     return { ...maleta, cantidad1: parseInt(cantidad) };
                 } else {
                     setPrecioMaletas(prev => prev - (maleta.cantidad2 * 40000));
@@ -119,7 +113,7 @@ const AgregarMaletas = () => {
                 if (payload.cantidad1 === 0){
                     payload.cantidad1 = 1;
                 }
-                
+                console.log(maletasExistentes[maleta.id_tiquete]);
                 if (maletasExistentes[maleta.id_tiquete]) {
                     await deleteData(`/api/eliminar_maleta?id_tiquete=${maleta.id_tiquete}`);
                     return await postData('/api/agregar_maleta', payload);
@@ -162,6 +156,7 @@ const AgregarMaletas = () => {
                                         value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad1 || 0}
                                         onChange={(e) => handleMaletaChange(tiquete.id, 1, e.target.value)}
                                     >
+                                        <option value="0">0</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                     </select>

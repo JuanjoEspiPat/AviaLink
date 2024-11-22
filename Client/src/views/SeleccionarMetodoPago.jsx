@@ -4,15 +4,17 @@ import Cards from 'react-credit-cards-2';
 import 'react-credit-cards-2/dist/es/styles-compiled.css';
 import '../styles/MetodosPago.css';
 import { useEffect, useState, useContext } from "react";
-import { deleteDataWithToken, getDataWithToken } from "../services/Api";
+import { deleteDataWithToken, getDataWithToken, postDataWithToken } from "../services/Api";
 import { UserContext } from "../context/UserContext";
 import Alertas from "../components/Alertas";
 
 // Change the props to use proper destructuring
 const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
-    const { token } = useContext(UserContext);
+    const { token, updateUserData} = useContext(UserContext);
     const [tarjetas, setTarjetas] = useState([]);
     const [focusedId, setFocusedId] = useState(null);
+    const [error, setError] = useState("");
+    const [succest, setSuccest] = useState("");
 
     useEffect(() => {
         const fetchTarjetas = async () => {
@@ -34,9 +36,21 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
 
     const handleComprarTodo = async () => {
         if (focusedId === null) {
-            Alertas('error', 'Selecciona una tarjeta para continuar');
+            setError("Selecciona una tarjeta para realizar la compra");
         } else {
-            console.log('Compra realizada');
+            try {
+                const response = await postDataWithToken(`/api/comprar_tiquetes?id_tarjeta=${focusedId}`,focusedId,token);
+                if (response) {
+                    setTarjetas(tarjetas.filter(tarjeta => tarjeta.id !== focusedId));
+                    setFocusedId(null);
+                    setError("");
+                    updateUserData();
+                    setSuccest("Compra realizada con éxito");
+                }
+            } catch (error) {
+                console.error("Error al comprar:", error);
+                setError("Error al realizar la compra. Por favor, intenta nuevamente.");
+            }
         }
     }
 
@@ -108,26 +122,30 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
                     </div>
                 </div>
                 <div className="precio-container-carrito">
-                    <button 
-                        className="button-submit roboto-bold" 
-                        onClick={handleComprarTodo}
-                    >
-                        PAGAR
-                    </button>
-                    <button
-                        className="roboto-bold btn-cancel button-submit"
-                        onClick={onVolver}
-                    >
-                        VOLVER
-                    </button>
                     <Link 
                         to='/metodos_pago' 
                         style={{maxWidth:'250px'}} 
                         className="roboto-bold btn-cancel button-submit">
                         AGREGAR TARJETA
                     </Link>
+                    <button
+                        className="roboto-bold btn-cancel button-submit"
+                        onClick={onVolver}
+                    >
+                        VOLVER
+                    </button>
+                    <button 
+                        className="button-submit roboto-bold" 
+                        onClick={() => handleComprarTodo()}
+                    >
+                        PAGAR
+                    </button>
+                    
+
                 </div>
             </div>
+            {error && <Alertas mensaje={error} />}
+            {succest && <Alertas mensaje={succest} redirige={true} link={"/"} />}
         </section>
     );
 }

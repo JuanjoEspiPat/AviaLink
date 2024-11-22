@@ -46,7 +46,7 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         const precioTotal = precioBase * reserva.num_pasajeros;
 
         //Filtar los tiquetes que corresponden al vuelo y clase
-        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === reserva.clase && tiquete.estado === "Reserva");
+        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === reserva.clase && tiquete.estado === "Reservado");
         
         navigate('/agregar_maletas', {
             state: {

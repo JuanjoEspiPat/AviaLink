@@ -14,6 +14,10 @@ const CarritoCompras = () => {
     const [vuelosCarrito, setVuelosCarrito] = useState({});
     const [vueloEliminar, setVueloEliminar] = useState(null);
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+    const [completo, setCompleto] = useState(true);
+    const [tiquetes, setTiquetes] = useState([]);
+    const [maletas, setMaletas] = useState([]);
+    const [error, setError] = useState("");
 
     const ObtenerVuelosCarrito = async () => {
         try {
@@ -25,13 +29,42 @@ const CarritoCompras = () => {
         }
     };
 
+    const ObtenerTiquetes = async () => {
+        try {
+            const response = await getDataWithToken('/api/ver_carrito', token);
+            setTiquetes(response);
+        } catch (error) {
+            console.error("Error al obtener los tiquetes:", error);
+        }
+    };
+
+    const ObtenerPercioMaleta = async (id_tiquete) => {
+        try {
+            const response = await getDataWithToken(`/api/maletas?id_tiquete=${id_tiquete}`, token);
+            //Copiar las maletas anteriores y agregarlas
+            for (let i = 0; i < response.length; i++) {
+                setMaletas([...maletas, response[i]]);
+            }
+        } catch (error) {
+            console.error("Error al obtener las maletas:", error);
+        }
+    };
+
     useEffect(() => {
         ObtenerVuelosCarrito();
+        ObtenerTiquetes();
+        
     }, []);
 
     useEffect(() => {
+        for (let i = 0; i < tiquetes.length; i++) {
+            ObtenerPercioMaleta(tiquetes[i].id);
+        }
+    }, [tiquetes]);
+
+    useEffect(() => {
         calcularTotal();
-    }, [vuelosCarrito]);
+    }, [maletas]);
 
     const calcularTotal = () => {
         let total = 0;
@@ -103,6 +136,7 @@ const CarritoCompras = () => {
                             cantidad={cantidad}
                             precioTotal={totalCompra}
                             onEliminar={() => handleConfirmDelete(vuelo, nombreClase)}
+                            onComplete={() => EsCompleto()}
                         />
                     );
                 }
@@ -111,8 +145,15 @@ const CarritoCompras = () => {
         });
     };
 
+    const EsCompleto = () => {
+        setCompleto(true);
+        console.log("HOAAAA");
+    }
+
     const handleComprarTodo = () => {
-        setMostrarMetodosPago(true);
+        if (completo){
+            setMostrarMetodosPago(true);
+        }
     }
 
     const handleVolver = () => {
@@ -161,6 +202,7 @@ const CarritoCompras = () => {
                             }}
                         />
                     )}
+                    {error && <Alertas mensaje={error} />}
                 </>
             )}
         </section>
