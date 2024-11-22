@@ -19,10 +19,22 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
     const [tiquetes, setTiquetes] = useState([]);
+    const [informacionCompeta, setInformacionCompleta] = useState(false);
+    const [permitirMaletas, setPermitirMaletas] = useState(false);
+
+    const estadoInformacion = async () => {
+        try {
+            const response = await getDataWithToken(`/api/verificar_informacion_completa?id_vuelo=${vuelo.id}`, token);
+            setInformacionCompleta(response);
+        } catch (error) {
+            console.error("Error al verificar la información completa:", error);
+        }
+    };
 
     const obtenerTiquetes = async () => {
         try {
             const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
+            setTiquetes(response);
         } catch (error) {
             throw new Error("Error al obtener los tiquetes del usuario:", error);
         }
@@ -123,7 +135,14 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     useEffect(() => {
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
         obtenerTiquetes();
+        estadoInformacion();
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
+
+    useEffect(() => {
+        if (informacionCompeta == true) {
+            setPermitirMaletas(true);
+        }
+    }, [informacionCompeta]);
 
     const handlePrice = () => {
         if (clase === 'ClaseEconomica' ) {
@@ -233,10 +252,10 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                     </div>
                 </Grid>
                 <Grid size={{ desktop: 3, laptop: 5, tablet: 6, mobile:12   }} offset={{desktop: 0, laptop:3.5, tablet: 2.5}}className='vuelo-reserva'>
-                    <button className='button-card-vuelos-carrito button-submit roboto-bold' onClick={() => completarInformacion()}>
+                    <button className={`${informacionCompeta ? 'button-disable-carrito' : ''} button-card-vuelos-carrito button-submit roboto-bold `} onClick={() => completarInformacion()} disabled={informacionCompeta}>
                         Completar información
                     </button>
-                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
+                    <button style={{maxWidth:'50px'}} className={`${permitirMaletas ? '' : 'button-disable-carrito'} button-card-vuelos-reserva button-submit roboto-bold`} onClick={() => agregarMaletas()} disabled={permitirMaletas}>
                         <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                     </button>
                     <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => onEliminar()}>
