@@ -9,11 +9,14 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
+    #tiquetes = db.query(models.Tiquetes).all()
+
+    #for tiquete in tiquetes:
+        #print(tiquete.vuelo_id, tiquete.usuario_id, tiquete.pasajero_id)
+
     pasajeros = db.query(models.Pasajero).all()
-
     for pasajero in pasajeros:
-        print(f"ID: {pasajero.id},  DOCUMENTO: {pasajero.numeroDocumento}, Nombre: {pasajero.nombre}, Apellido: {pasajero.apellido}, Genero: {pasajero.genero}, Telefono: {pasajero.telefono}, Correo: {pasajero.correoElectronico}, ID_Vuelo: {pasajero.vuelo_id}")
-
+        print(pasajero.nombre, pasajero.apellido, pasajero.usuario_id, pasajero.tiquete_id)
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()

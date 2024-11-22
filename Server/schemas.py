@@ -236,3 +236,9 @@ class ReservaResponse(BaseModel):
     tipo_clase: str
     pasajeros: List[PasajeroReserva]
 
+# Esquema para completar la información de un usuario en un vuelo en el carrito de compras
+class CompletarInformacion(BaseModel):
+    idVuelo: str
+    clase: str
+    pasajeros: List[PasajeroReserva]
+
