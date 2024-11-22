@@ -33,6 +33,16 @@ export const putData = async (url, data) => {
     }
 }
 
+export const deleteData = async (url) => {
+    try {
+        const response = await axios.delete(`${API_URL}${url}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error deleting data:", error);
+        throw error;
+    }
+}
+
 export const postDataWithToken = async (url, data, token) => {
     try {
         const response = await axios.post(`${API_URL}${url}`, data, {

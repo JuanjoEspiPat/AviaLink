@@ -2,8 +2,9 @@ import Grid from '@mui/material/Grid2';
 import '../styles/AgregarMaletas.css';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { deleteDataWithToken, fetchData, postData, putData } from '../services/Api';
+import { deleteData, fetchData, postData, putData } from '../services/Api';
 import { Alert } from '@mui/material';
+import Alertas from '../components/Alertas';
 
 const AgregarMaletas = () => {
     const location = useLocation();
@@ -14,6 +15,7 @@ const AgregarMaletas = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [maletasExistentes, setMaletasExistentes] = useState({});
+    const [alerta, setAlerta] = useState(null);
     
     const [maletasSeleccionadas, setMaletasSeleccionadas] = useState(
         tiquetes.map(tiquete => ({
@@ -39,7 +41,7 @@ const AgregarMaletas = () => {
                 const maletasActualizadas = [...maletasSeleccionadas];
 
                 resultados.forEach((resultado, index) => {
-                    if (resultado) {
+                    if (resultado && resultado.length > 0) {
                         const tiqueteId = tiquetes[index].id;
                         const maletas = resultado;
                         maletasExistentesTemp[tiqueteId] = true;
@@ -104,7 +106,7 @@ const AgregarMaletas = () => {
     const handleSubmit = async () => {
         setIsLoading(true);
         try {
-            const updatePromises = maletasSeleccionadas.map(maleta => {
+            const updatePromises = maletasSeleccionadas.map(async maleta => {
                 const payload = {
                     tipo1: maleta.tipo1,
                     cantidad1: maleta.cantidad1,
@@ -112,18 +114,21 @@ const AgregarMaletas = () => {
                     cantidad2: maleta.cantidad2,
                     id_tiquete: maleta.id_tiquete
                 };
+
+                if (payload.cantidad1 === 0){
+                    payload.cantidad1 = 1;
+                }
                 
-                // Usar PUT si el tiquete ya tiene maletas, POST si no
                 if (maletasExistentes[maleta.id_tiquete]) {
-                    deleteDataWithToken(`/api/eliminar_maleta?id_tiquete=${maleta.id_tiquete}`);
-                    return putData('/api/editar_maleta', payload);
+                    await deleteData(`/api/eliminar_maleta?id_tiquete=${maleta.id_tiquete}`);
+                    return await postData('/api/agregar_maleta', payload);
                 } else {
-                    return postData('/api/agregar_maleta', payload);
+                    return await postData('/api/agregar_maleta', payload);
                 }
             });
 
             await Promise.all(updatePromises);
-            alert('Maletas actualizadas exitosamente');
+            setAlerta('Maletas actualizadas correctamente');
             
         } catch (error) {
             console.error('Error al actualizar maletas:', error);
@@ -196,6 +201,7 @@ const AgregarMaletas = () => {
                     {isLoading ? 'PROCESANDO...' : 'ACEPTAR'}
                 </button>
             </div>
+            {alerta && <Alertas mensaje={alerta} redirige={true} link={'/carrito'}/>}
         </section>
     );
 }

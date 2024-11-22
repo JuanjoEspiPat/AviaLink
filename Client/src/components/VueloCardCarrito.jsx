@@ -9,6 +9,7 @@ import { deleteDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import { ThemeProvider } from '@emotion/react';
 import { createTheme } from '@mui/material';
+import Alertas from './Alertas';
 
 const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
     const navigate = useNavigate();
@@ -19,6 +20,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
     const ciudades = AbreviacionesJSON;
 
     const [tiquetes, setTiquetes] = useState([]);
+    const [aletaEliminar, setAlertaEliminar] = useState(null);
 
     const obtenerTiquetes = async () => {
         try {
@@ -43,6 +45,8 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
     const eliminarCompra = async (idVuelo,clase) => {
         try {
             const response = await deleteDataWithToken(`/api/eliminar_carrito?vuelo_id=${idVuelo}&clase=${clase}`, token);
+            setAlertaEliminar(response);
+            
         } catch (error) {
             console.error("Error al eliminar la compra:", error);
         }
@@ -242,6 +246,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
                     </button>
                 </Grid>
             </Grid>
+            {aletaEliminar && <Alertas mensaje={aletaEliminar} redirige={false}/>}
         </ThemeProvider>
     );
 };
