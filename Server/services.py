@@ -1329,6 +1329,10 @@ def agregar_maleta(
     if not tiquete:
         raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
     
+    # Inicializar el precio del tiquete si es None
+    if tiquete.precio is None:
+        tiquete.precio = 0
+    
     # Contar maletas existentes por tipo
     maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
     
@@ -1517,14 +1521,11 @@ def editar_maleta(
         "maletas_tipo2": maletas_tipo2
     }
     
-def eliminar_maleta(
-    datos: _schemas.EliminarMaleta, 
-    db: Session = Depends(get_db)
-):
+def eliminar_maleta(id_tiquete: int, db: Session = Depends(get_db)):
     # Buscar tiquete en carrito o en reserva
     tiquete = db.query(_models.Tiquetes)\
         .filter(
-            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.id == id_tiquete,
             _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
         ).first()
     

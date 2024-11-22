@@ -573,7 +573,7 @@ def agregar_maleta(datos: _schemas.AgregarMaleta,
                    db: Session = Depends(_services.get_db)):
     if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2: 
         raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
-    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
+    if datos.cantidad1 < 0 or datos.cantidad2 < 0:
         raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
     if datos.cantidad1 > 2 or datos.cantidad2 > 2:
         raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
@@ -586,7 +586,7 @@ def editar_maleta(datos: _schemas.EditarMaleta,
                   db: Session = Depends(_services.get_db)):
     if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2:
         raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
-    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
+    if datos.cantidad1 < 0 or datos.cantidad2 < 0:
         raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
     if datos.cantidad1 > 2 or datos.cantidad2 > 2:
         raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
@@ -595,9 +595,8 @@ def editar_maleta(datos: _schemas.EditarMaleta,
 
 # Ruta para eliminar maletas
 @app.delete("/api/eliminar_maleta")
-def eliminar_maleta(datos: _schemas.EliminarMaleta,
-                    db: Session = Depends(_services.get_db)):
-    return _services.eliminar_maleta(datos, db)
+def eliminar_maleta(id_tiquete: int, db: Session = Depends(_services.get_db)):
+    return _services.eliminar_maleta(id_tiquete, db)
 
 # Lista de maletas 
 @app.get("/api/maletas")
