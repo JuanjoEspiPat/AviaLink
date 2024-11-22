@@ -1,4 +1,4 @@
-'''
+
 from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 import services
@@ -8,10 +8,12 @@ db = SessionLocal()
 
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    # Consultar todos los tiquetes para un usuario
-    tiquetes = db.query(models.Tiquetes).all()
-    for tiquete in tiquetes:
-        print(tiquete.id, tiquete.asiento_id, tiquete.clase, tiquete.precio, tiquete.fecha, tiquete.estado, tiquete.pasajero_id, tiquete.usuario_id, tiquete.vuelo_id)
+    #Consultar todas las reservas existentes
+    pasajeros = db.query(models.Pasajero).all()
+
+    for pasajero in pasajeros:
+        print(f"ID: {pasajero.id},  DOCUMENTO: {pasajero.numeroDocumento}, Nombre: {pasajero.nombre}, Apellido: {pasajero.apellido}, Genero: {pasajero.genero}, Telefono: {pasajero.telefono}, Correo: {pasajero.correoElectronico}, ID_Vuelo: {pasajero.vuelo_id}")
+
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
@@ -21,8 +23,8 @@ except Exception as e:
 finally:
     # Cierra la sesión
     db.close()
-'''
 
+'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -62,7 +64,7 @@ def importar_data():
             print(f'Error importando {file_name}: {e}')
 
 # Ejecuta la función de importación
-importar_data()
+importar_data()'''
 
 '''
 import pandas as pd

@@ -79,7 +79,7 @@ const ReservarVuelo = () => {
                     error = "La fecha de nacimiento no puede ser mayor a la fecha actual.";
                 }
                 const edad = today.getFullYear() - fechaNacimiento.getFullYear();
-                if (edad > 120) {
+                if (edad > 90) {
                     error = "La fecha de nacimiento no es válida.";
                 }
                 break;
@@ -188,7 +188,7 @@ const ReservarVuelo = () => {
                 tipoDocumento: pasajero.tipoDocumento,
                 numeroDocumento: pasajero.numeroDocumento,
                 nombre: pasajero.nombre.trim(),
-                apellido: pasajero.apellido.trim(),
+                apellido: pasajero.apellido.trim(), 
                 fechaNacimiento: pasajero.fechaNacimiento,
                 telefono: pasajero.telefono.trim(),
                 correoElectronico: pasajero.correoElectronico.trim().toLowerCase(),

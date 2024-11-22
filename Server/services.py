@@ -850,7 +850,7 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         vuelo_id=datos.idVuelo,
         usuario_id=usuario.idUsuario,
         clase=datos.clase,
-        fecha_creacion=_dt.datetime.utcnow()
+        fecha_creacion=_dt.datetime.now()
     )
 
     db.add(reserva)
@@ -1845,6 +1845,8 @@ class GeneradorTiquete:
                     font=fuente_normal, fill=self.color_texto)
 
         return imagen
+    
+#----------------------------------------------------------------------------------------------------------------------
     
 def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
     reserva = db.query(_models.Reserva).filter(_models.Reserva.id == id_reserva).first()

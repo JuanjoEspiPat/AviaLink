@@ -14,6 +14,8 @@ const regex = {
 
 const EditarReserva = () => {
     const location = useLocation();
+    const { id_reserva, clase, id_vuelo, cant_pasajeros } = location.state || {};
+    console.log(id_reserva, clase, id_vuelo, cant_pasajeros);
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     
