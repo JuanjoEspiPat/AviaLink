@@ -1746,11 +1746,13 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_a
 
 # Verificar si un usuario tiene información completa (Reservó un vuelo)
 def verificar_informacion_completa(id_vuelo: str,
+                                   clase: str,
                                    usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                                    db: Session = Depends(get_db)):
     
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
-                                                 _models.Tiquetes.vuelo_id == id_vuelo).all()
+                                                 _models.Tiquetes.vuelo_id == id_vuelo,
+                                                 _models.Tiquetes.clase == clase).all()
     
     if not tiquetes:
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
@@ -1772,12 +1774,13 @@ def completar_información_carrito(datos: _schemas.CompletarInformacion,
                                   db: Session = Depends(get_db)):
     
     # Verificar si el usuario ya completó la información
-    if verificar_informacion_completa(datos.idVuelo, usuario_actual, db):
+    if verificar_informacion_completa(datos.idVuelo, datos.clase, usuario_actual, db):
         raise HTTPException(status_code=400, detail="Ya completaste la información para este vuelo")
     
     # Verificar si el usuario tiene tiquetes en el carrito
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
                                                  _models.Tiquetes.vuelo_id == datos.idVuelo,
+                                                 _models.Tiquetes.clase == datos.clase,
                                                  _models.Tiquetes.estado == "EnCarrito").all()
     
     if not tiquetes:
