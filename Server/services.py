@@ -928,17 +928,16 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 
 # Pasar tiquetes de reservado a en carrito
-def pasar_a_carrito(id_tiquete: int, 
+def pasar_a_carrito(id_vuelo: str,
+                    clase: str, 
                     usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                     db: Session = Depends(get_db)):
-    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
-    if tiquete is None:
-        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == id_vuelo, _models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.clase == clase, _models.Tiquetes.estado == "Reservado").all()
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
     
-    if tiquete.estado != "Reservado":
-        raise HTTPException(status_code=400, detail="El tiquete no está en estado 'Reservado'")
-    
-    tiquete.estado = "EnCarrito"
+    for tiquete in tiquetes:
+        tiquete.estado = "EnCarrito"
     db.commit()
 
     return {"detail": "Tiquete movido al carrito correctamente"}
@@ -1832,7 +1831,7 @@ def verificar_informacion_completa(id_vuelo: str,
                                                  _models.Tiquetes.vuelo_id == id_vuelo,
                                                  _models.Tiquetes.clase == clase).all()
     
-    if tiquetes is None:
+    if not tiquetes:
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
     
     completa_info = False
