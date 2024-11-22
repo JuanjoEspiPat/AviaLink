@@ -1579,6 +1579,10 @@ def comprar_todo_carrito(usuario: _schemas.UsuarioLogin, db: Session):
     for tiquete in tiquetes:
         tiquete.estado = "Comprado"
 
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+        if asiento:
+            asiento.estado = "Comprado"
+
     generacion_tiquetes(usuario, tiquetes, db)
     
     db.commit()
@@ -1590,54 +1594,36 @@ def generacion_tiquetes(usuario, tiquetes, db):
 
     imagenes_cliente = []
     for tiquete in tiquetes:
-        asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.clase == tiquete.clase, _models.Asiento.vuelo_id == tiquete.vuelo_id, _models.Asiento.estado == "Disponible").all()
-        if not asientos_disponibles:
-            raise HTTPException(status_code=404, detail="No hay asientos disponibles")
-        
-        # Escoger un asiento aleatorio
-        asiento = random.choice(asientos_disponibles)
-        asiento.estado = "Comprado"
-        asiento.cliente_id = tiquete.usuario_id
-        tiquete.asiento_id = asiento.id
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if not pasajero:
+            raise HTTPException(status_code=404, detail="No se encontró un pasajero asociado al tiquete")
 
-        #Numero de asiento
-        numero_asiento = asiento.id.split("-")[1]
-        tiquete.numeroAsiento = numero_asiento
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="No se encontró un vuelo asociado al tiquete")
 
-        pasajero = db.query(_models.Pasajero).filter(
-            _models.Pasajero.usuario_id == usuario.idUsuario,
-            _models.Pasajero.vuelo_id == tiquete.vuelo_id,
-            _models.Pasajero.tiquete_id == None  # Buscar pasajero sin tiquete asignado
-        ).first()
+        # Datos para el tiquete
+        datos_tiquete = {
+            'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
+            'numero_vuelo': pasajero.vuelo_id,
+            'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
+            'destino': vuelo.ciudadDestino,
+            'fecha': vuelo.fecha,
+            'hora': vuelo.hora,
+            'asiento': tiquete.numeroAsiento,
+            'clase': tiquete.clase,
+            'puerta': '12',
+            'hora_embarque': '2 horas antes del vuelo',
+            'numero_tiquete': tiquete.id
+        }
 
-        if pasajero:
-            # Asignar el tiquete al pasajero
-            pasajero.tiquete_id = tiquete.id
+        # Crear imagen del tiquete
+        imagenes = []
+        imagen_tiquete = generador.crear_tiquete(datos_tiquete)
+        imagenes.append(imagen_tiquete)
+        imagenes_cliente.append(imagen_tiquete)
 
-            vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
-
-            # Datos para el tiquete
-            datos_tiquete = {
-                'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
-                'numero_vuelo': pasajero.vuelo_id,
-                'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
-                'destino': vuelo.ciudadDestino,
-                'fecha': vuelo.fecha,
-                'hora': vuelo.hora,
-                'asiento': numero_asiento,
-                'clase': tiquete.clase,
-                'puerta': '12',
-                'hora_embarque': '2 horas antes del vuelo',
-                'numero_tiquete': tiquete.id
-            }
-
-            # Crear imagen del tiquete
-            imagenes = []
-            imagen_tiquete = generador.crear_tiquete(datos_tiquete)
-            imagenes.append(imagen_tiquete)
-            imagenes_cliente.append(imagen_tiquete)
-
-            enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
+        enviar_correo_imagenes(pasajero.correoElectronico, "Su tiquete aéreo Avialink", "Adjunto encontrará su tiquete aéreo", imagenes)
     
     cliente = db.query(_models.Cliente).filter(_models.Cliente.idUsuario == usuario.idUsuario).first()
     enviar_correo_imagenes(cliente.correoElectronico, "Tiquetes aéreos Avialink", "Adjunto encontrará sus tiquetes aéreos", imagenes_cliente)
@@ -1751,6 +1737,79 @@ def verificar_informacion_completa(id_vuelo: str,
             completa_info = False
     
     return completa_info
+
+
+#Ruta para completar información
+def completar_información_carrito(datos: _schemas.CompletarInformacion, 
+                                  usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                                  db: Session = Depends(get_db)):
+    
+    # Verificar si el usuario ya completó la información
+    if verificar_informacion_completa(datos.idVuelo, usuario_actual, db):
+        raise HTTPException(status_code=400, detail="Ya completaste la información para este vuelo")
+    
+    # Verificar si el usuario tiene tiquetes en el carrito
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.vuelo_id == datos.idVuelo,
+                                                 _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
+    
+    # Verificar si el número de pasajeros es igual al número de tiquetes en el carrito
+    if len(datos.pasajeros) != len(tiquetes):
+        raise HTTPException(status_code=400, detail="El número de pasajeros no coincide con el número de tiquetes en el carrito")
+    
+    # Crear un pasajero por cada tiquete
+    for pasajero_data, tiquete in zip(datos.pasajeros, tiquetes): # Iterar sobre ambos al mismo tiempo
+        pasajero = _models.Pasajero(
+            tipoDocumento=pasajero_data.tipoDocumento,
+            numeroDocumento=pasajero_data.numeroDocumento,
+            nombre=pasajero_data.nombre,
+            apellido=pasajero_data.apellido,
+            fechaNacimiento=pasajero_data.fechaNacimiento,
+            telefono=pasajero_data.telefono,
+            correoElectronico=pasajero_data.correoElectronico,
+            genero=pasajero_data.genero,
+            nombreContacto=pasajero_data.nombreContacto,
+            correoContacto=pasajero_data.correoContacto,
+            vuelo_id=datos.idVuelo,
+            usuario_id=usuario_actual.idUsuario,
+            tiquete_id=tiquete.id
+        )
+        db.add(pasajero)
+        
+        asientos_disponibles = db.query(_models.Asiento).filter(
+            _models.Asiento.clase == tiquete.clase, 
+            _models.Asiento.vuelo_id == tiquete.vuelo_id, 
+            _models.Asiento.estado == "Disponible"
+        ).all()
+
+        if not asientos_disponibles:
+            raise HTTPException(status_code=404, detail="No hay asientos disponibles")
+
+        db.flush() # Forzar la creación del ID del pasajero
+        tiquete.pasajero_id = pasajero.id
+
+        asiento = random.choice(asientos_disponibles)
+        asiento.estado = "Reservado"
+        asiento.cliente_id = tiquete.usuario_id
+        tiquete.asiento_id = asiento.id
+
+        maleta = _models.Maleta(
+            peso=10, # De mano por defecto
+            tipo=1,
+            precio=0,
+            tiquete_id=tiquete.id
+        )
+        db.add(maleta)
+
+        numero_asiento = asiento.id.split("-")[1]
+        tiquete.numeroAsiento = numero_asiento
+        
+    db.commit()
+    return {"detail": "Información completada correctamente"}
+
 
 
 #--------------------------------------------------------------------------------------------------------------------

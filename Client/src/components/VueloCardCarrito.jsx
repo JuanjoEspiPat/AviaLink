@@ -11,21 +11,18 @@ import { ThemeProvider } from '@emotion/react';
 import { createTheme } from '@mui/material';
 import Alertas from './Alertas';
 
-const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
+const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => {
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const suitcaseImage = '/icons/suitcase_white.svg'
     const deleteImage = '/icons/trash.svg';
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
-
     const [tiquetes, setTiquetes] = useState([]);
-    const [aletaEliminar, setAlertaEliminar] = useState(null);
 
     const obtenerTiquetes = async () => {
         try {
             const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
-            setTiquetes(response);
         } catch (error) {
             throw new Error("Error al obtener los tiquetes del usuario:", error);
         }
@@ -42,15 +39,16 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
         });
     };
 
-    const eliminarCompra = async (idVuelo,clase) => {
-        try {
-            const response = await deleteDataWithToken(`/api/eliminar_carrito?vuelo_id=${idVuelo}&clase=${clase}`, token);
-            setAlertaEliminar(response);
-            
-        } catch (error) {
-            console.error("Error al eliminar la compra:", error);
-        }
-    }
+    const completarInformacion = () => {
+        navigate('/completar_informacion', {
+            state: {
+                id: vuelo.id,
+                clase: clase,
+                cantidad: cantidad,
+                tipo: 'carrito'
+            }
+        });
+    };
 
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
@@ -200,7 +198,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='vuelo-precio'>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio
                     </p>
@@ -213,7 +211,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
                         </p>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='vuelo-precio'>
+                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Cantidad
                     </p>
@@ -221,7 +219,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
                         {cantidad}
                     </p>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='vuelo-precio'>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio Total
                     </p>
@@ -241,12 +239,11 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
                     <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
                         <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                     </button>
-                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarCompra(vuelo.id, clase)}>
+                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => onEliminar()}>
                         <img src={deleteImage} alt='Eliminar' className='button-icon-reserva' />
                     </button>
                 </Grid>
             </Grid>
-            {aletaEliminar && <Alertas mensaje={aletaEliminar} redirige={false}/>}
         </ThemeProvider>
     );
 };
