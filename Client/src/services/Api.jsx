@@ -23,6 +23,16 @@ export const postData = async (url, data) => {
     
 }
 
+export const putData = async (url, data) => {
+    try {
+        const response = await axios.put(`${API_URL}${url}`, data);
+        return response.data;
+    } catch (error) {
+        console.error("Error putting data:", error);
+        throw error;
+    }
+}
+
 export const postDataWithToken = async (url, data, token) => {
     try {
         const response = await axios.post(`${API_URL}${url}`, data, {

@@ -1329,6 +1329,10 @@ def agregar_maleta(
     if not tiquete:
         raise HTTPException(status_code=404, detail="No se encontró un tiquete en carrito o en reserva")
     
+    # Inicializar el precio del tiquete si es None
+    if tiquete.precio is None:
+        tiquete.precio = 0
+    
     # Contar maletas existentes por tipo
     maletas_existentes = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
     
@@ -1339,7 +1343,7 @@ def agregar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1347,7 +1351,7 @@ def agregar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1440,7 +1444,7 @@ def editar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 > 0:
+    if datos.cantidad1 >= 0:
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1448,11 +1452,11 @@ def editar_maleta(
             )
 
     # Verificar límites para tipo 2
-    if datos.cantidad2 > 0:
+    if datos.cantidad2 >= 0:
         if conteo_maletas[2] + datos.cantidad2 > 2:
             raise HTTPException(
                 status_code=400, 
-                detail="Excede el límite de 2 maletas de tipo 2"
+                detail="Excede el límite de 2 maletas de tipo 2 "
             )
 
     # Eliminar maletas existentes del tiquete
@@ -1517,14 +1521,11 @@ def editar_maleta(
         "maletas_tipo2": maletas_tipo2
     }
     
-def eliminar_maleta(
-    datos: _schemas.EliminarMaleta, 
-    db: Session = Depends(get_db)
-):
+def eliminar_maleta(id_tiquete: int, db: Session = Depends(get_db)):
     # Buscar tiquete en carrito o en reserva
     tiquete = db.query(_models.Tiquetes)\
         .filter(
-            _models.Tiquetes.id == datos.id_tiquete,
+            _models.Tiquetes.id == id_tiquete,
             _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
         ).first()
     
@@ -1885,3 +1886,40 @@ def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session
         "pasajeros": pasajeros_data
     }
 
+def reintegracion_vuelo(id_vuelo_cancelado: str, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener el vuelo cancelado
+    vuelo_cancelado = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_cancelado).first()
+    
+    if not vuelo_cancelado:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+
+    # Buscar vuelos similares (mismo origen y destino) en diferentes fechas
+    vuelos_similares = db.query(_models.Vuelo).filter(
+        _models.Vuelo.ciudadOrigen == vuelo_cancelado.ciudadOrigen,
+        _models.Vuelo.ciudadDestino == vuelo_cancelado.ciudadDestino,
+        _models.Vuelo.fecha != vuelo_cancelado.fecha,
+        _models.Vuelo.estado == "Programado"
+    ).all()
+
+    if not vuelos_similares:
+        return {"detail": "No hay vuelos disponibles para reubicación"}
+
+    return vuelos_similares
+
+def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session):
+    # Obtener el tiquete y el nuevo vuelo
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    vuelo_nuevo = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_nuevo).first()
+
+    if not tiquete or not vuelo_nuevo:
+        raise HTTPException(status_code=404, detail="Tiquete o vuelo no encontrado")
+
+    # Actualizar el tiquete con el nuevo vuelo
+    tiquete.vuelo_id = vuelo_nuevo.id
+    tiquete.fecha = vuelo_nuevo.fecha
+    tiquete.estado = "Reubicado"
+
+    db.commit()
+    db.refresh(tiquete)
+
+    return {"detail": "Reubicación confirmada", "tiquete": tiquete}

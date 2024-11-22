@@ -1,37 +1,144 @@
 import Grid from '@mui/material/Grid2';
 import '../styles/AgregarMaletas.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { deleteDataWithToken, fetchData, postData, putData } from '../services/Api';
+import { Alert } from '@mui/material';
 
-
-const Tiquete = [
-        {
-            id: 1,
-            Nombre: 'Juan Jose',
-            Apellido: 'Espinosa Mendez',
-            DNI: '123456789',
-        },
-        {
-            id: 2,
-            Nombre: 'Maria',
-            Apellido: 'Perez',
-            DNI: '987654321',
-        },
-        {
-            id: 3,
-            Nombre: 'Pedro',
-            Apellido: 'Gomez',
-            DNI: '456789123',
-        }
-    ]
 const AgregarMaletas = () => {
-    const [precioBoleto, setPrecioBoleto] = useState(350000);
-    const [precioMaletas, setPrecioMaletas] = useState(100000);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { tiquetes, precioTotal } = location.state || {};
+    const [precioBoleto] = useState(Number(precioTotal).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+    const [precioMaletas, setPrecioMaletas] = useState(0);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [maletasExistentes, setMaletasExistentes] = useState({});
+    
+    const [maletasSeleccionadas, setMaletasSeleccionadas] = useState(
+        tiquetes.map(tiquete => ({
+            id_tiquete: tiquete.id,
+            tipo1: 1,
+            cantidad1: 1,
+            tipo2: 2,
+            cantidad2: 0
+        }))
+    );
+
+    useEffect(() => {
+        const fetchMaletas = async () => {
+            setIsLoading(true);
+            try {
+                const maletasPromises = tiquetes.map(tiquete => 
+                    fetchData(`/api/maletas?id_tiquete=${tiquete.id}`)
+                );
+                
+                const resultados = await Promise.all(maletasPromises);
+                let precioTotalMaletas = 0;
+                const maletasExistentesTemp = {};
+                const maletasActualizadas = [...maletasSeleccionadas];
+
+                resultados.forEach((resultado, index) => {
+                    if (resultado) {
+                        const tiqueteId = tiquetes[index].id;
+                        const maletas = resultado;
+                        maletasExistentesTemp[tiqueteId] = true;
+
+                        // Contar maletas por tipo
+                        const cantidadTipo1 = maletas.filter(m => m.tipo === 1).length;
+                        const cantidadTipo2 = maletas.filter(m => m.tipo === 2).length;
+                        
+                        // Actualizar el estado de maletas seleccionadas
+                        const maletaIndex = maletasActualizadas.findIndex(m => m.id_tiquete === tiqueteId);
+                        if (maletaIndex !== -1) {
+                            maletasActualizadas[maletaIndex] = {
+                                ...maletasActualizadas[maletaIndex],
+                                cantidad1: cantidadTipo1,
+                                cantidad2: cantidadTipo2
+                            };
+                            
+                            // Actualizar precio total
+                            if (cantidadTipo1 === 2) {
+                                precioTotalMaletas += 20000;
+                            }
+                            precioTotalMaletas += (cantidadTipo2 * 40000);
+                        }
+                    }
+                });
+
+                setMaletasExistentes(maletasExistentesTemp);
+                setMaletasSeleccionadas(maletasActualizadas);
+                setPrecioMaletas(precioTotalMaletas);
+            } catch (error) {
+                console.error('Error al cargar maletas:', error);
+                setError('Error al cargar las maletas existentes');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchMaletas();
+    }, [tiquetes]);
+
+    const handleMaletaChange = (tiqueteId, tipo, cantidad) => {
+        setMaletasSeleccionadas(prev => prev.map(maleta => {
+            if (maleta.id_tiquete === tiqueteId) {
+                if (tipo === 1 && cantidad === '1') {
+                    if (maleta.cantidad1 === 2) {
+                        setPrecioMaletas(prev => prev - 20000);
+                    }
+                    return { ...maleta, cantidad1: parseInt(cantidad) };
+                } else if (tipo === 1 && cantidad === '2') {
+                    setPrecioMaletas(prev => prev + 20000);
+                    return { ...maleta, cantidad1: parseInt(cantidad) };
+                } else {
+                    setPrecioMaletas(prev => prev - (maleta.cantidad2 * 40000));
+                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * 40000));
+                    return { ...maleta, cantidad2: parseInt(cantidad) };
+                }
+            }
+            return maleta;
+        }));
+    };
+
+    const handleSubmit = async () => {
+        setIsLoading(true);
+        try {
+            const updatePromises = maletasSeleccionadas.map(maleta => {
+                const payload = {
+                    tipo1: maleta.tipo1,
+                    cantidad1: maleta.cantidad1,
+                    tipo2: maleta.tipo2,
+                    cantidad2: maleta.cantidad2,
+                    id_tiquete: maleta.id_tiquete
+                };
+                
+                // Usar PUT si el tiquete ya tiene maletas, POST si no
+                if (maletasExistentes[maleta.id_tiquete]) {
+                    deleteDataWithToken(`/api/eliminar_maleta?id_tiquete=${maleta.id_tiquete}`);
+                    return putData('/api/editar_maleta', payload);
+                } else {
+                    return postData('/api/agregar_maleta', payload);
+                }
+            });
+
+            await Promise.all(updatePromises);
+            alert('Maletas actualizadas exitosamente');
+            
+        } catch (error) {
+            console.error('Error al actualizar maletas:', error);
+            setError('Hubo un error al actualizar las maletas');
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     return (
         <section className='section-agregar-maletas'>
             <h1 className="title">Agregar equipaje adicional</h1>
+            {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
             {
-                Tiquete.map((tiquete, index) => (
+                tiquetes.map((tiquete, index) => (
                     <Grid container rowSpacing={1} columnSpacing={1} key={tiquete.id} className="tiquete">
                         <Grid size={12} className="tiquete-titulo">
                             <img src="/icons/user_black.svg" alt="pasajero" />
@@ -42,25 +149,28 @@ const AgregarMaletas = () => {
                             <p className='roboto-medium tiquete-nombre'>Nombre completo: {tiquete.Nombre} {tiquete.Apellido}</p>
                             <div className="maletas">
                                 <div className="maleta roboto-bold">
-                                    <label htmlFor="maleta1">Equipaje Mediano</label>
-                                    <select id="maleta1" className="maleta-select">
-                                        <option value="0">0</option>
+                                    <label htmlFor={`maleta1-${tiquete.id}`}>Equipaje de Mano</label>
+                                    <select 
+                                        id={`maleta1-${tiquete.id}`} 
+                                        className="maleta-select"
+                                        value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad1 || 0}
+                                        onChange={(e) => handleMaletaChange(tiquete.id, 1, e.target.value)}
+                                    >
                                         <option value="1">1</option>
                                         <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                        <option value="5">5</option>
                                     </select>
                                 </div>
                                 <div className="maleta roboto-bold">
-                                    <label htmlFor="maleta1">Equipaje Grande</label>
-                                    <select id="maleta1" className="maleta-select2">
+                                    <label htmlFor={`maleta2-${tiquete.id}`}>Equipaje de Bodega</label>
+                                    <select 
+                                        id={`maleta2-${tiquete.id}`} 
+                                        className="maleta-select2"
+                                        value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad2 || 0}
+                                        onChange={(e) => handleMaletaChange(tiquete.id, 2, e.target.value)}
+                                    >
                                         <option value="0">0</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
-                                        <option value="3">3</option>
-                                        <option value="4">4</option>
-                                        <option value="5">5</option>
                                     </select>
                                 </div>
                             </div>
@@ -73,10 +183,18 @@ const AgregarMaletas = () => {
                     <h3>Total de la compra: </h3>
                     <div className="precio-container">
                         <p className='precio-tipo'>COP</p>
-                        <p className='precio-valor'>{precioBoleto} + {precioMaletas}</p>
+                        <p className='precio-valor'>
+                            {precioBoleto} + {Number(precioMaletas).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        </p>
                     </div>
                 </div>
-                <button className="button-submit roboto-bold">ACEPTAR</button>
+                <button 
+                    className="button-submit roboto-bold" 
+                    onClick={handleSubmit}
+                    disabled={isLoading}
+                >
+                    {isLoading ? 'PROCESANDO...' : 'ACEPTAR'}
+                </button>
             </div>
         </section>
     );

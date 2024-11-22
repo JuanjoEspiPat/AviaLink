@@ -5,10 +5,12 @@ import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import { useNavigate } from 'react-router-dom';
-import { deleteDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
+import { ThemeProvider } from '@emotion/react';
+import { createTheme } from '@mui/material';
 
-const VueloCardCompra = ({ vuelo, clase, cantidad}) => {
+const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal}) => {
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const suitcaseImage = '/icons/suitcase_white.svg'
@@ -16,19 +18,31 @@ const VueloCardCompra = ({ vuelo, clase, cantidad}) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
 
+    const [tiquetes, setTiquetes] = useState([]);
+
+    const obtenerTiquetes = async () => {
+        try {
+            const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
+            setTiquetes(response);
+        } catch (error) {
+            throw new Error("Error al obtener los tiquetes del usuario:", error);
+        }
+    };
+
     const agregarMaletas = () => {
+        //Filtar los tiquetes que corresponden al vuelo y clase
+        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === clase);
         navigate('/agregar_maletas', {
             state: {
-                id: vuelo.id,
-                clase: clase,
-                cantidad: cantidadTiquetes
+                tiquetes: tiquetesFiltrados,
+                precioTotal: precioTotal, 
             }
         });
     };
 
-    const eliminarCompra = async (idVuelo) => {
+    const eliminarCompra = async (idVuelo,clase) => {
         try {
-            //const response = await deleteDataWithToken(`/api/eliminar_carrito`, token);
+            const response = await deleteDataWithToken(`/api/eliminar_carrito?vuelo_id=${idVuelo}&clase=${clase}`, token);
         } catch (error) {
             console.error("Error al eliminar la compra:", error);
         }
@@ -106,6 +120,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad}) => {
 
     useEffect(() => {
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
+        obtenerTiquetes();
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
 
     const handlePrice = () => {
@@ -129,90 +144,105 @@ const VueloCardCompra = ({ vuelo, clase, cantidad}) => {
     };
     
     return (
-        <Grid className='section-reserva' container rowSpacing={1} columnSpacing={1}>
-            <Grid size={{ xs: 12, md: 5 }}>
-                <div className='image-container-card' style={{ 
-                    backgroundImage: `
-                        url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png),
-                        url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
-                    }}>
-                    <p className='roboto-bold content vuelo-tipo'>
-                        {clase === 'ClaseEconomica' ? (
-                            "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Clase Económica"
-                        ): (
-                            "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Primera Clase"
-                        )}
-                    </p>
-                    <div className='content vuelo-info'>
-                        <div className='vuelo-ciudad'>
-                            <p className='roboto-bold vuelo-hora'>
-                                {vuelo.hora.split(':').slice(0, 2).join(':')}
-                            </p>
-                            <p className='roboto-bold vuelo-codigo'>
-                                {ciudades[vuelo.ciudadOrigen]}
-                            </p>
-                        </div>
-                        <div className='vuelo-ruta'>
-                            <ResponsiveFlightRoute/>
-                            <p className='vuelo-duracion'>
-                                {tiempoVuelo}
-                            </p>
-                        </div>
-                        <div className='vuelo-ciudad'>
-                            <p className='roboto-bold vuelo-hora'>
-                                {obtenerHoraLlegada()}
-                            </p>
-                            <p className='roboto-bold vuelo-codigo'>
-                                {ciudades[vuelo.ciudadDestino]}
-                            </p>
+        <ThemeProvider
+        theme={createTheme({
+            breakpoints: {
+            values: {
+                desktop: 1280,
+                laptop: 1024,
+                tablet: 820,
+                mobile: 0,
+            },
+            },
+        })}
+        >
+            <Grid className='section-vuelo-card-carrito' container rowSpacing={1} columnSpacing={1}>
+                <Grid size={{  desktop: 5, laptop: 5, tablet: 6, mobile: 12}}>
+                    <div className='image-container-card' style={{ 
+                        backgroundImage: `
+                            url(/img/${vuelo.ciudadOrigen.replace(/ /g, '%20')}.png),
+                            url(/img/${vuelo.ciudadDestino.replace(/ /g, '%20')}.png)`,
+                        }}>
+                        <p className='roboto-bold content vuelo-tipo'>
+                            {clase === 'ClaseEconomica' ? (
+                                "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Clase Económica"
+                            ): (
+                                "Vuelo " + vuelo.tipoVuelo + " - " + formatDate(vuelo.fecha) + " - Primera Clase"
+                            )}
+                        </p>
+                        <div className='content vuelo-info'>
+                            <div className='vuelo-ciudad'>
+                                <p className='roboto-bold vuelo-hora'>
+                                    {vuelo.hora.split(':').slice(0, 2).join(':')}
+                                </p>
+                                <p className='roboto-bold vuelo-codigo'>
+                                    {ciudades[vuelo.ciudadOrigen]}
+                                </p>
+                            </div>
+                            <div className='vuelo-ruta'>
+                                <ResponsiveFlightRoute/>
+                                <p className='vuelo-duracion'>
+                                    {tiempoVuelo}
+                                </p>
+                            </div>
+                            <div className='vuelo-ciudad'>
+                                <p className='roboto-bold vuelo-hora'>
+                                    {obtenerHoraLlegada()}
+                                </p>
+                                <p className='roboto-bold vuelo-codigo'>
+                                    {ciudades[vuelo.ciudadDestino]}
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </Grid>
-            <Grid size={{ xs: 4, md: 2 }} className='vuelo-precio'>
-                <p className='roboto-bold precio-titulo'>
-                    Precio
-                </p>
-                <div className='precio-valor'>
-                    <p className="precio-tipo">
-                        COP
+                </Grid>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='vuelo-precio'>
+                    <p className='roboto-bold precio-titulo'>
+                        Precio
+                    </p>
+                    <div className='precio-valor'>
+                        <p className="precio-tipo">
+                            COP
+                        </p>
+                        <p className='roboto precio-monto'>
+                            {handlePrice()}
+                        </p>
+                    </div>
+                </Grid>
+                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='vuelo-precio'>
+                    <p className='roboto-bold precio-titulo'>
+                        Cantidad
                     </p>
                     <p className='roboto precio-monto'>
-                        {handlePrice()}
+                        {cantidad}
                     </p>
-                </div>
-            </Grid>
-            <Grid size={{ xs: 4, md: 1 }} className='vuelo-precio'>
-                <p className='roboto-bold precio-titulo'>
-                    Cantidad
-                </p>
-                <p className='roboto precio-monto'>
-                    {cantidad}
-                </p>
-            </Grid>
-            <Grid size={{ xs: 4, md: 2 }} className='vuelo-precio'>
-                <p className='roboto-bold precio-titulo'>
-                    Precio Total
-                </p>
-                <div className='precio-valor'>
-                    <p className="precio-tipo">
-                        COP
+                </Grid>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='vuelo-precio'>
+                    <p className='roboto-bold precio-titulo'>
+                        Precio Total
                     </p>
-                    <p className='roboto precio-monto'>
-                        {handlePriceTotal()}
-                    </p>
-                </div>
+                    <div className='precio-valor'>
+                        <p className="precio-tipo">
+                            COP
+                        </p>
+                        <p className='roboto precio-monto'>
+                            {handlePriceTotal()}
+                        </p>
+                    </div>
+                </Grid>
+                <Grid size={{ desktop: 3, laptop: 5, tablet: 6, mobile:12   }} offset={{desktop: 0, laptop:3.5, tablet: 2.5}}className='vuelo-reserva'>
+                    <button className='button-card-vuelos-carrito button-submit roboto-bold' onClick={() => completarInformacion()}>
+                        Completar información
+                    </button>
+                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
+                        <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
+                    </button>
+                    <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarCompra(vuelo.id, clase)}>
+                        <img src={deleteImage} alt='Eliminar' className='button-icon-reserva' />
+                    </button>
+                </Grid>
             </Grid>
-            <Grid size={{ xs: 4, md: 2 }} offset={{ xs: 4, md:0 }} className='vuelo-reserva'>
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => agregarMaletas()}>
-                    <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
-                </button>
-
-                <button className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => eliminarCompra(vuelo.id)}>
-                    <img src={deleteImage} alt='Eliminar' className='button-icon-reserva' />
-                </button>
-            </Grid>
-        </Grid>
+        </ThemeProvider>
     );
 };
 
