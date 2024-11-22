@@ -661,6 +661,13 @@ def completar_información_carrito(datos: _schemas.CompletarInformacion,
                                 db: Session = Depends(_services.get_db)):
     return _services.completar_información_carrito(datos, usuario_actual, db)
 
+# Ruta pasar de reserva a carrito
+@app.post("/api/pasar_a_carrito")
+def pasar_a_carrito(id_tiquete: int, 
+                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                    db: Session = Depends(_services.get_db)):
+    return _services.pasar_a_carrito(id_tiquete, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
