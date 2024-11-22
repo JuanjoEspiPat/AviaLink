@@ -1,4 +1,3 @@
-
 from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 import services
@@ -9,15 +8,11 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #tiquetes = db.query(models.Tiquetes).all()
-
-    #for tiquete in tiquetes:
-        #print(tiquete.vuelo_id, tiquete.usuario_id, tiquete.pasajero_id)
-
+    #Ver todos los pasajeros
     pasajeros = db.query(models.Pasajero).all()
     for pasajero in pasajeros:
-        print(pasajero.nombre, pasajero.apellido, pasajero.usuario_id, pasajero.tiquete_id)
-
+        print(pasajero)
+    
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
     #db.commit()
