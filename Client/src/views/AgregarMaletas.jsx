@@ -2,7 +2,7 @@ import Grid from '@mui/material/Grid2';
 import '../styles/AgregarMaletas.css';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { fetchData, postData, putData } from '../services/Api';
+import { deleteDataWithToken, fetchData, postData, putData } from '../services/Api';
 import { Alert } from '@mui/material';
 
 const AgregarMaletas = () => {
@@ -58,7 +58,10 @@ const AgregarMaletas = () => {
                             };
                             
                             // Actualizar precio total
-                            precioTotalMaletas += (cantidadTipo1 * 20000) + (cantidadTipo2 * 40000);
+                            if (cantidadTipo1 === 2) {
+                                precioTotalMaletas += 20000;
+                            }
+                            precioTotalMaletas += (cantidadTipo2 * 40000);
                         }
                     }
                 });
@@ -112,6 +115,7 @@ const AgregarMaletas = () => {
                 
                 // Usar PUT si el tiquete ya tiene maletas, POST si no
                 if (maletasExistentes[maleta.id_tiquete]) {
+                    deleteDataWithToken(`/api/eliminar_maleta?id_tiquete=${maleta.id_tiquete}`);
                     return putData('/api/editar_maleta', payload);
                 } else {
                     return postData('/api/agregar_maleta', payload);

@@ -573,8 +573,6 @@ def agregar_maleta(datos: _schemas.AgregarMaleta,
                    db: Session = Depends(_services.get_db)):
     if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2: 
         raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
-    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
-        raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
     if datos.cantidad1 > 2 or datos.cantidad2 > 2:
         raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
 
@@ -586,8 +584,6 @@ def editar_maleta(datos: _schemas.EditarMaleta,
                   db: Session = Depends(_services.get_db)):
     if datos.tipo1 < 1 or datos.tipo1 > 2 or datos.tipo2 < 1 or datos.tipo2 > 2:
         raise HTTPException(status_code=400, detail="Tipo de maleta no válido")
-    if datos.cantidad1 < 1 or datos.cantidad2 < 1:
-        raise HTTPException(status_code=400, detail="Cantidad de maletas no válida")
     if datos.cantidad1 > 2 or datos.cantidad2 > 2:
         raise HTTPException(status_code=400, detail="No puedes agregar más de 2 maletas por tipo")
 
