@@ -556,10 +556,11 @@ def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva,
 
 # Ruta para eliminar una reserva de tiquetes
 @app.delete("/api/eliminar_reserva/{id_reserva}")
-def eliminar_reserva(id_reserva: int,
+def eliminar_reserva(id_vuelo: str,
+                     clase: str,
                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                      db: Session = Depends(_services.get_db)):
-    return _services.eliminar_reserva(id_reserva, usuario_actual, db)
+    return _services.eliminar_reserva(id_vuelo, clase, usuario_actual, db)
 
 # Ruta para ver todas las reservas realizadas
 @app.get("/api/mis_reservas")
@@ -616,9 +617,9 @@ def tiquetes_usuario_vuelo(id_vuelo: str, usuario: _schemas.UsuarioLogin = Depen
 
 # Ruta para comprar todos los vuelos del carrito
 @app.post("/api/comprar_tiquetes")
-def comprar_todo_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+def comprar_todo_carrito(id_tarjeta: int, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                      db: Session = Depends(_services.get_db)):
-    return _services.comprar_todo_carrito(usuario_actual, db)
+    return _services.comprar_todo_carrito(id_tarjeta, usuario_actual, db)
 
 #Ruta para obtener el historial de compras de un usuario
 @app.get("/api/historial_compras")
