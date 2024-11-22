@@ -39,13 +39,16 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
         });
     };
 
-    const eliminarCompra = async (idVuelo,clase) => {
-        try {
-            const response = await deleteDataWithToken(`/api/eliminar_carrito?vuelo_id=${idVuelo}&clase=${clase}`, token);
-        } catch (error) {
-            console.error("Error al eliminar la compra:", error);
-        }
-    }
+    const completarInformacion = () => {
+        navigate('/completar_informacion', {
+            state: {
+                id: vuelo.id,
+                clase: clase,
+                cantidad: cantidad,
+                tipo: 'carrito'
+            }
+        });
+    };
 
     const fetchTiempoVueloData = async (origen, destino) => {
         try {
@@ -195,7 +198,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}}>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio
                     </p>
@@ -208,7 +211,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         </p>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}}>
+                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Cantidad
                     </p>
@@ -216,7 +219,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                         {cantidad}
                     </p>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}}>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='contenido-card-carrito'>
                     <p className='roboto-bold precio-titulo'>
                         Precio Total
                     </p>

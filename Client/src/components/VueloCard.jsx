@@ -142,7 +142,7 @@ const VueloCard = ({ vuelo, busqueda, onSeleccionarTiquete }) => {
                     </div>
                 </div>
             </Grid>
-            <Grid size={{ xs: 6, md: 3 }}>
+            <Grid size={{ xs: 6, md: 3 }} className='vuelo-precio'>
                 <p className='roboto-bold precio-titulo'>
                     Desde
                 </p>

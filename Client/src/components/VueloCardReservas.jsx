@@ -182,33 +182,31 @@ const VueloCardReservas = ({ reserva }) => {
                     </div>
                 </div>
             </Grid>
-            <Grid size={{ xs: 6, md: 4.5 }}>
-                <div className='flex-titulos'>
-                    <div className='flex-precio'>
-                        <p className='roboto-bold precio-titulo'>Precio</p>
-                        <div className='precio-valor'>
-                            <p className="precio-tipo">
-                                COP
-                            </p>
-                            <p className='precio-result precio-valor-reserva'>
-                                {formatearPrecioUnitario()}
-                            </p>
-                        </div>
+            <Grid size={{ xs: 6, md: 4.5 }} className='flex-titulos'>
+                <div className='flex-precio'>
+                    <p className='roboto-bold precio-titulo'>Precio</p>
+                    <div className='precio-valor'>
+                        <p className="precio-tipo">
+                            COP
+                        </p>
+                        <p className='precio-result precio-valor-reserva'>
+                            {formatearPrecioUnitario()}
+                        </p>
                     </div>
-                    <div className='flex-pasajeros'>
-                        <p className='roboto-bold precio-titulo'>Cantidad</p>
-                        <p className='roboto-bold precio-result precio-valor-reserva'>{reserva.num_pasajeros}</p>
-                    </div>
-                    <div className='flex-total'>
-                        <p className='roboto-bold precio-titulo'>Precio total</p>
-                        <div className='precio-valor'>
-                            <p className="precio-tipo">
-                                COP
-                            </p>
-                            <p className='precio-result precio-valor-reserva'>
-                                {formatearPrecioTotal()}
-                            </p>
-                        </div>
+                </div>
+                <div className='flex-pasajeros'>
+                    <p className='roboto-bold precio-titulo'>Cantidad</p>
+                    <p className='roboto-bold precio-result precio-valor-reserva'>{reserva.num_pasajeros}</p>
+                </div>
+                <div className='flex-total'>
+                    <p className='roboto-bold precio-titulo'>Precio total</p>
+                    <div className='precio-valor'>
+                        <p className="precio-tipo">
+                            COP
+                        </p>
+                        <p className='precio-result precio-valor-reserva'>
+                            {formatearPrecioTotal()}
+                        </p>
                     </div>
                 </div>
             </Grid>

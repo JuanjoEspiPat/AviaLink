@@ -14,6 +14,8 @@ const CarritoCompras = () => {
     const [vuelosCarrito, setVuelosCarrito] = useState({});
     const [vueloEliminar, setVueloEliminar] = useState(null);
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+    const [informacionCompeta, setInformacionCompleta] = useState(false);
+    const [permitirMaletas, setPermitirMaletas] = useState(false);
 
     const ObtenerVuelosCarrito = async () => {
         try {
@@ -24,6 +26,7 @@ const CarritoCompras = () => {
             console.error("Error al obtener los vuelos del carrito:", error);
         }
     };
+    
 
     useEffect(() => {
         ObtenerVuelosCarrito();
