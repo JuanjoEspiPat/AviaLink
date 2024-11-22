@@ -255,7 +255,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
                     <button className={`${informacionCompeta ? 'button-disable-carrito' : ''} button-card-vuelos-carrito button-submit roboto-bold `} onClick={() => completarInformacion()} disabled={informacionCompeta}>
                         Completar información
                     </button>
-                    <button style={{maxWidth:'50px'}} className={`${permitirMaletas ? '' : 'button-disable-carrito'} button-card-vuelos-reserva button-submit roboto-bold`} onClick={() => agregarMaletas()} disabled={permitirMaletas}>
+                    <button style={{maxWidth:'50px'}} className={`${permitirMaletas ? '' : 'button-disable-carrito'} button-card-vuelos-reserva button-submit roboto-bold`} onClick={() => agregarMaletas()} disabled={!permitirMaletas}>
                         <img src={suitcaseImage} alt='Maleta' className='button-icon-reserva' />
                     </button>
                     <button style={{maxWidth:'50px'}} className='button-card-vuelos-reserva button-submit roboto-bold' onClick={() => onEliminar()}>
