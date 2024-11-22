@@ -42,9 +42,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
 
     const agregarMaletas = () => {
         //Filtar los tiquetes que corresponden al vuelo y clase
-        console.log(tiquetes);
         const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === clase);
-        console.log(tiquetesFiltrados)
         navigate('/agregar_maletas', {
             state: {
                 tiquetes: tiquetesFiltrados,
@@ -143,7 +141,6 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar}) => 
     useEffect(() => {
         if (informacionCompeta == true) {
             setPermitirMaletas(true);
-            console.log(permitirMaletas);
         }
     }, [informacionCompeta]);
 
