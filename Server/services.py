@@ -982,6 +982,7 @@ def eliminar_del_carrito(vuelo_id: str, clase: str, usuario: _schemas.UsuarioLog
     tiquetes = db.query(_models.Tiquetes).filter(
         _models.Tiquetes.vuelo_id == vuelo_id,
         _models.Tiquetes.usuario_id == usuario.idUsuario,
+        _models.Tiquetes.clase == clase,
         _models.Tiquetes.estado == "EnCarrito"
     ).all()
 
@@ -989,8 +990,17 @@ def eliminar_del_carrito(vuelo_id: str, clase: str, usuario: _schemas.UsuarioLog
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes en el carrito para este vuelo")
 
     for tiquete in tiquetes:
-        if tiquete.clase == clase:
-            db.delete(tiquete)
+        maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+        for maleta in maletas:
+            db.delete(maleta)
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if pasajero:
+            db.delete(pasajero)
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+        if asiento:
+            asiento.estado = "Disponible"
+            asiento.cliente_id = None
+        db.delete(tiquete)
     
     db.commit()
     return {"detail": "Tiquetes eliminados del carrito correctamente"}
