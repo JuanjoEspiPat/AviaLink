@@ -1327,10 +1327,10 @@ def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Sessio
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     reservas = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     reservas_info = []
+    primera_reserva_id = 0
     for i, reserva in enumerate(reservas):
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
-        primera_reserva_id = 0
-        if i==0:
+        if i==0: 
             primera_reserva_id = reserva.id
         reservas_info.append({
             "id_reserva": primera_reserva_id,
