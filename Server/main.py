@@ -556,10 +556,11 @@ def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva,
 
 # Ruta para eliminar una reserva de tiquetes
 @app.delete("/api/eliminar_reserva/{id_reserva}")
-def eliminar_reserva(id_reserva: int,
+def eliminar_reserva(id_vuelo: str,
+                     clase: str,
                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                      db: Session = Depends(_services.get_db)):
-    return _services.eliminar_reserva(id_reserva, usuario_actual, db)
+    return _services.eliminar_reserva(id_vuelo, clase, usuario_actual, db)
 
 # Ruta para ver todas las reservas realizadas
 @app.get("/api/mis_reservas")

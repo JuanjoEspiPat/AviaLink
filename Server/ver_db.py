@@ -10,8 +10,25 @@ try:
     #Consultar todas las reservas existentes
     #Ver todos los pasajeros
     pasajeros = db.query(models.Pasajero).all()
-    for pasajero in pasajeros:
-        print(pasajero)
+    vuelo = db.query(models.Vuelo).filter(models.Vuelo.id == pasajeros[0].vuelo_id).first()
+    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == pasajeros[0].vuelo_id).first()
+
+    pasajero = pasajeros[0]
+    datos_tiquete = {
+            'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
+            'numero_vuelo': pasajero.vuelo_id,
+            'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
+            'destino': vuelo.ciudadDestino,
+            'fecha': vuelo.fecha,
+            'hora': vuelo.hora,
+            'asiento': tiquete.numeroAsiento,
+            'clase': tiquete.clase,
+            'puerta': '12',
+            'hora_embarque': '2 horas antes del vuelo',
+            'numero_tiquete': tiquete.id
+        }
+
+    services.enviar_correo_imagenes
     
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()

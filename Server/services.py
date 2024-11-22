@@ -1324,19 +1324,21 @@ def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva, usuario: _sch
     return {"detail": "Reserva y pasajeros actualizados correctamente"}
 
 # Eliminar una reserva
-def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session):
+def eliminar_reserva(id_vuelo: str,
+                     clase: str, 
+                     usuario: _schemas.UsuarioLogin, db: Session):
     # Obtener la reserva
-    reserva = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_reserva, _models.Tiquetes.usuario_id == usuario.idUsuario).first()
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == id_vuelo, _models.Tiquetes.clase == clase, _models.Tiquetes.usuario_id == usuario.idUsuario).all()
     
-    if not reserva:
-        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+    if tiquetes is None:
+        raise HTTPException(status_code=404, detail="Reservas no encontradas")
 
     # Eliminar los pasajeros asociados a la reserva
-    pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).first()
-    db.delete(pasajero)
-
-    # Eliminar la reserva
-    db.delete(reserva)
+    for tiquete in tiquetes:
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        db.delete(pasajero)
+        # Eliminar la reserva
+        db.delete(tiquete)
     db.commit()
     
     return {"detail": "Reserva y pasajeros eliminados correctamente"}
@@ -1407,7 +1409,7 @@ def agregar_maleta(
     tiquete = db.query(_models.Tiquetes)\
         .filter(
             _models.Tiquetes.id == datos.id_tiquete,
-            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reservado"])
         ).first()
     
     if not tiquete:
@@ -1512,7 +1514,7 @@ def editar_maleta(
     tiquete = db.query(_models.Tiquetes)\
         .filter(
             _models.Tiquetes.id == datos.id_tiquete,
-            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reservado"])
         ).first()
     
     if not tiquete:
@@ -1610,7 +1612,7 @@ def eliminar_maleta(id_tiquete: int, db: Session = Depends(get_db)):
     tiquete = db.query(_models.Tiquetes)\
         .filter(
             _models.Tiquetes.id == id_tiquete,
-            _models.Tiquetes.estado.in_(["EnCarrito", "Reserva"])
+            _models.Tiquetes.estado.in_(["EnCarrito", "Reservado"])
         ).first()
     
     if not tiquete:
