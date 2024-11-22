@@ -71,6 +71,7 @@ const CarritoCompras = () => {
                             vuelo={vueloInfo}
                             clase={nombreClase}
                             cantidad={cantidad} // Pasamos la cantidad como prop separada
+                            precioTotal={totalCompra}
                         />
                     );
                 }

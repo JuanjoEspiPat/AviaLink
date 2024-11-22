@@ -275,8 +275,8 @@ function ResponsiveAppBar() {
             ): null }
           </Box>
           
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            {/* Agregar el botón del carrito */}
+          <Box sx={{ flexGrow: 0, display: tipoUsuario === null || tipoUsuario === 'Root' ? { xs: 'flex', md: 'none' } : 'flex' }}>
+            {token && tipoUsuario === 'Cliente' && (
             <Tooltip title="Carrito de compras">
               <IconButton 
                 component={NavLink} 
@@ -295,7 +295,7 @@ function ResponsiveAppBar() {
                 <img src="icons/shop.svg" alt="Carrito" style={{ width: '32px', height: '32px' }} />
               </IconButton>
             </Tooltip>
-
+            )}
             {/* Mantener el menú de usuario existente */}
             <Tooltip title="Abrir Ajustes">
               <IconButton 
