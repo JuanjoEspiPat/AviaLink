@@ -1346,13 +1346,17 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     reservas = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     reservas_info = []
     pasajeros_info = []
-    primera_reserva_id = 0
-    for i, reserva in enumerate(reservas):
+    vuelos_procesados = set()  # Conjunto para almacenar los IDs de los vuelos procesados
+
+    for reserva in reservas:
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == reserva.vuelo_id).first()
-        if i==0: 
-            primera_reserva_id = reserva.id
+        
+        # Verificar si el vuelo ya ha sido procesado
+        if vuelo.id not in vuelos_procesados:
+            vuelos_procesados.add(vuelo.id)  # Agregar el vuelo al conjunto de vuelos procesados
+            
             reservas_info.append({
-                "id_reserva": primera_reserva_id,
+                "id_reserva": reserva.id,
                 "fecha_creacion": reserva.fecha_creacion,
                 "vuelo": {
                     "id": vuelo.id,
@@ -1370,10 +1374,13 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
                 "num_pasajeros": db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).count(),
                 "clase": reserva.clase
             })
+
+        # Agregar información de pasajeros independientemente de si el vuelo fue procesado o no
         pasajeros_info.append({
             "id_reserva_pasajero": reserva.id,
             "pasajero": db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
         })
+
     return reservas_info, pasajeros_info
 
 # Agregar maletas 
