@@ -1345,7 +1345,6 @@ def eliminar_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Sessio
 def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
     reservas = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario.idUsuario).all()
     reservas_info = []
-    pasajeros_info = []
     vuelos_procesados = set()  # Conjunto para almacenar los IDs de los vuelos procesados
 
     for reserva in reservas:
@@ -1376,12 +1375,11 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
             })
 
         # Agregar información de pasajeros independientemente de si el vuelo fue procesado o no
-        pasajeros_info.append({
-            "id_reserva_pasajero": reserva.id,
+        reservas_info.append({
             "pasajero": db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
         })
 
-    return reservas_info, pasajeros_info
+    return reservas_info
 
 # Agregar maletas 
 def agregar_maleta(
