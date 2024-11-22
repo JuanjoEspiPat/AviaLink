@@ -2,14 +2,28 @@ import React, { useState, useEffect, useContext } from 'react';
 import SeleccionarMetodoPago from './SeleccionarMetodoPago';
 import VueloCardCarrito from '../components/VueloCardCarrito';
 import '../styles/CarritoCompras.css';
-import { getDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
+import Alertas from '../components/Alertas';
+import { Alert } from '@mui/material';
 
 const CarritoCompras = () => {
-    const { token } = useContext(UserContext);
+    const { token, updateUserData } = useContext(UserContext);
     const [mostrarMetodosPago, setMostrarMetodosPago] = useState(false);
     const [totalCompra, setTotalCompra] = useState(0);
     const [vuelosCarrito, setVuelosCarrito] = useState({});
+    const [vueloEliminar, setVueloEliminar] = useState(null);
+    const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+
+    const ObtenerVuelosCarrito = async () => {
+        try {
+            const response = await getDataWithToken('/api/vuelos_carrito', token);
+            setVuelosCarrito(response);
+            updateUserData();
+        } catch (error) {
+            console.error("Error al obtener los vuelos del carrito:", error);
+        }
+    };
 
     useEffect(() => {
         ObtenerVuelosCarrito();
@@ -32,46 +46,63 @@ const CarritoCompras = () => {
         setTotalCompra(total);
     };
 
-    const handleComprarTodo = () => {
-        setMostrarMetodosPago(true);
-    }
-
-    const ObtenerVuelosCarrito = async () => {
+    const handleEliminarVuelo = async () => {
+        if (!vueloEliminar) return;
+        
         try {
-            const response = await getDataWithToken('/api/vuelos_carrito', token);
-            setVuelosCarrito(response);
+            // Realizar la eliminación en el backend
+            const response = await deleteDataWithToken(
+                `/api/eliminar_carrito?vuelo_id=${vueloEliminar.id}&clase=${vueloEliminar.clase}`, 
+                token
+            );
+
+            if (response) {
+                // Eliminar completamente el vuelo del estado local
+                const newVuelosCarrito = { ...vuelosCarrito };
+                const vueloId = vueloEliminar.id;
+                
+                if (newVuelosCarrito[vueloId]) {
+                    // Eliminar la clase específica
+                    delete newVuelosCarrito[vueloId].clases[vueloEliminar.clase];
+                    
+                    // Si no quedan más clases, eliminar el vuelo completo
+                    if (Object.keys(newVuelosCarrito[vueloId].clases).length === 0) {
+                        delete newVuelosCarrito[vueloId];
+                    }
+                }
+
+                setVuelosCarrito(newVuelosCarrito);
+                updateUserData();
+                // Actualizar la lista de vuelos desde el servidor
+                await ObtenerVuelosCarrito();
+            }
+            
+            // Limpiar el estado de eliminación
+            setVueloEliminar(null);
+            setShowConfirmDialog(false);
         } catch (error) {
-            console.error("Error al obtener los vuelos del carrito:", error);
+            console.error("Error al eliminar el vuelo del carrito:", error);
         }
-    }
+    };
 
-    const handleVolver = () => {
-        setMostrarMetodosPago(false);
-    }
-
-    if (mostrarMetodosPago) {
-        return <SeleccionarMetodoPago 
-                    totalCompra={totalCompra}
-                    onVolver={handleVolver}
-                />;
-    }
+    const handleConfirmDelete = (vuelo, clase) => {
+        setVueloEliminar({ ...vuelo, clase });
+        setShowConfirmDialog(true);
+    };
 
     const renderVuelosCarrito = () => {
         return Object.entries(vuelosCarrito).flatMap(([vueloId, vueloData]) => {
             const { vuelo, clases } = vueloData;
             return Object.entries(clases).map(([nombreClase, cantidad]) => {
                 if (cantidad > 0) {
-                    const vueloInfo = {
-                        ...vuelo
-                    };
-                    
                     return (
                         <VueloCardCarrito
                             key={`${vueloId}-${nombreClase}`}
-                            vuelo={vueloInfo}
+                            vuelo={vuelo}
                             clase={nombreClase}
-                            cantidad={cantidad} // Pasamos la cantidad como prop separada
+                            cantidad={cantidad}
                             precioTotal={totalCompra}
+                            onEliminar={() => handleConfirmDelete(vuelo, nombreClase)}
                         />
                     );
                 }
@@ -83,27 +114,42 @@ const CarritoCompras = () => {
     return (
         <section className="section-carrito">
             <h1 className="title">CARRITO DE COMPRAS</h1>
-
-            <div className="vuelos-carrito">
-                {renderVuelosCarrito()}
-            </div>
-            <div className="precio-container-carrito">
-                <div className="precio-carrito">
-                    <h3>Total de la compra: </h3>
-                    <div className="precio-carrito-2">
-                        <p className='precio-tipo'>COP</p>
-                        <p className='precio-valor'>{totalCompra.toLocaleString()}</p>
+            {Object.keys(vuelosCarrito).length === 0 ? (
+                <Alert variant="outlined" severity="error">No ha agregado ningún vuelo</Alert>
+            ) : (
+                <>
+                    <div className="vuelos-carrito">
+                        {renderVuelosCarrito()}
                     </div>
-                </div>
-                <button 
-                    className="button-submit roboto-bold" 
-                    onClick={handleComprarTodo}
-                >
-                    COMPRAR TODO
-                </button>
-            </div>
+                    <div className="precio-container-carrito">
+                        <div className="precio-carrito">
+                            <h3>Total de la compra: </h3>
+                            <div className="precio-carrito-2">
+                                <p className="precio-tipo">COP</p>
+                                <p className="precio-valor">{totalCompra.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <button 
+                            className="button-submit roboto-bold" 
+                            onClick={() => setMostrarMetodosPago(true)}
+                        >
+                            COMPRAR TODO
+                        </button>
+                    </div>
+                    {showConfirmDialog && vueloEliminar && (
+                        <Alertas
+                            mensaje={`¿Estás seguro de que quieres eliminar el vuelo de ${vueloEliminar.ciudadOrigen} a ${vueloEliminar.ciudadDestino}?`}
+                            onConfirm={handleEliminarVuelo}
+                            onCancel={() => {
+                                setVueloEliminar(null);
+                                setShowConfirmDialog(false);
+                            }}
+                        />
+                    )}
+                </>
+            )}
         </section>
     );
-}
+};
 
 export default CarritoCompras;

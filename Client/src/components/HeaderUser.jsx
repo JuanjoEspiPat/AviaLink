@@ -14,7 +14,19 @@ import MenuItem from '@mui/material/MenuItem';
 import { NavLink, useLocation } from 'react-router-dom';
 import '../styles/Header.css';
 import { UserContext } from '../context/UserContext';
-import { fetchData, getUser } from '../services/Api';
+import { fetchData, getDataWithToken, getUser } from '../services/Api';
+import Badge from '@mui/material/Badge';
+import { styled } from '@mui/material/styles';
+
+const StyledBadge = styled(Badge)(({ theme }) => ({
+  '& .MuiBadge-badge': {
+    right: 9,
+    top: 10,
+    border: `2px solid ${theme.palette.background.paper}`,
+    padding: '0 4px',
+    backgroundColor: '#001524',
+  },
+}));
 
 function ResponsiveAppBar() {
   const { token, tipoUsuario, userData, updateUserData } = React.useContext(UserContext);
@@ -22,6 +34,7 @@ function ResponsiveAppBar() {
   const [pages2, setPages2] = React.useState([]);
   const [registroCompleto, setRegistroCompleto] = React.useState(false);
   const [imagenUsuario, setImagenUsuario] = React.useState(null);
+  const [totalCarrito, setTotalCarrito] = React.useState(0);
   const location = useLocation();
 
   const verificarRegistroCompleto = React.useCallback(async () => {
@@ -55,6 +68,19 @@ function ResponsiveAppBar() {
 
       fetchUserType();
     }
+
+    const fetchCarrito = async () => {
+      console.log("Obteniendo carrito de compras...");
+      try {
+        const response = await getDataWithToken('/api/tiquetes_usuario', token);
+        // Filtrar los tiquetes que tiene estado "EnCarrito"
+        const tiquetesCarrito = response.filter(tiquete => tiquete.estado === 'EnCarrito');
+        setTotalCarrito(tiquetesCarrito.length);
+      } catch (error) {
+        console.error("Error al obtener el carrito de compras:", error);
+      }
+    }
+    fetchCarrito();
   }, [token, userData]);
 
   React.useEffect(() => {
@@ -278,22 +304,24 @@ function ResponsiveAppBar() {
           <Box sx={{ flexGrow: 0, display: tipoUsuario === null || tipoUsuario === 'Root' ? { xs: 'flex', md: 'none' } : 'flex' }}>
             {token && tipoUsuario === 'Cliente' && (
             <Tooltip title="Carrito de compras">
-              <IconButton 
-                component={NavLink} 
-                to="/carrito"
-                sx={{ 
-                  margin:'0',
-                  padding: '10px 10px 10px 7px',
-                  borderRadius: '10px',
-                  color: 'white',
-                  '&:hover': { 
-                    backgroundColor: '#820606',
-                  },
+              <StyledBadge badgeContent={totalCarrito}>
+                <IconButton 
+                  component={NavLink} 
+                  to="/carrito"
+                  sx={{ 
+                    margin:'0',
+                    padding: '10px 10px 10px 7px',
+                    borderRadius: '10px',
+                    color: 'white',
+                    '&:hover': { 
+                      backgroundColor: '#820606',
+                    },
 
-                }}
-              >
-                <img src="icons/shop.svg" alt="Carrito" style={{ width: '32px', height: '32px' }} />
-              </IconButton>
+                  }}
+                >
+                  <img src="icons/shop.svg" alt="Carrito" style={{ width: '32px', height: '32px' }} />
+                </IconButton>
+              </StyledBadge>
             </Tooltip>
             )}
             {/* Mantener el menú de usuario existente */}

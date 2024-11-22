@@ -9,7 +9,7 @@ import Alertas from './Alertas';
 
 const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
     const navigate = useNavigate();
-    const { token } = useContext(UserContext);
+    const { token, updateUserData } = useContext(UserContext);
     const [cantidadTiquetes, setCantidadTiquetes] = useState("0");
     const [costoPrimeraClase, setCostoPrimeraClase] = useState(vuelo.costoPrimeraClase);
     const [costoClaseEconomica, setCostoClaseEconomica] = useState(vuelo.costoClaseEconomica);
@@ -62,6 +62,7 @@ const SeleccionarTiquetes = ({ vuelo, operacion, onClose }) => {
                 try {
                     const response = await postDataWithToken('/api/agregar_a_carrito', data, token);
                     setSuccess(`Tiquetes agregados al carrito de compras`);
+                    updateUserData();
                 } catch (error) {
                     console.error("Error al procesar la selección de tiquetes:", error);
                     setError(error.response.data.detail);
