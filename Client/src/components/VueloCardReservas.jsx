@@ -5,7 +5,7 @@ import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import '../styles/VueloCardReservas.css';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import { Link, useNavigate } from 'react-router-dom';
-import { deleteDataWithToken, getDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken, postDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
@@ -30,7 +30,6 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
     const obtenerTiquetes = async () => {
         try {
             const response = await getDataWithToken(`/api/tiquetes_vuelo?id_vuelo=${vuelo.id}`, token);
-            console.log("Tiquetes obtenidos:", response);
             setTiquetes(response);
         } catch (error) {
             throw new Error("Error al obtener los tiquetes del usuario:", error);
@@ -55,6 +54,29 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
                 tipo: "Reserva"
             }
         });
+    };
+
+    const [isLoading, setIsLoading] = useState(false);
+    
+    const pasarACarrito = async () => {
+        if (isLoading) return; // Prevent double-clicks
+        
+        setIsLoading(true);
+        try {
+            const data = {
+                id_vuelo: vuelo.id,
+                clase: reserva.clase
+            };
+
+            const response = await postDataWithToken("/api/pasar_a_carrito", data, token);
+            setAlertaEliminar("Vuelo agregado al carrito");
+            
+        } catch (error) {
+            console.error("Error al pasar a carrito:", error);
+            setAlertaEliminar("Error al agregar vuelo al carrito");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     // Calcula el tiempo restante de la reserva
@@ -232,10 +254,11 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
                     <button 
                         className="button-card-vuelos button-submit roboto-bold flex items-center comprar-text"
                         onClick={() => {
-                            // Lógica para comprar
+                            pasarACarrito();
                         }}
+                        disabled={isLoading}
                     >
-                        COMPRAR
+                        {isLoading ? 'AGREGANDO...' : 'COMPRAR'}
                         <img src='/icons/shop.svg' alt='Otra Acción' className='ml-1' />
                     </button>
                     <button 
