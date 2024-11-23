@@ -242,3 +242,8 @@ class CompletarInformacion(BaseModel):
     clase: str
     pasajeros: List[PasajeroReserva]
 
+#Esquema para pasar a carrito
+class PasarACarrito(BaseModel):
+    idVuelo: str
+    clase: str
+

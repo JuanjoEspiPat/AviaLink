@@ -665,11 +665,10 @@ def completar_información_carrito(datos: _schemas.CompletarInformacion,
 
 # Ruta pasar de reserva a carrito
 @app.post("/api/pasar_a_carrito")
-def pasar_a_carrito(id_vuelo: str,
-                    clase: str, 
+def pasar_a_carrito(datos: _schemas.PasarACarrito,
                     usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                     db: Session = Depends(_services.get_db)):
-    return _services.pasar_a_carrito(id_vuelo, clase, usuario_actual, db)
+    return _services.pasar_a_carrito(datos, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")

@@ -132,10 +132,6 @@ const Main = () => {
         if (precios && precios.length === 2) {
             const precio_min = parseInt(precios[0], 10);
             const precio_max = parseInt(precios[1], 10);
-
-            if (precio_max == null){
-                precio_max = 1000000000;
-            }
             
             setFormData((prevData) => ({
                 ...prevData,
@@ -144,6 +140,12 @@ const Main = () => {
             }));
         }
     };
+
+    useEffect(() => {
+        if (formData.precioMax == null){
+            formData.precioMax = 1000000000;
+        }
+    }, [formData.precioMax]);
 
     useEffect(() => {
         if (formData.ciudadOrigen || formData.ciudadDestino || formData.fechaIda || formData.tipoTrayecto || formData.tipoPrecio || formData.fechaVuelta || formData.numPasajeros) {

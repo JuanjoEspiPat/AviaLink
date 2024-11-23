@@ -8,32 +8,10 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #Ver todos los pasajeros
-    pasajeros = db.query(models.Pasajero).all()
-    vuelo = db.query(models.Vuelo).filter(models.Vuelo.id == pasajeros[0].vuelo_id).first()
-    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == pasajeros[0].vuelo_id).first()
-    correo = "luissebastian.conde@utp.edu.co"
-    pasajero = pasajeros[0]
-
-    generador = services.GeneradorTiquete()
-    datos_tiquete = {
-            'nombre_pasajero': f"{pasajero.nombre} {pasajero.apellido}",
-            'numero_vuelo': pasajero.vuelo_id,
-            'origen': vuelo.ciudadOrigen,  # Corregido: usar ciudadOrigen del vuelo
-            'destino': vuelo.ciudadDestino,
-            'fecha': vuelo.fecha,
-            'hora': vuelo.hora,
-            'asiento': tiquete.numeroAsiento,
-            'clase': tiquete.clase,
-            'puerta': '12',
-            'hora_embarque': '2 horas antes del vuelo',
-            'numero_tiquete': tiquete.id
-        }
-    
-    imagen = generador.crear_tiquete(datos_tiquete)
-
-    services.enviar_correo_imagenes(correo, "Prueba", "Prueba", [imagen])
-    
+    #Poner todos los tiquetes a estado "Reservado"
+    tiquetes = db.query(models.Tiquetes).all()
+    for tiquete in tiquetes:
+        tiquete.estado = "Reservado"
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
     #db.commit()

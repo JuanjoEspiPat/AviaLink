@@ -464,9 +464,11 @@ def crear_vuelo(datos: _schemas.CrearVuelo, db: Session):
         _models.Vuelo.fecha == datos.fecha
     ).all()
 
+    if datos.costoClaseEconomica > datos.costoPrimeraClase:
+        raise HTTPException(status_code=400, detail="El costo de clase económica debe ser menor a la primera clase")
+
     # Conversión de la hora ingresada a objeto datetime para facilitar el manejo de tiempo
     hora_nuevo_vuelo = datetime.combine(datos.fecha, datos.hora)
-
 
     # Verificación de conflictos de tiempo con otros vuelos
     for vuelo in vuelos_existentes:
@@ -936,11 +938,10 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
 
 
 # Pasar tiquetes de reservado a en carrito
-def pasar_a_carrito(id_vuelo: str,
-                    clase: str, 
+def pasar_a_carrito(datos: _schemas.PasarACarrito,
                     usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                     db: Session = Depends(get_db)):
-    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == id_vuelo, _models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.clase == clase, _models.Tiquetes.estado == "Reservado").all()
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.clase == datos.clase, _models.Tiquetes.estado == "Reservado").all()
     if not tiquetes:
         raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
     
@@ -1067,6 +1068,10 @@ Atentamente,
 Avialink
                     '''
                     enviar_correo(destinatario, subject, cuerpo)
+
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == vuelo.id).all()
+    for tiquete in tiquetes:
+        tiquete.estado = "Cancelado"
         
     #Cambiar estado de vuelo a cancelado
     vuelo.estado = "Cancelado"
@@ -1247,7 +1252,7 @@ def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
 
 # Verificar si se vendieron la mitad de asientos para todos los vuelos
 def verificar_mitad_asientos_vendidos(db: Session):
-    vuelos = db.query(_models.Vuelo.estado == "Programado").all()
+    vuelos = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado").all()
     
     for vuelo in vuelos:
         asientos_vendidos = db.query(_models.Asiento).filter(
