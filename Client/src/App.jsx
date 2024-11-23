@@ -37,6 +37,7 @@ import EditarReservas from './views/EditarReservas';
 import AgregarMaletas from './views/AgregarMaletas';
 import CambioSilla from './views/CambioSilla';
 import CarritoCompras from './views/CarritoCompras';
+import Historial from './views/Historial';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -213,6 +214,13 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
+          <Route path="/historial" element={token && tipoUsuario === 'Cliente'  ? <Historial /> : <Navigate to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin' 
+            : '/'
+          } />}/>
       </Routes>
     </>
   )

@@ -219,9 +219,26 @@ const ReservarVuelo = () => {
             }))
         };
 
+        const requestData2 = {
+            idVuelo: id,
+            clase: clase,
+            pasajeros: formData.map(pasajero => ({
+                tipoDocumento: pasajero.tipoDocumento,
+                numeroDocumento: pasajero.numeroDocumento,
+                nombre: pasajero.nombre.trim(),
+                apellido: pasajero.apellido.trim(), 
+                fechaNacimiento: pasajero.fechaNacimiento,
+                telefono: pasajero.telefono.trim(),
+                correoElectronico: pasajero.correoElectronico.trim().toLowerCase(),
+                genero: pasajero.genero,
+                nombreContacto: pasajero.nombreContacto.trim(),
+                correoContacto: pasajero.correoContacto.trim().toLowerCase()  // Actualizado aquí
+            }))
+        };
+
         try {
             if (tipo === 'carrito') {
-                const response = await postDataWithToken("/api/completar_información_carrito", requestData, token);
+                const response = await postDataWithToken("/api/completar_información_carrito", requestData2, token);
                 setSuccess('Se ha completado la información de los pasajeros');
             } else {
                 const response = await postDataWithToken("/api/completar_reserva", requestData, token);

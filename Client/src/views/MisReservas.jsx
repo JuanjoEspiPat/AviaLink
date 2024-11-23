@@ -35,10 +35,15 @@ const MisReservas = () => {
 
     const handleEliminarReserva = async () => {
         if (!reservaEliminar) return;
-        
+
         try {
+            // Extraer id_vuelo y clase de la reserva a eliminar
+            const { vuelo } = reservaEliminar;
+            const id_vuelo = vuelo.id; // Asumiendo que el id del vuelo está en esta propiedad
+            const clase = reservaEliminar.clase; // La clase de la reserva
+
             // Realizar la eliminación en el backend
-            await deleteDataWithToken(`/api/eliminar_reserva/${reservaEliminar.id_reserva}`, token);
+            await deleteDataWithToken(`/eliminar_reserva/{id_reserva}?id_vuelo=${reservaEliminar.vuelo.id}&clase=${reservaEliminar.clase}?id_vuelo=${id_vuelo}&clase=${clase}`, token);
             
             // Actualizar el estado local
             setReservas(prevReservas => 

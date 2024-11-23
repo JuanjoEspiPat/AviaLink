@@ -1,6 +1,6 @@
-import React, { useState, useContext, useEffect, useMemo } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
-import { putDataWithToken } from '../services/Api';
+import { putDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from "../context/UserContext";
 import '../styles/ReservarVuelo.css';
 import Alertas from '../components/Alertas';
@@ -14,68 +14,49 @@ const regex = {
 
 const EditarReserva = () => {
     const location = useLocation();
-    const { id_reserva, clase, id_vuelo, cant_pasajeros } = location.state || {};
-    console.log(id_reserva, clase, id_vuelo, cant_pasajeros);
     const navigate = useNavigate();
+    const { id_reserva } = location.state || {};
     const { token } = useContext(UserContext);
     
-    // Simulación de datos de reserva
-    const ejemploDatos = {
-        idReserva: 1,
-        cantidadPasajeros: 3,
-        pasajerosData: [
-            {
-                tipoDocumento: "DNI",
-                numeroDocumento: "12345678",
-                nombre: "Juan",
-                apellido: "Pérez",
-                fechaNacimiento: "1990-01-01",
-                telefono: "987654321",
-                correoElectronico: "juan.perez@example.com",
-                genero: "Masculino",
-                nombreContacto: "Maria Pérez",
-                correoContacto: "maria.perez@example.com"
-            },
-            {
-                tipoDocumento: "Pasaporte",
-                numeroDocumento: "A1234567",
-                nombre: "Ana",
-                apellido: "García",
-                fechaNacimiento: "1985-05-15",
-                telefono: "912345678",
-                correoElectronico: "ana.garcia@example.com",
-                genero: "Femenino",
-                nombreContacto: "Carlos García",
-                correoContacto: "carlos.garcia@example.com"
-            },
-            {
-                tipoDocumento: "Cédula",
-                numeroDocumento: "87654321",
-                nombre: "Luis",
-                apellido: "Martínez",
-                fechaNacimiento: "1992-12-12",
-                telefono: "987123456",
-                correoElectronico: "luis.martinez@example.com",
-                genero: "Masculino",
-                nombreContacto: "Laura Martínez",
-                correoContacto: "laura.martinez@example.com"
-            }
-        ]
-    };
-
-    // Usar useMemo para evitar recálculos innecesarios
-    const pasajerosData = useMemo(() => ejemploDatos.pasajerosData, []);
-
-    // Usar el estado inicial directamente con el valor de pasajerosData
-    const [formData, setFormData] = useState(pasajerosData);
-    const [errors, setErrors] = useState({});
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const [formData, setFormData] = useState([]);
+    const [errors, setErrors] = useState({});
+
+    if (!id_reserva) {
+        return <Navigate to="/" />;
+    }
+
+    // Cargar datos existentes de la reserva
+    useEffect(() => {
+        const fetchReservationData = async () => {
+            try {
+                // Llama a la API para obtener los detalles de las reservas del usuario
+                const response = await getDataWithToken('/api/mis_reservas', token);
+                
+                // Encuentra la reserva específica por id_reserva
+                const reserva = response.find(res => res.id_reserva === id_reserva);
+                
+                if (reserva) {
+                    setFormData(reserva.pasajeros);
+                } else {
+                    setError('Reserva no encontrada.');
+                }
+            } catch (err) {
+                console.error('Error fetching reservation data:', err);
+                setError('Error al cargar los datos de la reserva.');
+            }
+        };
+
+        fetchReservationData();
+    }, [id_reserva, token]);
 
     const validateField = (name, value) => {
         let error = "";
         const [fieldName] = name.split('-');
+        
         switch (fieldName) {
             case "nombre":
             case "apellido":
@@ -106,10 +87,6 @@ const EditarReserva = () => {
                 if (fechaNacimiento > today) {
                     error = "La fecha de nacimiento no puede ser mayor a la fecha actual.";
                 }
-                const edad = today.getFullYear() - fechaNacimiento.getFullYear();
-                if (edad > 120) {
-                    error = "La fecha de nacimiento no es válida.";
-                }
                 break;
             default:
                 break;
@@ -120,19 +97,22 @@ const EditarReserva = () => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         const [fieldName, index] = name.split('-');
-        
+
         setFormData(prevState => {
             const newState = [...prevState];
-            newState[index] = { ...newState[index], [fieldName]: value };
+            newState[index] = {
+                ...newState[index],
+                [fieldName]: value
+            };
             return newState;
         });
 
         const error = validateField(name, value);
         if (error) {
-            setErrors(prev => ({ ...prev, [name]: error }));
+            setErrors(prev => ({...prev, [name]: error}));
         } else {
             setErrors(prev => {
-                const newErrors = { ...prev };
+                const newErrors = {...prev};
                 delete newErrors[name];
                 return newErrors;
             });
@@ -143,14 +123,25 @@ const EditarReserva = () => {
         let allFieldsValid = true;
         let validationErrors = {};
 
+        // Validar que haya al menos un pasajero
+        if (formData.length === 0) {
+            validationErrors.general = "Debes tener al menos un pasajero.";
+            allFieldsValid = false;
+        }
+
+        // Validar que no haya más de cinco pasajeros
+        if (formData.length > 5) {
+            validationErrors.general = "No puedes agregar más de cinco pasajeros.";
+            allFieldsValid = false;
+        }
+
         formData.forEach((pasajero, index) => {
             Object.entries(pasajero).forEach(([key, value]) => {
-                const fieldValue = value?.toString() || '';
-                if (!fieldValue.trim()) {
+                if (!value.trim()) {
                     validationErrors[`${key}-${index}`] = "Este campo es requerido";
                     allFieldsValid = false;
                 } else {
-                    const error = validateField(`${key}-${index}`, fieldValue);
+                    const error = validateField(`${key}-${index}`, value);
                     if (error) {
                         validationErrors[`${key}-${index}`] = error;
                         allFieldsValid = false;
@@ -163,29 +154,66 @@ const EditarReserva = () => {
         return allFieldsValid && Object.keys(validationErrors).length === 0;
     };
 
+    const submitReservation = async () => {
+        setIsSubmitting(true);
+        
+        try {
+            // Prepara los datos para la API
+            const requestData = {
+                id_reserva: id_reserva,
+                pasajeros: formData.map(pasajero => ({
+                    tipoDocumento: pasajero.tipoDocumento,
+                    numeroDocumento: pasajero.numeroDocumento,
+                    nombre: pasajero.nombre.trim(),
+                    apellido: pasajero.apellido.trim(),
+                    fechaNacimiento: pasajero.fechaNacimiento,
+                    telefono: pasajero.telefono.trim(),
+                    correoElectronico: pasajero.correoElectronico.trim().toLowerCase(),
+                    genero: pasajero.genero,
+                    nombreContacto: pasajero.nombreContacto.trim(),
+                    correoContacto: pasajero.correoContacto.trim().toLowerCase()
+                }))
+            };
+
+            await putDataWithToken(`/api/editar_reserva/${id_reserva}`, requestData, token);
+            
+            setSuccess('Reserva actualizada con éxito');
+            navigate('/'); // Redirigir o realizar otras acciones después del éxito
+        } catch (error) {
+            setError(
+                error.response?.data?.detail || 
+                error.response?.data?.message || 
+                'Ocurrió un error al procesar la reserva. Por favor, intente nuevamente.'
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError("");
-        setSuccess("");
-
+        
+        // Limpiar errores previos
+        setErrors({});
+        
         try {
             const isValid = validatePassengers();
             if (isValid) {
-                setSuccess('Reserva simulada actualizada con éxito');
+                await submitReservation();
             } else {
+                // Scroll al primer error
                 const firstError = document.querySelector('.error-message');
-                if (firstError) {
-                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         } catch (err) {
             setError('Ocurrió un error al validar el formulario. Por favor, intente nuevamente.');
-            console.error('Error en la validación:', err);
         }
     };
+
     return (
         <div className="form-container">
             <h1>Editar Información del Pasajero</h1>
+            
             <form onSubmit={handleSubmit}>
                 {formData.map((pasajero, index) => (
                     <div key={index} className="pasajero-form">
@@ -193,106 +221,207 @@ const EditarReserva = () => {
                             <img src="/icons/user_black.svg" alt="pasajero" />
                             <h2>Pasajero {index + 1}</h2>
                         </div>
+
                         <div className="field-group">
                             <div className="field-item">
                                 <label htmlFor={`tipoDocumento-${index}`}>Tipo de Documento:</label>
-                                <select id={`tipoDocumento-${index}`} name={`tipoDocumento-${index}`} value={pasajero.tipoDocumento} onChange={handleChange} required>
+                                <select 
+                                    id={`tipoDocumento-${index}`} 
+                                    name={`tipoDocumento-${index}`} 
+                                    value={pasajero.tipoDocumento}
+                                    onChange={handleChange}
+                                    required
+                                >
                                     <option value="">Seleccionar</option>
                                     <option value="DNI">DNI</option>
                                     <option value="Pasaporte">Pasaporte</option>
                                     <option value="Cédula">Cédula</option>
                                 </select>
-                                {errors[`tipoDocumento-${index}`] && <span className="roboto-bold error-message">{errors[`tipoDocumento-${index}`]}</span>}
+                                {errors[`tipoDocumento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`tipoDocumento-${index}`]}</span>
+                                }
                             </div>
+
                             <div className="field-item">
                                 <label htmlFor={`numeroDocumento-${index}`}>Número de Documento:</label>
-                                <input type="text" id={`numeroDocumento-${index}`} name={`numeroDocumento-${index}`} value={pasajero.numeroDocumento} onChange={handleChange} required />
-                                {errors[`numeroDocumento-${index}`] && <span className="roboto-bold error-message">{errors[`numeroDocumento-${index}`]}</span>}
+                                <input 
+                                    type="text" 
+                                    id={`numeroDocumento-${index}`} 
+                                    name={`numeroDocumento-${index}`} 
+                                    value={pasajero.numeroDocumento}
+                                    onChange={handleChange}
+                                    required 
+                                />
+                                {errors[`numeroDocumento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`numeroDocumento-${index}`]}</span>
+                                }
                             </div>
+
                             <div className="field-item">
                                 <label htmlFor={`nombre-${index}`}>Nombres:</label>
-                                <input type="text" id={`nombre-${index}`} name={`nombre-${index}`} value={pasajero.nombre} onChange={handleChange} required />
-                                {errors[`nombre-${index}`] && <span className="roboto-bold error-message">{errors[`nombre-${index}`]}</span>}
+                                <input 
+                                    type="text" 
+                                    id={`nombre-${index}`} 
+                                    name={`nombre-${index}`} 
+                                    value={pasajero.nombre}
+                                    onChange={handleChange}
+                                    required 
+                                />
+                                {errors[`nombre-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`nombre-${index}`]}</span>
+                                }
                             </div>
+
                             <div className="field-item">
                                 <label htmlFor={`apellido-${index}`}>Apellidos:</label>
-                                <input type="text" id={`apellido-${index}`} name={`apellido-${index}`} value={pasajero.apellido} onChange={handleChange} required />
-                                {errors[`apellido-${index}`] && <span className="roboto-bold error-message">{errors[`apellido-${index}`]}</span>}
+                                <input 
+                                    type="text" 
+                                    id={`apellido-${index}`} 
+                                    name={`apellido-${index}`} 
+                                    value={pasajero.apellido}
+                                    onChange={handleChange}
+                                    required 
+                                />
+                                {errors[`apellido-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`apellido-${index}`]}</span>
+                                }
                             </div>
                         </div>
+
                         <div className="field-group">
                             <div className="field-item">
                                 <label htmlFor={`fechaNacimiento-${index}`}>Fecha de Nacimiento:</label>
-                                <input type="date" id={`fechaNacimiento-${index}`} name={`fechaNacimiento-${index}`} value={pasajero.fechaNacimiento} onChange={handleChange} max={new Date().toISOString().split('T')[0]} required />
-                                {errors[`fechaNacimiento-${index}`] && <span className="roboto-bold error-message">{errors[`fechaNacimiento-${index}`]}</span>}
+                                <input 
+                                    type="date" 
+                                    id={`fechaNacimiento-${index}`} 
+                                    name={`fechaNacimiento-${index}`} 
+                                    value={pasajero.fechaNacimiento}
+                                    onChange={handleChange}
+                                    max={new Date().toISOString().split('T')[0]}
+                                    required 
+                                />
+                                {errors[`fechaNacimiento-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`fechaNacimiento-${index}`]}</span>
+                                }
                             </div>
+
                             <div className="field-item">
                                 <label htmlFor={`telefono-${index}`}>Teléfono:</label>
-                                <input type="tel" id={`telefono-${index}`} name={`telefono-${index}`} value={pasajero.telefono} onChange={handleChange} required />
-                                {errors[`telefono-${index}`] && <span className="roboto-bold error-message">{errors[`telefono-${index}`]}</span>}
+                                <input 
+                                    type="tel" 
+                                    id={`telefono-${index}`} 
+                                    name={`telefono-${index}`} 
+                                    value={pasajero.telefono}
+                                    onChange={handleChange}
+                                    required 
+                                />
+                                {errors[`telefono-${index}`] && 
+                                    <span className="roboto-bold error-message">{errors[`telefono-${index}`]}</span>
+                                }
                             </div>
+
                             <div className="field-item">
                                 <label htmlFor={`correoElectronico-${index}`}>Correo Electrónico:</label>
-                                <input type="email" id={`correoElectronico-${index}`} name={`correoElectronico-${index}`} value={pasajero.correoElectronico} onChange={handleChange} required />
-                                {errors[`correoElectronico-${index}`] && <span className="roboto-bold error-message">{errors[`correoElectronico-${index}`]}</span>}
+                                <input 
+                                    type="email" 
+                                    id={`correoElectronico-${index}`} 
+                                    name={`correoElectronico-${index}`} 
+                                    value={pasajero.correoElectronico}
+                                    onChange={handleChange}
+                                    required
+                                />
+                                {errors[`correoElectronico-${index}`] &&  
+                                <span className="roboto-bold error-message">{errors[`correoElectronico-${index}`]}</span>  
+                            }
                             </div>
+
                             <div className="field-item">
-                                <label htmlFor={`genero-${index}`}>Género:</label>
-                                <select id={`genero-${index}`} name={`genero-${index}`} value={pasajero.genero} onChange={handleChange} required>
-                                    <option value="">Seleccionar</option>
-                                    <option value="Masculino">Masculino</option>
-                                    <option value="Femenino">Femenino</option>
-                                    <option value="Otro">Otro</option>
-                                </select>
-                                {errors[`genero-${index}`] && <span className="roboto-bold error-message">{errors[`genero-${index}`]}</span>}
-                            </div>
+                            <label htmlFor={`genero-${index}`}>Género:</label>
+                            <select   
+                                id={`genero-${index}`}   
+                                name={`genero-${index}`}
+                                value={pasajero.genero}
+                                onChange={handleChange}   
+                                required  
+                            >
+                                <option value="">Seleccionar</option>  
+                                <option value="Masculino">Masculino</option>  
+                                <option value="Femenino">Femenino</option>  
+                                <option value="Otro">Otro</option>  
+                            </select>  
+                            {errors[`genero-${index}`] &&  
+                                <span className="roboto-bold error-message">{errors[`genero-${index}`]}</span>  
+                            }
+                        </div>  
+                    </div> 
+
+                    {/* Fila para Nombre de Contacto y Correo del Contacto */}
+                    <div className="field-group">
+                        <div className="field-item">
+                            <label htmlFor={`nombreContacto-${index}`}>Nombre de Contacto:</label>
+                            <input   
+                                type="text"   
+                                id={`nombreContacto-${index}`}   
+                                name={`nombreContacto-${index}`}   
+                                value={pasajero.nombreContacto}   
+                                onChange={handleChange}   
+                                required   
+                            />
+                            {errors[`nombreContacto-${index}`] &&  
+                                <span className="roboto-bold error-message">{errors[`nombreContacto-${index}`]}</span>  
+                            }
                         </div>
 
-                        {/* Fila para Nombre de Contacto y Correo del Contacto */}
-                        <div className="field-group">
-                            <div className="field-item">
-                                <label htmlFor={`nombreContacto-${index}`}>Nombre de Contacto:</label>
-                                <input type="text" id={`nombreContacto-${index}`} name={`nombreContacto-${index}`} value={pasajero.nombreContacto} onChange={handleChange} required />
-                                {errors[`nombreContacto-${index}`] && <span className="roboto-bold error-message">{errors[`nombreContacto-${index}`]}</span>}
-                            </div>
-                            <div className="field-item">
-                                <label htmlFor={`correoContacto-${index}`}>Correo Electrónico del Contacto:</label>
-                                <input type="email" id={`correoContacto-${index}`} name={`correoContacto-${index}`} value={pasajero.correoContacto} onChange={handleChange} required />
-                                {errors[`correoContacto-${index}`] && <span className="roboto-bold error-message">{errors[`correoContacto-${index}`]}</span>}
-                            </div>
-                        </div>
+                        {/* Correo Electrónico del Contacto */}
+                        <div className="field-item">
+                            <label htmlFor={`correoContacto-${index}`}>Correo Electrónico del Contacto:</label>
+                            <input   
+                                type="email"   
+                                id={`correoContacto-${index}`}   
+                                name={`correoContacto-${index}`}   
+                                value={pasajero.correoContacto}   
+                                onChange={handleChange}   
+                                required   
+                            />
+                            {errors[`correoContacto-${index}`] &&  
+                                <span className="roboto-bold error-message">{errors[`correoContacto-${index}`]}</span>  
+                            }
+                        </div>  
+                    </div>  
+                </div>  
+            ))}
 
-                    </div>
-                ))}
-                
-                {/* Mostrar errores generales */}
-                {errors.general && (<span className="roboto-bold error-message">{errors.general}</span>)}
-                
-                {/* Botones para actualizar y volver */}
-                <div className="button-container">
-                    <button type="button" className="btn volver-btn" onClick={() => navigate(-1)} disabled={isSubmitting}>
-                        Volver
-                    </button>
-                    {/* Comentar el botón si no se desea enviar datos a la API */}
-                    {/* 
-                    <button type="submit" className="btn reservar-btn" disabled={isSubmitting}>
-                        {isSubmitting ? 'Procesando...' : 'Actualizar'}
-                    </button> 
-                    */}
-                    {/* Mensaje simulado en lugar del botón */}
-                    {!isSubmitting && (
-                        <>
-                            {' '}
-                            Reserva simulada actualizada con éxito.
-                        </>
-                    )}
-                </div>
-            </form>
+            {/* Mostrar errores generales */}
+            {error && (<span className="roboto-bold error-message">{error}</span>)}
 
-            {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/'}/>)}
-            {error && (<Alertas mensaje={error} tipo="error"/>)}
-        </div>
-    );
-    };
+            {/* Botones para actualizar y volver */}
+            <div className="button-container">
+                {/* Botón Volver */}
+                <button   
+                    type="button"   
+                    className="btn volver-btn roboto-bold"   
+                    onClick={() => navigate(-1)}   
+                    disabled={isSubmitting}  
+                >
+                    Volver  
+                </button>
 
-export default EditarReserva;
+                {/* Botón para enviar datos a la API */}
+                <button   
+                    type="submit"   
+                    className="btn reservar-btn roboto-bold"   
+                    disabled={isSubmitting}  
+                >
+                    {isSubmitting ? 'Procesando...' : 'Actualizar'}  
+                </button>                
+            </div>               
+        </form>
+
+        {/* Mensajes de éxito o error */}
+        {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/'}/>)}
+        {error && (<Alertas mensaje={error} tipo="error"/>)}
+    </div>  
+);  
+};  
+
+export default EditarReserva;  
