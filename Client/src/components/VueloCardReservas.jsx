@@ -37,16 +37,6 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         }
     };
 
-    const agregarCarrito = async () => {
-        try {
-            const response = await postDataWithToken(`/api/pasar_a_carrito?id_vuelo=${vuelo.id}&clase=${reserva.clase}`,token, token);
-            console.log("Vuelo agregado al carrito:", response);
-            navigate('/carrito');
-        } catch (error) {
-            console.error("Error al agregar el vuelo al carrito:", error);
-        }
-    };
-
     const handleNavigateEditar = (id_reserva, clase, id_vuelo, cant_pasajeros) => {
         navigate('/editar_reservas', { state: { id_reserva, clase, id_vuelo, cant_pasajeros } });
     };
