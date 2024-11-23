@@ -128,10 +128,14 @@ const Main = () => {
             setRangoPrecio(value);
         }
     
-        const precios = value.match(/\d+/g);
+        const precios = value.match(/\d+/g); 
         if (precios && precios.length === 2) {
             const precio_min = parseInt(precios[0], 10);
             const precio_max = parseInt(precios[1], 10);
+
+            if (precio_max == null){
+                precio_max = 1000000000;
+            }
             
             setFormData((prevData) => ({
                 ...prevData,
@@ -149,9 +153,9 @@ const Main = () => {
 
     const handleSearch = async () => {
         setError(null); 
-        if (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros && !formData.precioMin && !formData.precioMax) {
-            setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, llene alguno de los campos" }));
-        } else {
+        if (formData.ciudadOrigen || formData.ciudadDestino || formData.fechaIda || formData.tipoTrayecto || formData.tipoPrecio || formData.fechaVuelta || formData.numPasajeros || formData.precioMin || formData.precioMax
+            || (!formData.ciudadOrigen && !formData.ciudadDestino && !formData.fechaIda && !formData.tipoTrayecto && !formData.tipoPrecio && !formData.fechaVuelta && !formData.numPasajeros && !formData.precioMin && !formData.precioMax) 
+        ) {
             try {
                 const result = await fetchBuscarVuelos(formData);
                 console.log(result);
@@ -161,7 +165,7 @@ const Main = () => {
                 
                 if (errorMessage === 'Debe especificar una ciudad de origen') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "Por favor, seleccione una ciudad de origen" }));
-                } else if(errorMessage === 'La ciudad de origen no puede ser igual a la de destino') {
+                } else if(errorMessage === 'La ciudad de origen no puede ser igual a la de destino' && formData.ciudadOrigen !== "" && formData.ciudadDestino !== "") {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "La ciudad de origen no puede ser igual a la de destino" }));
                 } else if (errorMessage === 'La fecha de ida no puede ser mayor a la de vuelta') {
                     setErrors(prevErrors => ({ ...prevErrors, tipoVuelo: "No se puede seleccionar una fecha de vuelta anterior a la de ida" }));
@@ -338,7 +342,7 @@ const Main = () => {
                                 <option value="800000-1200000" className="value-option">800.000 - 1.200.000</option>
                                 <option value="1200000-2200000" className="value-option">1.200.000 - 2.200.000</option>
                                 <option value="2200000-3500000" className="value-option">2.200.000 - 3.500.000</option>
-                                <option value="3500000-" className="value-option">3.500.000 -</option>
+                                <option value="3500000-100000000" className="value-option">3.500.000 -</option>
                             </select>
                         </div>
                     </div>

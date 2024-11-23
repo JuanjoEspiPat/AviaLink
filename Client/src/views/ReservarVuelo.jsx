@@ -83,6 +83,26 @@ const ReservarVuelo = () => {
                     error = "La fecha de nacimiento no es válida.";
                 }
                 break;
+            case "tipoDocumento":
+                // Si es una validación de tipo de documento, verificamos la edad
+                const currentIndex = index;
+                const pasajero = formData[currentIndex];
+                if (pasajero.fechaNacimiento && value) {
+                    const fechaNac = new Date(pasajero.fechaNacimiento);
+                    const hoy = new Date();
+                    let edad = hoy.getFullYear() - fechaNac.getFullYear();
+                    const m = hoy.getMonth() - fechaNac.getMonth();
+                    if (m < 0 || (m === 0 && hoy.getDate() < fechaNac.getDate())) {
+                        edad--;
+                    }
+                    
+                    if (value === "Cédula" && edad < 18) {
+                        error = "Los menores de 18 años no pueden viajar con cédula.";
+                    } else if (value === "Tarjeta de identidad" && edad >= 18) {
+                        error = "Los mayores de 18 años no pueden viajar con tarjeta de identidad.";
+                    }
+                }
+                break;
             default:
                 break;
         }
@@ -267,7 +287,7 @@ const ReservarVuelo = () => {
                                     required
                                 >
                                     <option value="">Seleccionar</option>
-                                    <option value="DNI">DNI</option>
+                                    <option value="Tarjeta de identidad">Tarjeta de identidad</option>
                                     <option value="Pasaporte">Pasaporte</option>
                                     <option value="Cédula">Cédula</option>
                                 </select>

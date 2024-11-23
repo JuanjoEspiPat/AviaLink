@@ -612,18 +612,29 @@ def obtener_vuelos(db: Session):
 
 # Buscar un vuelo
 def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
+    # Si no hay filtros, retornar todos los vuelos programados
+    if not datos.ciudadOrigen and not datos.ciudadDestino and not datos.fecha_ida and not datos.fecha_vuelta and not datos.tipo_trayecto and not datos.precio_min and not datos.precio_max and not datos.tipo_precio and not datos.num_pasajeros:
+        vuelos = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado").all()
+        vuelos_a_mostrar = []
+        for vuelo in vuelos:
+            if vuelo.ciudadOrigen not in ['Madrid', 'Londres', 'New York', 'Buenos Aires', 'Miami']:
+                vuelos_a_mostrar.append(vuelo)
+        if not vuelos_a_mostrar:
+            raise HTTPException(status_code=404, detail="No se encontraron vuelos")
+        return vuelos_a_mostrar
+
     # Validaciones iniciales
-    if not datos.ciudadOrigen:
-        raise HTTPException(status_code=400, detail="Debe especificar una ciudad de origen")
-    if datos.ciudadOrigen == datos.ciudadDestino:
+    if datos.ciudadOrigen == datos.ciudadDestino and datos.ciudadOrigen and datos.ciudadDestino:
         raise HTTPException(status_code=400, detail="La ciudad de origen no puede ser igual a la de destino")
     
     # Consulta inicial
     consulta = db.query(_models.Vuelo).filter(
-        _models.Vuelo.estado == "Programado",
-        _models.Vuelo.ciudadOrigen == datos.ciudadOrigen
+        _models.Vuelo.estado == "Programado"
     )
     
+    # Verificaciones de ciudad origen
+    if datos.ciudadOrigen:
+        consulta = consulta.filter(_models.Vuelo.ciudadOrigen == datos.ciudadOrigen)
     # Verificaciones de ciudad destino
     if datos.ciudadDestino:
         consulta = consulta.filter(_models.Vuelo.ciudadDestino == datos.ciudadDestino)
@@ -670,10 +681,7 @@ def buscar_vuelos(datos=_schemas.BuscarVuelo, db: Session = Depends(get_db)):
 
         # Filtro para vuelos que cumplen con el precio en al menos una de las clases
         consulta = consulta.filter(
-            or_(
-                (_models.Vuelo.costoPrimeraClase <= datos.precio_max) & (_models.Vuelo.costoPrimeraClase >= datos.precio_min),
                 (_models.Vuelo.costoClaseEconomica <= datos.precio_max) & (_models.Vuelo.costoClaseEconomica >= datos.precio_min)
-            )
         )
 
         if not consulta.all():
@@ -1239,7 +1247,7 @@ def obtener_tarjetas(usuario_actual: _schemas.UsuarioLogin, db: Session):
 
 # Verificar si se vendieron la mitad de asientos para todos los vuelos
 def verificar_mitad_asientos_vendidos(db: Session):
-    vuelos = db.query(_models.Vuelo).all()
+    vuelos = db.query(_models.Vuelo.estado == "Programado").all()
     
     for vuelo in vuelos:
         asientos_vendidos = db.query(_models.Asiento).filter(
