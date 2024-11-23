@@ -44,7 +44,7 @@ const ReservarVuelo = () => {
 
     const cantidadPasajeros = Math.min(cantidad, 5);
 
-    const validateField = (name, value, currentIndex = null) => {
+    const validateField = (name, value) => {
         let error = "";
         const [fieldName] = name.split('-');
         
@@ -82,14 +82,13 @@ const ReservarVuelo = () => {
                 if (edad > 90) {
                     error = "La fecha de nacimiento no es válida.";
                 }
-                if (edad < 8){
-                    error = "Solo se permiten pasajeros mayores de 8 años.";
-                }
                 break;
             case "tipoDocumento":
-                // Solo validamos el tipo de documento si tenemos el índice y la fecha de nacimiento
-                if (currentIndex !== null && formData[currentIndex].fechaNacimiento) {
-                    const fechaNac = new Date(formData[currentIndex].fechaNacimiento);
+                // Si es una validación de tipo de documento, verificamos la edad
+                const currentIndex = index;
+                const pasajero = formData[currentIndex];
+                if (pasajero.fechaNacimiento && value) {
+                    const fechaNac = new Date(pasajero.fechaNacimiento);
                     const hoy = new Date();
                     let edad = hoy.getFullYear() - fechaNac.getFullYear();
                     const m = hoy.getMonth() - fechaNac.getMonth();
@@ -123,7 +122,7 @@ const ReservarVuelo = () => {
             return newState;
         });
 
-        const error = validateField(name, value, parseInt(index));
+        const error = validateField(name, value);
         if (error) {
             setErrors(prev => ({...prev, [name]: error}));
         } else {
@@ -153,7 +152,7 @@ const ReservarVuelo = () => {
                     allFieldsValid = false;
                 } else {
                     // Validar formato de cada campo
-                    const error = validateField(`${key}-${i}`, fieldValue, i);
+                    const error = validateField(`${key}-${i}`, fieldValue);
                     if (error) {
                         validationErrors[`${key}-${i}`] = error;
                         allFieldsValid = false;

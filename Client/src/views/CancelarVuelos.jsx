@@ -12,7 +12,6 @@ import { useEffect, useState } from 'react';
 import { fetchCancelarVuelo, fetchData } from '../services/Api';
 
 import '../styles/CancelarVuelo.css';
-import "../styles/CrearAdmin.css";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -76,7 +75,6 @@ export default function CancelarVuelo() {
     const [razonCancelacion, setRazonCancelacion] = useState('');
     const [showSuccessAlert, setShowSuccessAlert] = useState(false);
     const [redirect, setRedirect] = useState(false);
-    const [loading, setLoading] = useState(false);
 
     const id = new URLSearchParams(location.search).get('id');
 
@@ -89,13 +87,13 @@ export default function CancelarVuelo() {
     }, []);
 
     const rows = vuelos.map(vuelo => ({
-        codigo: vuelo.vuelo.id,
-        origen: vuelo.vuelo.ciudadOrigen,
-        destino: vuelo.vuelo.ciudadDestino,
-        fecha: vuelo.vuelo.fecha,
-        trayecto: vuelo.vuelo.tipoVuelo,
-        precio_eco: vuelo.vuelo.costoClaseEconomica,
-        precio_pri: vuelo.vuelo.costoPrimeraClase,
+        codigo: vuelo.id,
+        origen: vuelo.ciudadOrigen,
+        destino: vuelo.ciudadDestino,
+        fecha: vuelo.fecha,
+        trayecto: vuelo.tipoVuelo,
+        precio_eco: vuelo.costoClaseEconomica,
+        precio_pri: vuelo.costoPrimeraClase,
       }));
 
     const handleDelete = (idVuelo) => {
@@ -109,14 +107,11 @@ export default function CancelarVuelo() {
 
     const confirmDelete = async () => {
         try {
-            setLoading(true);
             const response = await fetchCancelarVuelo(id, razonCancelacion);
             setShowSuccessAlert(true); 
             setShowDeleteAlert(false);
         } catch (error) {
             console.error(error);
-        } finally {
-            setLoading(false); // Ocultar el círculo de carga
         }
     };
 
@@ -169,12 +164,9 @@ export default function CancelarVuelo() {
             <div className="container-cancelar-vuelo">
                 <h2 className='title'>RAZÓN DE CANCELACIÓN</h2>
                 <textarea className="textarea-cancel" placeholder="Escribe aquí la razón de la cancelación"  value={razonCancelacion} onChange={handleRazonChange}/>
-                <div style={{display:'flex', flexDirection:'row'}}>
-                    <div className="container-options" style={{flexDirection: 'row'}}>
-                        <Link to="/gestion_vuelos" className='roboto-bold btn-left btn-cancel button-submit'>VOLVER</Link>
-                        <button type="submit" className="roboto-bold button-submit" onClick={() => handleDelete(id)}>CANCELAR VUELO</button>
-                    </div>
-                    {loading && <div className="loading-circle" style={{marginLeft: '3%'}}></div>}
+                <div className="container-options">
+                    <Link to="/gestion_vuelos" className='roboto-bold btn-left btn-cancel button-submit'>VOLVER</Link>
+                    <button type="submit" className="roboto-bold button-submit" onClick={() => handleDelete(id)}>CANCELAR VUELO</button>
                 </div>
             </div>
             {showDeleteAlert && (
