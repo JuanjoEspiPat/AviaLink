@@ -6,6 +6,7 @@ import '../styles/VueloCardReservas.css';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import { Link, useNavigate } from 'react-router-dom';
 import { deleteDataWithToken, getDataWithToken, postDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken, postDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
@@ -36,6 +37,16 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         }
     };
 
+    const agregarCarrito = async () => {
+        try {
+            const response = await postDataWithToken(`/api/pasar_a_carrito?id_vuelo=${vuelo.id}&clase=${reserva.clase}`,token, token);
+            console.log("Vuelo agregado al carrito:", response);
+            navigate('/carrito');
+        } catch (error) {
+            console.error("Error al agregar el vuelo al carrito:", error);
+        }
+    };
+
     const handleNavigateEditar = (id_reserva, clase, id_vuelo, cant_pasajeros) => {
         navigate('/editar_reservas', { state: { id_reserva, clase, id_vuelo, cant_pasajeros } });
     };
@@ -45,7 +56,7 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         const precioTotal = precioBase * reserva.num_pasajeros;
 
         //Filtar los tiquetes que corresponden al vuelo y clase
-        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === reserva.clase && tiquete.estado === "Reserva");
+        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === reserva.clase && tiquete.estado === "Reservado");
         
         navigate('/agregar_maletas', {
             state: {
