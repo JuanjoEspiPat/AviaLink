@@ -1016,6 +1016,7 @@ def agregar_a_carrito(datos: _schemas.AgregarACarrito, usuario: _schemas.Usuario
             usuario_id=usuario.idUsuario,
             pasajero_id=None
         )
+        
         db.add(tiquete)
     db.commit()
     return {"detail": "Vuelo agregado al carrito correctamente"}
@@ -1847,13 +1848,15 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_a
             vuelos_carrito[vuelo.id]['clases'][tiquete.clase] = 1
 
             maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+            total_maletas = 0
             if maletas:
                 total_maletas = sum(maleta.precio for maleta in maletas)
             vuelos_carrito[vuelo.id]['total'] += tiquete.precio - total_maletas
         else:
             vuelos_carrito[vuelo.id]['clases'][tiquete.clase] += 1
-            
+
             maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+            total_maletas = 0
             if maletas:
                 total_maletas = sum(maleta.precio for maleta in maletas)
             vuelos_carrito[vuelo.id]['total'] += tiquete.precio - total_maletas
