@@ -2218,16 +2218,22 @@ def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.Usuari
     if not tiquetes:
         return HTTPException(status_code=404, detail="No hay tiquetes en el carrito para este vuelo")
     
-    maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id.in_([tiquete.id for tiquete in tiquetes])).all()
-    
-    contador = 0
-    for maleta in maletas:
-        if maleta.tipo == 1:
-            contador += 1
-        elif maleta.tipo == 2:
-            contador += 1
+    contadores1 = []
+    contadores2 = []
+    for tiquete in tiquetes:
+        maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+        if maletas:
+            contador1 = 0
+            contador2 = 0
+            for maletas in maletas:
+                if maletas.tipo == 1:
+                    contador1 += 1
+                elif maletas.tipo == 2:
+                    contador2 += 1
+            contadores1.append(contador1)
+            contadores2.append(contador2)
 
-    if contador == 1:
+    if all(contador == 1 for contador in contadores1) and all(contador == 0 for contador in contadores2): # Si solo hay una maleta de tipo 1
         return False
     else:
         return True

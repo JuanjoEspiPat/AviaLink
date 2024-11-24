@@ -9,9 +9,11 @@ try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
     #Ver todas las maletas
-    tiquetes = db.query(models.Tiquetes).all()
+    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == "F4YSYR").all()
     for tiquete in tiquetes:
-        print(tiquete.precio, tiquete.pasajero_id, tiquete.vuelo_id)
+        maletas = db.query(models.Maleta).filter(models.Maleta.tiquete_id == tiquete.id).all()
+        for maleta in maletas:
+            print(maleta.tiquete_id, maleta.precio, maleta.tipo)
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
