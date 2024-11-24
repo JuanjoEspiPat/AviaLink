@@ -150,7 +150,8 @@ const CarritoCompras = () => {
 
     if (mostrarMetodosPago) {
         return <SeleccionarMetodoPago 
-                    totalCompra={totalCompra + totalMaletas}
+                    totalCompra={totalCompra}
+                    totalMaletas={totalMaletas}
                     onVolver={handleVolver}
                 />;
     }

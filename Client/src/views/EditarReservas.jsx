@@ -87,6 +87,31 @@ const EditarReserva = () => {
                 if (fechaNacimiento > today) {
                     error = "La fecha de nacimiento no puede ser mayor a la fecha actual.";
                 }
+                const edad = today.getFullYear() - fechaNacimiento.getFullYear();
+                if (edad > 90) {
+                    error = "La fecha de nacimiento no es válida.";
+                }
+                if (edad < 8){
+                    error = "Solo se permiten pasajeros mayores de 8 años.";
+                }
+                break;
+            case "tipoDocumento":
+                // Solo validamos el tipo de documento si tenemos el índice y la fecha de nacimiento
+                if (currentIndex !== null && formData[currentIndex].fechaNacimiento) {
+                    const fechaNac = new Date(formData[currentIndex].fechaNacimiento);
+                    const hoy = new Date();
+                    let edad = hoy.getFullYear() - fechaNac.getFullYear();
+                    const m = hoy.getMonth() - fechaNac.getMonth();
+                    if (m < 0 || (m === 0 && hoy.getDate() < fechaNac.getDate())) {
+                        edad--;
+                    }
+                    
+                    if (value === "Cédula" && edad < 18) {
+                        error = "Los menores de 18 años no pueden viajar con cédula.";
+                    } else if (value === "Tarjeta de identidad" && edad >= 18) {
+                        error = "Los mayores de 18 años no pueden viajar con tarjeta de identidad.";
+                    }
+                }
                 break;
             default:
                 break;

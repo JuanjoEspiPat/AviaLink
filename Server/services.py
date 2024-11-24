@@ -1482,7 +1482,7 @@ def agregar_maleta(
     # Crear maletas de tipo 1
     maletas_tipo1 = []
     total1 = 0
-    for _ in range(datos.cantidad1):
+    for _ in range(datos.cantidad1-1):
         precio_clase = 20000
         total1 += precio_clase
         nueva_maleta = _models.Maleta(
@@ -2154,6 +2154,7 @@ def obtener_pasajero(id_pasajero: int, db: Session):
 # Obtener precio de una maleta según su tipo
 def obtener_precio_maleta(tipo: int, db: Session):
     #Buscar una de las maletas, ya que todas manejan los mismos precios
+    maleta = None
     if tipo == 1:
         maleta = db.query(_models.Maleta).filter(_models.Maleta.id == 1).first()
         if not maleta:
@@ -2162,6 +2163,10 @@ def obtener_precio_maleta(tipo: int, db: Session):
         maleta = db.query(_models.Maleta).filter(_models.Maleta.id == 2).first()
         if not maleta:
             raise HTTPException(status_code=404, detail="Maleta no encontrada")
+        
+    if maleta is None:
+        return HTTPException(status_code=404, detail="Maleta no encontrada")
+    
     return maleta.precio
 
 

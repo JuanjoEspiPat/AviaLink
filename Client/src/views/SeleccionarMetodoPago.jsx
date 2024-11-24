@@ -9,12 +9,13 @@ import { UserContext } from "../context/UserContext";
 import Alertas from "../components/Alertas";
 
 // Change the props to use proper destructuring
-const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
+const SeleccionarMetodoPago = ({ totalCompra, totalMaletas, onVolver }) => {
     const { token, updateUserData} = useContext(UserContext);
     const [tarjetas, setTarjetas] = useState([]);
     const [focusedId, setFocusedId] = useState(null);
     const [error, setError] = useState("");
     const [succest, setSuccest] = useState("");
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         const fetchTarjetas = async () => {
@@ -39,12 +40,14 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
             setError("Selecciona una tarjeta para realizar la compra");
         } else {
             try {
+                setLoading(true);
                 const response = await postDataWithToken(`/api/comprar_tiquetes?id_tarjeta=${focusedId}`,focusedId,token);
                 if (response) {
                     setTarjetas(tarjetas.filter(tarjeta => tarjeta.id !== focusedId));
                     setFocusedId(null);
                     setError("");
                     updateUserData();
+                    setLoading(false);
                     setSuccest("Compra realizada con éxito");
                 }
             } catch (error) {
@@ -118,7 +121,7 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
                     <h3>Total de la compra: </h3>
                     <div className="precio-carrito-2">
                         <p className='precio-tipo'>COP</p>
-                        <p className='precio-valor'>${totalCompra?.toLocaleString()}</p>
+                        <p className='precio-valor'>${totalCompra?.toLocaleString()} + {totalMaletas?.toLocaleString()}</p>
                     </div>
                 </div>
                 <div className="precio-container-carrito">
@@ -138,10 +141,8 @@ const SeleccionarMetodoPago = ({ totalCompra, onVolver }) => {
                         className="button-submit roboto-bold" 
                         onClick={() => handleComprarTodo()}
                     >
-                        PAGAR
+                        {loading ? 'PAGANDO...' : 'PAGAR'}
                     </button>
-                    
-
                 </div>
             </div>
             {error && <Alertas mensaje={error} />}

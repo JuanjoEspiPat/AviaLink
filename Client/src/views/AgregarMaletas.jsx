@@ -121,10 +121,13 @@ const AgregarMaletas = () => {
         setMaletasSeleccionadas(prev => prev.map(maleta => {
             if (maleta.id_tiquete === tiqueteId) {
                 if (tipo === 1) {
+                    // Para maletas de mano (tipo 1)
+                    const adjustedQuantity = parseInt(cantidad);
                     setPrecioMaletas(prev => prev - (maleta.cantidad1 * precioTipo1));
-                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * precioTipo1));
-                    return { ...maleta, cantidad1: parseInt(cantidad) };
+                    setPrecioMaletas(prev => prev + (adjustedQuantity * precioTipo1));
+                    return { ...maleta, cantidad1: adjustedQuantity };
                 } else {
+                    // Para maletas de bodega (tipo 2)
                     setPrecioMaletas(prev => prev - (maleta.cantidad2 * precioTipo2));
                     setPrecioMaletas(prev => prev + (parseInt(cantidad) * precioTipo2));
                     return { ...maleta, cantidad2: parseInt(cantidad) };
@@ -192,7 +195,7 @@ const AgregarMaletas = () => {
                                         id={`maleta1-${tiquete.id}`} 
                                         className="maleta-select"
                                         value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad1 || 1} 
-                                        onChange={(e) => handleMaletaChange(tiquete.id, 1, e.target.value)}
+                                        onChange={(e) => handleMaletaChange(tiquete.id, 1, e.target.value)} 
                                     >
                                         <option value="1">1</option>
                                         <option value="2">2</option>
