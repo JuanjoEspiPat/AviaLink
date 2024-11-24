@@ -670,6 +670,38 @@ def pasar_a_carrito(datos: _schemas.PasarACarrito,
                     db: Session = Depends(_services.get_db)):
     return _services.pasar_a_carrito(datos, usuario_actual, db)
 
+# Ruta para obtener información de un pasajero
+@app.get("/api/pasajero/{id_pasajero}")
+def obtener_pasajero(id_pasajero: int, db: Session = Depends(_services.get_db)):
+    return _services.obtener_pasajero(id_pasajero, db)
+
+# Ruta para obtener el precio de una maleta según su tipo
+@app.get("/api/precio_maleta/{tipo}")
+def precio_maleta(tipo: int, db: Session = Depends(_services.get_db)):
+    return _services.obtener_precio_maleta(tipo, db)
+
+# Obtener precio de un tiquete
+@app.get("/api/precio_tiquete")
+def precio_tiquete(id_tiquete: int, db: Session = Depends(_services.get_db)):
+    return _services.obtener_precio_tiquete(id_tiquete, db)
+
+# Obtener precio de todos los tiquetes de un vuelo
+@app.get("/api/precio_total_carrito")
+def precio_total_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                         db: Session = Depends(_services.get_db)):
+    return _services.precio_total_carrito(usuario_actual, db)
+
+# Obtener total de las maletas de todos los tiquetes del carrito
+@app.get("/api/precio_total_maletas")
+def precio_total_maletas(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                         db: Session = Depends(_services.get_db)):
+    return _services.precio_total_maletas(usuario_actual, db)
+
+# Verificar si agregó maletas
+@app.get("/api/verificar_maletas")
+def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.verificar_maletas(id_vuelo, clase, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

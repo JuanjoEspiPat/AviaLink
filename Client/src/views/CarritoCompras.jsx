@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import SeleccionarMetodoPago from './SeleccionarMetodoPago';
 import VueloCardCarrito from '../components/VueloCardCarrito';
 import '../styles/CarritoCompras.css';
-import { deleteDataWithToken, getDataWithToken } from '../services/Api';
+import { deleteDataWithToken, getDataWithToken, fetchData, obtenerPrecioTiquete } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from '../components/Alertas';
 import { Alert } from '@mui/material';
@@ -11,6 +11,7 @@ const CarritoCompras = () => {
     const { token, updateUserData } = useContext(UserContext);
     const [mostrarMetodosPago, setMostrarMetodosPago] = useState(false);
     const [totalCompra, setTotalCompra] = useState(0);
+    const [totalMaletas, setTotalMaletas] = useState(0);
     const [vuelosCarrito, setVuelosCarrito] = useState({});
     const [vueloEliminar, setVueloEliminar] = useState(null);
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -36,7 +37,7 @@ const CarritoCompras = () => {
         } catch (error) {
             console.error("Error al obtener los tiquetes:", error);
         }
-    };
+    };        
 
     const ObtenerPercioMaleta = async (id_tiquete) => {
         try {
@@ -53,7 +54,11 @@ const CarritoCompras = () => {
     useEffect(() => {
         ObtenerVuelosCarrito();
         ObtenerTiquetes();
-        
+        const response = getDataWithToken('/api/precio_total_carrito', token);
+        response.then((data) => {
+            setTotalCompra(data[0]);
+            setTotalMaletas(data[1]);
+        });
     }, []);
 
     useEffect(() => {
@@ -61,23 +66,6 @@ const CarritoCompras = () => {
             ObtenerPercioMaleta(tiquetes[i].id);
         }
     }, [tiquetes]);
-
-    useEffect(() => {
-        calcularTotal();
-    }, [maletas]);
-
-    const calcularTotal = () => {
-        let total = 0;
-        Object.values(vuelosCarrito).forEach(({ vuelo, clases }) => {
-            Object.entries(clases).forEach(([nombreClase, cantidad]) => {
-                const costo = nombreClase === 'PrimeraClase' 
-                    ? vuelo.costoPrimeraClase 
-                    : vuelo.costoClaseEconomica;
-                total += costo * cantidad;
-            });
-        });
-        setTotalCompra(total);
-    };
 
     const handleEliminarVuelo = async () => {
         if (!vueloEliminar) return;
@@ -125,7 +113,7 @@ const CarritoCompras = () => {
 
     const renderVuelosCarrito = () => {
         return Object.entries(vuelosCarrito).flatMap(([vueloId, vueloData]) => {
-            const { vuelo, clases } = vueloData;
+            const { vuelo, clases, total } = vueloData;
             return Object.entries(clases).map(([nombreClase, cantidad]) => {
                 if (cantidad > 0) {
                     return (
@@ -135,6 +123,7 @@ const CarritoCompras = () => {
                             clase={nombreClase}
                             cantidad={cantidad}
                             precioTotal={totalCompra}
+                            total={total}
                             onEliminar={() => handleConfirmDelete(vuelo, nombreClase)}
                             onComplete={() => EsCompleto()}
                         />
@@ -147,7 +136,6 @@ const CarritoCompras = () => {
 
     const EsCompleto = () => {
         setCompleto(true);
-        console.log("HOAAAA");
     }
 
     const handleComprarTodo = () => {
@@ -162,7 +150,7 @@ const CarritoCompras = () => {
 
     if (mostrarMetodosPago) {
         return <SeleccionarMetodoPago 
-                    totalCompra={totalCompra}
+                    totalCompra={totalCompra + totalMaletas}
                     onVolver={handleVolver}
                 />;
     }
@@ -182,7 +170,7 @@ const CarritoCompras = () => {
                             <h3>Total de la compra: </h3>
                             <div className="precio-carrito-2">
                                 <p className="precio-tipo">COP</p>
-                                <p className="precio-valor">{totalCompra.toLocaleString()}</p>
+                                <p className="precio-valor">{totalCompra} + {totalMaletas}</p>
                             </div>
                         </div>
                         <button 

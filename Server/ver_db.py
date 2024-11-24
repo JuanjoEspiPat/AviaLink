@@ -8,10 +8,11 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #Poner todos los tiquetes a estado "Reservado"
+    #Ver todas las maletas
     tiquetes = db.query(models.Tiquetes).all()
     for tiquete in tiquetes:
-        tiquete.estado = "Reservado"
+        print(tiquete.precio, tiquete.pasajero_id, tiquete.vuelo_id)
+
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
     #db.commit()

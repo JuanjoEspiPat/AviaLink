@@ -11,7 +11,8 @@ import { ThemeProvider } from '@emotion/react';
 import { createTheme } from '@mui/material';
 import Alertas from './Alertas';
 
-const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onComplete}) => {
+const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, total, onEliminar, onComplete}) => {
+    console.log("Total: ", total);
     const navigate = useNavigate();
     const { token } = useContext(UserContext);
     const suitcaseImage = '/icons/suitcase_white.svg'
@@ -20,9 +21,9 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
     const ciudades = AbreviacionesJSON;
     const [tiquetes, setTiquetes] = useState([]);
     const [informacionCompeta, setInformacionCompleta] = useState(false);
+    const [maletasCompleta, setMaletasCompleta] = useState(false);
     const [permitirMaletas, setPermitirMaletas] = useState(false);
     const [precioTotal2, setPrecioTotal2] = useState(0);
-    const [maletasListas, setMaletasListas] = useState(false);
 
     const estadoInformacion = async () => {
         try {
@@ -30,6 +31,15 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
             setInformacionCompleta(response);
         } catch (error) {
             console.error("Error al verificar la información completa:", error);
+        }
+    };
+
+    const estadoMaletas = async () => {
+        try {
+            const response = await getDataWithToken(`/api/verificar_maletas?id_vuelo=${vuelo.id}&clase=${clase}`, token);
+            setMaletasCompleta(response);
+        } catch (error) {
+            console.error("Error al verificar las maletas:", error);
         }
     };
 
@@ -138,7 +148,8 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
         fetchTiempoVueloData(vuelo.ciudadOrigen, vuelo.ciudadDestino);
         obtenerTiquetes();
         estadoInformacion();
-        setPrecioTotal2(vuelo.costoClaseEconomica * cantidad)
+        estadoMaletas();
+        setPrecioTotal2(precioTotal);
     }, [vuelo.ciudadOrigen, vuelo.ciudadDestino]);
 
     useEffect(() => {
@@ -146,6 +157,12 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
             setPermitirMaletas(true);
         }
     }, [informacionCompeta]);
+
+    useEffect(() => {
+        if (maletasCompleta == true) {
+            setPermitirMaletas(false); 
+        }
+    }, [maletasCompleta]);
 
     const handlePrice = () => {
         if (clase === 'ClaseEconomica' ) {
@@ -157,17 +174,6 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
         }
     };
 
-    const handlePriceTotal = () => {
-        if (clase === 'ClaseEconomica' ) {
-            const precio = vuelo.costoClaseEconomica * cantidad;
-            
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-        } else {
-            const precio = vuelo.costoPrimeraClase * cantidad;
-            return `${Number(precio).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-        }
-    };
-    
     return (
         <ThemeProvider
         theme={createTheme({
@@ -206,7 +212,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
                             </div>
                             <div className='vuelo-ruta'>
                                 <ResponsiveFlightRoute/>
-                                <p className='vuelo-duracion'>
+                                <p className='vuelo-duracion' style={{textAlign:'center'}}>
                                     {tiempoVuelo}
                                 </p>
                             </div>
@@ -221,7 +227,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='contenido-card-carrito'>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 6}} className='contenido-card-carrito' style={{marginTop: '10px'}}>
                     <p className='roboto-bold precio-titulo'>
                         Precio
                     </p>
@@ -234,7 +240,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
                         </p>
                     </div>
                 </Grid>
-                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='contenido-card-carrito'>
+                <Grid size={{ desktop: 1, laptop: 1, tablet: 1, mobile: 6}} className='contenido-card-carrito' style={{marginTop: '10px'}}>
                     <p className='roboto-bold precio-titulo'>
                         Cantidad
                     </p>
@@ -242,7 +248,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
                         {cantidad}
                     </p>
                 </Grid>
-                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='contenido-card-carrito'>
+                <Grid size={{ desktop: 1.5, laptop: 3, tablet: 2.5, mobile: 12}} className='contenido-card-carrito' style={{marginTop: '10px'}}>
                     <p className='roboto-bold precio-titulo'>
                         Precio Total
                     </p>
@@ -251,7 +257,7 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, onEliminar, onCo
                             COP
                         </p>
                         <p className='roboto precio-monto'>
-                            {handlePriceTotal()}
+                            {Number(total).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </p>
                     </div>
                 </Grid>

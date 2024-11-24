@@ -272,3 +272,14 @@ export const suscribirseCanalNoticias = async (correo_enviado) => {
         throw error;
     }
 };
+
+
+export const obtenerPrecioTiquete = async (id) => {
+    try {
+        const response = await fetch(`${API_URL}/api/precio_tiquete?id_tiquete=${id}`); 
+        return response;
+    } catch (error) {
+        console.error("Error al obtener el precio del tiquete:", error);
+        throw error;
+    }
+}

@@ -16,9 +16,12 @@ const AgregarMaletas = () => {
     const [error, setError] = useState(null);
     const [maletasExistentes, setMaletasExistentes] = useState({});
     const [alerta, setAlerta] = useState(null);
+    const [pasajeros, setPasajeros] = useState({});
+    const [precioTipo1, setPrecioTipo1] = useState(0);
+    const [precioTipo2, setPrecioTipo2] = useState(0);
     
     const [maletasSeleccionadas, setMaletasSeleccionadas] = useState(
-        tiquetes.map(tiquete => ({
+        tiquetes.map(tiquete => ({ 
             id_tiquete: tiquete.id,
             tipo1: 1,
             cantidad1: 1,
@@ -27,21 +30,55 @@ const AgregarMaletas = () => {
         }))
     );
 
+    // Agregar un useEffect para cargar los precios
     useEffect(() => {
-        console.log('Tiquetes:', tiquetes);
+        const fetchPrecios = async () => {
+            try {
+                const [precio1, precio2] = await Promise.all([
+                    fetchData(`/api/precio_maleta/1`),
+                    fetchData(`/api/precio_maleta/2`)
+                ]);
+                setPrecioTipo1(precio1);
+                setPrecioTipo2(precio2);
+            } catch (error) {
+                console.error('Error al cargar precios de maletas:', error);
+                setError('Error al cargar precios de maletas');
+            }
+        };
+
+        fetchPrecios();
+    }, []); // Se ejecuta una sola vez al montar el componente
+
+    useEffect(() => {
         const fetchMaletas = async () => {
             setIsLoading(true);
             try {
                 const maletasPromises = tiquetes.map(tiquete => 
                     fetchData(`/api/maletas?id_tiquete=${tiquete.id}`)
                 );
+
+                // Obtener datos de pasajeros
+                const pasajerosPromises = tiquetes.map(tiquete =>
+                    fetchData(`/api/pasajero/${tiquete.id}`)
+                );
                 
-                const resultados = await Promise.all(maletasPromises);
+                const [resultadosMaletas, resultadosPasajeros] = await Promise.all([
+                    Promise.all(maletasPromises),
+                    Promise.all(pasajerosPromises)
+                ]);
+
+                // Procesar datos de pasajeros
+                const pasajerosTemp = {};
+                resultadosPasajeros.forEach((pasajero, index) => {
+                    pasajerosTemp[tiquetes[index].id] = pasajero;
+                });
+                setPasajeros(pasajerosTemp);
+
                 let precioTotalMaletas = 0;
                 const maletasExistentesTemp = {};
                 const maletasActualizadas = [...maletasSeleccionadas];
 
-                resultados.forEach((resultado, index) => {
+                resultadosMaletas.forEach((resultado, index) => {
                     if (resultado && resultado.length > 0) {
                         const tiqueteId = tiquetes[index].id;
                         const maletas = resultado;
@@ -59,10 +96,9 @@ const AgregarMaletas = () => {
                                 cantidad1: cantidadTipo1,
                                 cantidad2: cantidadTipo2
                             };
-                            
                             // Actualizar precio total
-                            precioTotalMaletas += (cantidadTipo1 * 20000);
-                            precioTotalMaletas += (cantidadTipo2 * 40000);
+                            precioTotalMaletas += (cantidadTipo1 * precioTipo1);
+                            precioTotalMaletas += (cantidadTipo2 * precioTipo2);
                         }
                     }
                 });
@@ -85,12 +121,12 @@ const AgregarMaletas = () => {
         setMaletasSeleccionadas(prev => prev.map(maleta => {
             if (maleta.id_tiquete === tiqueteId) {
                 if (tipo === 1) {
-                    setPrecioMaletas(prev => prev - (maleta.cantidad1 * 20000));
-                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * 20000));
+                    setPrecioMaletas(prev => prev - (maleta.cantidad1 * precioTipo1));
+                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * precioTipo1));
                     return { ...maleta, cantidad1: parseInt(cantidad) };
                 } else {
-                    setPrecioMaletas(prev => prev - (maleta.cantidad2 * 40000));
-                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * 40000));
+                    setPrecioMaletas(prev => prev - (maleta.cantidad2 * precioTipo2));
+                    setPrecioMaletas(prev => prev + (parseInt(cantidad) * precioTipo2));
                     return { ...maleta, cantidad2: parseInt(cantidad) };
                 }
             }
@@ -138,25 +174,26 @@ const AgregarMaletas = () => {
             <h1 className="title">Agregar equipaje adicional</h1>
             {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
             {
-                tiquetes.map((tiquete, index) => (
+                tiquetes.map((tiquete, index) => { 
+                    const pasajero = pasajeros[tiquete.id] || {};
+                    return (
                     <Grid container rowSpacing={1} columnSpacing={1} key={tiquete.id} className="tiquete">
                         <Grid size={12} className="tiquete-titulo">
                             <img src="/icons/user_black.svg" alt="pasajero" />
                             <h3 className='roboto-bold'>Pasajero {index + 1} - Tiquete: {tiquete.id}</h3>
                         </Grid>
                         <Grid size={12} className="tiquete-contenido">
-                            <p className='roboto-medium tiquete-dni'>DNI: {tiquete.DNI}</p>
-                            <p className='roboto-medium tiquete-nombre'>Nombre completo: {tiquete.Nombre} {tiquete.Apellido}</p>
+                            <p className='roboto-medium tiquete-dni'>DNI: {pasajero.numeroDocumento}</p>
+                            <p className='roboto-medium tiquete-nombre'>Nombre completo: {pasajero.nombre} {pasajero.apellido}</p>
                             <div className="maletas">
                                 <div className="maleta roboto-bold">
                                     <label htmlFor={`maleta1-${tiquete.id}`}>Equipaje de Mano</label>
                                     <select 
                                         id={`maleta1-${tiquete.id}`} 
                                         className="maleta-select"
-                                        value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad1 || 0}
+                                        value={maletasSeleccionadas.find(m => m.id_tiquete === tiquete.id)?.cantidad1 || 1} 
                                         onChange={(e) => handleMaletaChange(tiquete.id, 1, e.target.value)}
                                     >
-                                        <option value="0">0</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
                                     </select>
@@ -177,7 +214,8 @@ const AgregarMaletas = () => {
                             </div>
                         </Grid>
                     </Grid>
-                ))
+                    );
+                })
             }
             <div className="precio-maletas">
                 <div className="precio">

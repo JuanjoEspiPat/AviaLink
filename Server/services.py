@@ -155,6 +155,28 @@ def crear_administrador(usuario: _schemas.CrearAdministrador, db: Session = Depe
         foto=None,
         tipoUsuario='Administrador'               
     )
+
+    maleta_base1 = db.query(_models.Maleta).filter(_models.Maleta.id == 1).first()
+    if not maleta_base1:
+        maleta_base1 = _models.Maleta(
+            id=1,
+            peso=10,
+            precio=20000,
+            tiquete_id=None
+        )
+        db.add(maleta_base1)
+        db.commit()
+
+    maleta_base2 = db.query(_models.Maleta).filter(_models.Maleta.id == 2).first()
+    if not maleta_base2:
+        maleta_base2 = _models.Maleta(
+            id=2,
+            peso=23,
+            precio=40000,
+            tiquete_id=None
+        )
+        db.add(maleta_base2)
+        db.commit()
     
     db.add(nuevo_usuario)
     db.commit()
@@ -1441,7 +1463,7 @@ def agregar_maleta(
     }
     
     # Verificar límites para tipo 1
-    if datos.cantidad1 >= 0:
+    if datos.cantidad1 >= 0: 
         if conteo_maletas[1] + datos.cantidad1 > 2:
             raise HTTPException(
                 status_code=400, 
@@ -1476,26 +1498,15 @@ def agregar_maleta(
     maletas_tipo2 = []
     total2 = 0
     for _ in range(datos.cantidad2):
-        if tiquete.clase == "PrimeraClase":
-            precio_clase = 80000
-            total2 += precio_clase
-            nueva_maleta = _models.Maleta(
-                peso=32, # De bodega premium
-                tipo=2,
-                precio=precio_clase,
-                tiquete_id=tiquete.id
-            )
-            maletas_tipo2.append(nueva_maleta)
-        else:
-            precio_clase = 40000
-            total2 += precio_clase
-            nueva_maleta = _models.Maleta(
-                peso=23, # De bodega estándar
-                tipo=2,
-                precio=precio_clase,
-                tiquete_id=tiquete.id
-            )
-            maletas_tipo2.append(nueva_maleta)
+        precio_clase = 40000
+        total2 += precio_clase
+        nueva_maleta = _models.Maleta(
+            peso=23, # De bodega estándar
+            tipo=2,
+            precio=precio_clase,
+            tiquete_id=tiquete.id
+        )
+        maletas_tipo2.append(nueva_maleta)
     
     tiquete.precio += total2
 
@@ -1827,14 +1838,25 @@ def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_a
         if vuelo.id not in vuelos_carrito:
             vuelos_carrito[vuelo.id] = {
                 'vuelo': vuelo,
-                'clases': {}
+                'clases': {},
+                'total': 0
             }
         
         # Agrega o incrementa el contador para la clase
         if tiquete.clase not in vuelos_carrito[vuelo.id]['clases']:
             vuelos_carrito[vuelo.id]['clases'][tiquete.clase] = 1
+
+            maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+            if maletas:
+                total_maletas = sum(maleta.precio for maleta in maletas)
+            vuelos_carrito[vuelo.id]['total'] += tiquete.precio - total_maletas
         else:
             vuelos_carrito[vuelo.id]['clases'][tiquete.clase] += 1
+            
+            maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+            if maletas:
+                total_maletas = sum(maleta.precio for maleta in maletas)
+            vuelos_carrito[vuelo.id]['total'] += tiquete.precio - total_maletas
 
     
     return vuelos_carrito
@@ -2116,3 +2138,93 @@ def confirmar_reubicacion(id_vuelo_nuevo: str, id_tiquete: int, db: Session):
     db.refresh(tiquete)
 
     return {"detail": "Reubicación confirmada", "tiquete": tiquete}
+
+# Obtener un pasajero espefícico
+def obtener_pasajero(id_pasajero: int, db: Session):
+    pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == id_pasajero).first()
+    
+    if not pasajero:
+        raise HTTPException(status_code=404, detail="Pasajero no encontrado")
+
+    return pasajero
+
+# Obtener precio de una maleta según su tipo
+def obtener_precio_maleta(tipo: int, db: Session):
+    #Buscar una de las maletas, ya que todas manejan los mismos precios
+    if tipo == 1:
+        maleta = db.query(_models.Maleta).filter(_models.Maleta.id == 1).first()
+        if not maleta:
+            raise HTTPException(status_code=404, detail="Maleta no encontrada")
+    elif tipo == 2:
+        maleta = db.query(_models.Maleta).filter(_models.Maleta.id == 2).first()
+        if not maleta:
+            raise HTTPException(status_code=404, detail="Maleta no encontrada")
+    return maleta.precio
+
+
+# Obtener precio de un tiquete
+def obtener_precio_tiquete(id_tiquete: int, db: Session):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+
+    return tiquete.precio 
+
+# Obtener total del carrito
+def precio_total_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                         db: Session = Depends(get_db)):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
+    
+    total = sum(tiquete.precio for tiquete in tiquetes)
+    total_maletas = 0
+    for tiquete in tiquetes:
+        maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+        if maletas:
+            total_maletas += sum(maleta.precio for maleta in maletas)
+    return total-total_maletas, total_maletas
+
+# Obtener total de maletas del carrito
+def precio_total_maletas(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                         db: Session = Depends(get_db)):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No hay tiquetes en el carrito")
+    
+    total_maletas = 0
+    for tiquete in tiquetes:
+        maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+        total_maletas += sum(maleta.precio for maleta in maletas)
+    
+    return total_maletas
+
+# Verificar si agregó maletas para ese vuelo con esa clase
+def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                      db: Session = Depends(get_db)):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.vuelo_id == id_vuelo,
+                                                 _models.Tiquetes.clase == clase,
+                                                 _models.Tiquetes.estado == "EnCarrito").all()
+    
+    if not tiquetes:
+        return HTTPException(status_code=404, detail="No hay tiquetes en el carrito para este vuelo")
+    
+    maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id.in_([tiquete.id for tiquete in tiquetes])).all()
+    
+    contador = 0
+    for maleta in maletas:
+        if maleta.tipo == 1:
+            contador += 1
+        elif maleta.tipo == 2:
+            contador += 1
+
+    if contador == 1:
+        return False
+    else:
+        return True
