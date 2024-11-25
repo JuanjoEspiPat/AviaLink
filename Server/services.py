@@ -2104,6 +2104,32 @@ def obtener_reserva(id_reserva: int, usuario: _schemas.UsuarioLogin, db: Session
         "pasajeros": pasajeros_data
     }
 
+def pasajeros_vuelo(id_vuelo: str, clase: str, usuario: _schemas.UsuarioLogin, db: Session):
+    tiquetes = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.usuario_id == usuario.idUsuario,
+        _models.Tiquetes.vuelo_id == id_vuelo,
+        _models.Tiquetes.clase == clase,
+        _models.Tiquetes.estado == "Reservado"
+    ).all()
+
+    if not tiquetes:
+        return {"detail": "No hay tiquetes en mis reservas para este vuelo"}
+
+    pasajeros = []
+    for tiquete in tiquetes:
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if pasajero:
+            pasajeros.append(pasajero)
+
+    detail = {
+        "id_vuelo": id_vuelo,
+        "cantidad_pasajeros": len(pasajeros),
+        "tipo_clase": clase,
+        "pasajeros": pasajeros
+    }
+
+    return detail
+
 def reintegracion_vuelo(id_vuelo_cancelado: str, usuario: _schemas.UsuarioLogin, db: Session):
     # Obtener el vuelo cancelado
     vuelo_cancelado = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo_cancelado).first()

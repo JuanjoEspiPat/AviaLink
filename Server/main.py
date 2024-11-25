@@ -555,7 +555,7 @@ def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva,
     return _services.editar_reserva(id_reserva, datos, usuario_actual, db)
 
 # Ruta para eliminar una reserva de tiquetes
-@app.delete("/api/eliminar_reserva/{id_reserva}")
+@app.delete("/api/eliminar_reserva")
 def eliminar_reserva(id_vuelo: str,
                      clase: str,
                      usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
@@ -701,6 +701,11 @@ def precio_total_maletas(usuario_actual: _schemas.UsuarioLogin = Depends(_servic
 @app.get("/api/verificar_maletas")
 def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
     return _services.verificar_maletas(id_vuelo, clase, usuario_actual, db)
+
+# Obtener todos los pasajeros de un vuelo y una clase para un usuario
+@app.get("/api/pasajeros_vuelo")
+def pasajeros_vuelo(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.pasajeros_vuelo(id_vuelo, clase, usuario_actual, db)
 
 # Ruta principal
 @app.get("/api")
