@@ -189,7 +189,7 @@ class AgregarACarrito(BaseModel):
     vuelo_id: str
     num_pasajeros: int
 
-class EditarReserva(BaseModel):
+class PasajeroEditar(BaseModel):
     tipoDocumento: Optional[str]
     numeroDocumento: Optional[str]
     nombre: Optional[str]
@@ -200,6 +200,12 @@ class EditarReserva(BaseModel):
     genero: Optional[str]
     nombreContacto: Optional[str]
     correoContacto: Optional[str]
+
+
+class EditarReserva(BaseModel):
+    idVuelo: str
+    clase: str
+    pasajeros: List[PasajeroEditar]
 
 class Reserva(BaseModel):
     id: int

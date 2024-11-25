@@ -1320,41 +1320,50 @@ def ver_carrito(usuario: _schemas.UsuarioLogin, db: Session):
     return tiquetes
 
 # Editar una reserva
-def editar_reserva(id_reserva: int, datos: _schemas.EditarReserva, usuario: _schemas.UsuarioLogin, db: Session):
-    # Obtener la reserva
-    reserva = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_reserva, _models.Tiquetes.usuario_id == usuario.idUsuario).first()
+def editar_reserva(datos: _schemas.EditarReserva, usuario: _schemas.UsuarioLogin, db: Session):
+    # Obtener tiquetes para el usuario y vuelo especificados
+    tiquetes = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.vuelo_id == datos.idVuelo, 
+        _models.Tiquetes.clase == datos.clase, 
+        _models.Tiquetes.usuario_id == usuario.idUsuario, 
+        _models.Tiquetes.estado == "Reservado"
+    ).all()
     
-    if not reserva:
-        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
 
-    # Obtener los pasajeros asociados a la reserva
-    pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == reserva.id).all()
+    if len(tiquetes) != len(datos.pasajeros):
+        raise HTTPException(status_code=400, detail="Número de pasajeros no coincide con número de tiquetes")
 
-    # Actualizar la información de los pasajeros
-    for pasajero in pasajeros:
-        if datos.tipoDocumento:
-            pasajero.tipoDocumento = datos.tipoDocumento
-        if datos.numeroDocumento:
-            pasajero.numeroDocumento = datos.numeroDocumento
-        if datos.nombre:
-            pasajero.nombre = datos.nombre
-        if datos.apellido:
-            pasajero.apellido = datos.apellido
-        if datos.fechaNacimiento:
-            pasajero.fechaNacimiento = datos.fechaNacimiento
-        if datos.telefono:
-            pasajero.telefono = datos.telefono
-        if datos.correoElectronico:
-            pasajero.correoElectronico = datos.correoElectronico
-        if datos.genero:
-            pasajero.genero = datos.genero
-        if datos.nombreContacto:
-            pasajero.nombreContacto = datos.nombreContacto
-        if datos.correoContacto:
-            pasajero.correoContacto = datos.correoContacto
+    for tiquete, datos_pasajero in zip(tiquetes, datos.pasajeros): 
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        
+        if not pasajero:
+            raise HTTPException(status_code=404, detail=f"Pasajero no encontrado para tiquete {tiquete.id}")
 
-    db.commit()
-    db.refresh(reserva)
+        # Actualizar los campos del pasajero
+        update_fields = {
+            'tipoDocumento': datos_pasajero.tipoDocumento,
+            'numeroDocumento': datos_pasajero.numeroDocumento,
+            'nombre': datos_pasajero.nombre,
+            'apellido': datos_pasajero.apellido,
+            'fechaNacimiento': datos_pasajero.fechaNacimiento,
+            'telefono': datos_pasajero.telefono,
+            'correoElectronico': datos_pasajero.correoElectronico,
+            'genero': datos_pasajero.genero,
+            'nombreContacto': datos_pasajero.nombreContacto,
+            'correoContacto': datos_pasajero.correoContacto
+        }
+
+        for field, value in update_fields.items():
+            if value is not None:
+                setattr(pasajero, field, value) 
+
+    try:
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error actualizando alguno de los pasajeros: {str(e)}")
 
     return {"detail": "Reserva y pasajeros actualizados correctamente"}
 
