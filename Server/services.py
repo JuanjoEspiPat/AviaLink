@@ -616,7 +616,7 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         db.commit()
         db.refresh(vuelo)
 
-        return {"vuelo": vuelo, "detail": "El vuelo tenía asientos reservados o comprados, por lo tanto solo se han actualizado los precios de las clases"}
+        return {"vuelo": vuelo, "detail": "Promoción creada correctamente"}
     else:
         vuelo.fecha = datos.fecha
         vuelo.hora = datos.hora

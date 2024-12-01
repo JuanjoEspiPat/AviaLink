@@ -295,7 +295,7 @@ const EditarVuelos = () => {
 
         try {
             const response = await putDataWithToken("/api/editar_vuelo", data, token); 
-            setSuccess('Vuelo editado con éxito');
+            setSuccess(response.detail);
         } catch (error) {
             setSuccess("");
             if (error.response) {
