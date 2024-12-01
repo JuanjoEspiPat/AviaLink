@@ -806,7 +806,6 @@ def calcular_tiempo_vuelo(origen_coords, destino_coords):
     tiempo_vuelo = distancia / VELOCIDAD_PROMEDIO_AVION  # Tiempo en horas
     return round(tiempo_vuelo, 2)
 
-# Calcular la distancia entre dos coordenadas
 def obtener_vuelo(idVuelo: str, db: Session = Depends(get_db)):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == idVuelo).first()
     
@@ -1099,6 +1098,10 @@ Avialink
     tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.vuelo_id == vuelo.id).all()
     for tiquete in tiquetes:
         tiquete.estado = "Cancelado"
+
+    promos = db.query(_models.Promocion).filter(_models.Promociones.id_vuelo == vuelo.id).all()
+    for promo in promos:
+        db.delete(promo)
         
     #Cambiar estado de vuelo a cancelado
     vuelo.estado = "Cancelado"
@@ -1897,20 +1900,30 @@ def verificar_informacion_completa(id_vuelo: str,
                                    usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                                    db: Session = Depends(get_db)):
     
-    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
-                                                 _models.Tiquetes.vuelo_id == id_vuelo,
-                                                 _models.Tiquetes.clase == clase).all()
+    # Consulta los tiquetes del usuario para el vuelo y clase especificados
+    tiquetes_usuario = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+        _models.Tiquetes.vuelo_id == id_vuelo,
+        _models.Tiquetes.clase == clase
+    ).all()
     
-    if not tiquetes:
+    # Verifica si el usuario tiene tiquetes para este vuelo
+    if not tiquetes_usuario:
         raise HTTPException(status_code=404, detail="No se encontraron tiquetes para este usuario en este vuelo")
     
-    completa_info = False
-    for tiquete in tiquetes:
-        if tiquete.asiento_id != None and tiquete.numeroAsiento != None and tiquete.pasajero_id != None:
-            completa_info = True
-            break 
-        else:
-            completa_info = False
+    # Verifica si todos los tiquetes tienen información completa
+    completa_info = all(tiquete.asiento_id is not None and 
+                        tiquete.numeroAsiento is not None and 
+                        tiquete.pasajero_id is not None for tiquete in tiquetes_usuario)
+
+    # Consulta todos los tiquetes del vuelo para contar el total de pasajeros
+    total_tiquetes_vuelo = db.query(_models.Tiquetes).filter(
+        _models.Tiquetes.vuelo_id == id_vuelo
+    ).count()
+
+    # Verifica si el total de tiquetes no excede el máximo permitido
+    if total_tiquetes_vuelo >= 5:
+        raise HTTPException(status_code=400, detail="El número máximo de pasajeros para este vuelo ya ha sido alcanzado.")
     
     return completa_info
 

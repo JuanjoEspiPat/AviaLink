@@ -8,10 +8,19 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #Ver promociones
-    promos = db.query(models.Promociones).all()
-    for promo in promos:
-        print(promo.id_vuelo, promo.clase)
+    #Todos los tiquetes comprados
+    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.estado.in_(["Comprado", "Reservado"])).all()
+    for tiquete in tiquetes:
+        print(f"ID: {tiquete.id}, ID Vuelo: {tiquete.vuelo_id}, ID Pasajero: {tiquete.pasajero_id}, Usuario: {tiquete.usuario_id}, Estado: {tiquete.estado}")
+
+    pasajeros = db.query(models.Pasajero).all()
+    for pasajero in pasajeros:
+        print(f"ID: {pasajero.id}, Nombre: {pasajero.nombre}, Apellido: {pasajero.apellido}, Cedula: {pasajero.numeroDocumento}, Telefono: {pasajero.telefono}, Correo: {pasajero.correoElectronico}")
+    
+    asientos_ocupados = db.query(models.Asiento).filter(models.Asiento.estado != "Disponible").all()
+    for asiento in asientos_ocupados:
+        print(f"ID: {asiento.id}, Estado: {asiento.estado}, Vuelo: {asiento.vuelo_id}")
+
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
