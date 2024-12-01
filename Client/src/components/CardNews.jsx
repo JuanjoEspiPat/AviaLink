@@ -19,7 +19,7 @@ const CardNews = ({ vuelo }) => {
             <img src={imagen} alt={destino} className='card-img'/>
             <div className='image-container-news'> 
                 <div className='card-info'>
-                    <p className='roboto-bold card-info-text1'>{destino}</p>
+                    <p className='roboto-bold card-info-text1'>{vuelo.ciudadOrigen} - {destino}</p>
                     <div className='card-info-text'>
                         <p className='roboto card-info-text2'>Por trayecto desde</p>  
                         <div className='card-info-text'>

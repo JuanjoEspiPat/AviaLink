@@ -382,13 +382,29 @@ const Main = () => {
             <div className="section-news">
                 <h1>Vuelos recientes</h1>
                 <div className="container-news">
-                    {vuelosProgramados && vuelosProgramados.length > 0 ? (
-                        vuelosProgramados.slice(0, 3).map((vuelo, index) => (
-                            <CardNews vuelo={vuelo} />
-                        ))
-                    ) : (
-                        <p>No hay vuelos programados</p>
-                    )}
+                {vuelosProgramados && vuelosProgramados.length > 0 ? (
+                    // Crear un conjunto para almacenar destinos únicos
+                    (() => {
+                        const destinosUnicos = new Set();
+                        const vuelosFiltrados = [];
+
+                        for (const vuelo of vuelosProgramados) {
+                            // Si el destino no está en el conjunto, agregarlo
+                            if (!destinosUnicos.has(vuelo.ciudadDestino)) {
+                                destinosUnicos.add(vuelo.ciudadDestino);
+                                vuelosFiltrados.push(vuelo);
+                            }
+                            // Terminar si ya tenemos tres vuelos
+                            if (vuelosFiltrados.length === 3) break;
+                        }
+
+                        return vuelosFiltrados.map((vuelo, index) => (
+                            <CardNews key={index} vuelo={vuelo} />
+                        ));
+                    })()
+                ) : (
+                    <p>No hay vuelos programados</p>
+                )}
                 </div>
                 <button className="button-news roboto-bold" onClick={() => navigate('/noticias')}>Ver más</button>
             </div>
