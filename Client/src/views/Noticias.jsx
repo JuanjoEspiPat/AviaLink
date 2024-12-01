@@ -8,7 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import TableCell, { tableCellClasses } from '@mui/material/TableCell';
 import { styled } from '@mui/material/styles';
 import { useState, useEffect, useRef, useContext } from "react";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { fetchData, getDataWithToken } from "../services/Api";
 import '../styles/Noticias.css';
 import PromoCard from '../components/PromoCard';
@@ -25,6 +25,10 @@ const Noticias = () => {
     const { token } = useContext(UserContext);
     const [success, setSuccess] = useState("");
     const [bloquearSuscripcion, setBloquearSuscripcion] = useState(false);
+    const [selectedVuelo, setSelectedVuelo] = useState(null);
+    const [listaVuelosSeleccionados, setListaVuelosSeleccionados] = useState([]);
+    const [redirect, setRedirect] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchVuelos = async () => {
@@ -61,6 +65,14 @@ const Noticias = () => {
         setPage(0);
     };
 
+    const handleSelectVuelo = (vuelo) => {
+        setListaVuelosSeleccionados([]);
+        setSelectedVuelo(vuelo); 
+        const result = vuelo[0];
+        setListaVuelosSeleccionados(prevLista => [...prevLista, result]);
+        console.log("Vuelo seleccionado:", vuelo); 
+    };
+
     const handleSuscribirse = async () => {
         try {
             const response = await getDataWithToken(`/api/suscribirse_noticias`, token);
@@ -85,6 +97,28 @@ const Noticias = () => {
         
         verificarSuscripcion();
     }, [token]);
+
+    useEffect(() => {
+        const handleNavigate = (result, buscado) => {
+            navigate('/seleccionar_vuelo', { state: { data: result, busqueda: buscado } });
+        };
+
+        if (redirect) {
+            const busqueda = {
+                "ciudadOrigen": selectedVuelo[0].ciudadOrigen,
+                "ciudadDestino": selectedVuelo[0].ciudadDestino,
+                "fechaIda": null,
+                "tipoTrayecto": null,
+                "tipoPrecio": selectedVuelo[1] === "ClaseEconomica" ? "Clase económica" : "Primera clase",
+                "fechaVuelta": null,
+                "numPasajeros": null,
+                "precio_min": null,
+                "precio_max": null
+            };
+            
+            handleNavigate(listaVuelosSeleccionados, busqueda);
+        }
+    }, [redirect, selectedVuelo]);
 
     const StyledTableCell = styled(TableCell)(({ theme }) => ({
         [`&.${tableCellClasses.head}`]: {
@@ -151,10 +185,12 @@ const Noticias = () => {
                 <div className="container-promos" ref={containerPromosRef}> 
                     {vuelosPromocionados.length > 0 ? (
                         vuelosPromocionados.map((vuelo, index) => (
-                            <PromoCard key={index} vuelo={vuelo} />
+                            <PromoCard key={index} vuelo={vuelo} onSelect={handleSelectVuelo}
+                                    isSelected={selectedVuelo && selectedVuelo[0].id === vuelo[0].id && selectedVuelo[1] === vuelo[1]}  
+                                    />
                         ))
                     ) : (
-                        <p>No hay vuelos programados</p>
+                        <p>No hay vuelos con promoción</p>
                     )}
                 </div>
             </div>
@@ -162,6 +198,16 @@ const Noticias = () => {
                 <Alertas 
                     mensaje={success} 
                     onClose={() => setSuccess("")} 
+                />
+            )}
+            {selectedVuelo && (
+                <Alertas 
+                    mensaje={`Has seleccionado el vuelo con origen ${selectedVuelo[0].ciudadOrigen} y destino ${selectedVuelo[0].ciudadDestino}, con clase ${(selectedVuelo[1] === "ClaseEconomica" ? "Económica" : "Primera Clase")}`} 
+                    onConfirm={() => setRedirect(true)}
+                    onCancel={() => {
+                        setSelectedVuelo(null);
+                        setRedirect(false);
+                    }}
                 />
             )}
         </div>

@@ -10,10 +10,14 @@ import { deleteDataWithToken, fetchData, getDataWithToken } from '../services/Ap
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
-const PromoCard = ({ vuelo }) => {
+const PromoCard = ({ vuelo, onSelect, isSelected }) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const ciudades = AbreviacionesJSON;
     const [numTiquetes, setNumTiquetes] = useState(0);
+
+    const handleSelect = () => {
+        onSelect(vuelo); 
+    };
 
     const fetchTiempoVueloData = async () => {
         try {
@@ -40,7 +44,6 @@ const PromoCard = ({ vuelo }) => {
             ? parseInt(CiudadesIJSON.vuelos_internacionales.utc[indexDestino], 10) 
             : 0;
 
-        console.log(utcDestino);
         const [hours, minutes] = horaVuelo.split(':').map(Number);
         const fechaSalida = new Date();
         fechaSalida.setHours(hours, minutes, 0, 0);
@@ -98,7 +101,7 @@ const PromoCard = ({ vuelo }) => {
 
     return (
         <>  
-            <Grid className='square-reserva' container rowSpacing={1} columnSpacing={1}>
+            <Grid className={`square-reserva box ${isSelected ? 'selected' : ''}`} onClick={handleSelect} container rowSpacing={1} columnSpacing={1}>
                 <Grid size={{ xs: 12, md: 12 }}>
                     <div className='image-container-card' style={{
                         backgroundImage: `
