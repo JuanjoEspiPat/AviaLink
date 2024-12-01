@@ -1,9 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import "../styles/Vuelos.css"
+import "../styles/CardNews.css";
 import { Link, useNavigate } from 'react-router-dom';
 import ciudadesJSON from '../lugaresVuelosNacionales.json';
-import { fetchBuscarVuelos } from "../services/Api";
-import { suscribirseCanalNoticias } from "../services/Api";
+import { fetchBuscarVuelos, fetchData, getDataWithToken } from "../services/Api";
+import { Card } from "@mui/material";
+import CardNews from "../components/CardNews.jsx";
+import { UserContext } from "../context/UserContext";
 
 
 const Main = () => {
@@ -16,6 +19,7 @@ const Main = () => {
 
     const [isHovered, setIsHovered] = useState(false);
     const [isHoveredCorreo, setIsHoveredCorreo] = useState(false);
+    const { token } = useContext(UserContext);
 
     const [formData, setFormData] = useState({
         ciudadOrigen: "",
@@ -46,8 +50,8 @@ const Main = () => {
     const [ciudadesDestino, setCiudadesDestino] = useState([]);
     const [error, setError] = useState(null);
     const [regex, setRegex] = useState(new RegExp("[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"));
-    const [correoEnviado, setCorreoEnviado] = useState("");
     const [rangoPrecio, setRangoPrecio] = useState("");
+    const [vuelosProgramados, setVuelosProgramados] = useState([]);
 
     const navigate = useNavigate();
     const handleNavigate = (result, buscado) => {
@@ -104,6 +108,23 @@ const Main = () => {
             setCiudadesDestino(ciudadesDestinoList);
         }
     }, [formData.ciudadOrigen, ciudadesOrigen]);
+
+
+    useEffect(() => {
+        const fetchVuelos = async () => {
+            try {
+                const response = await fetchData(`/api/vuelos_programados`);
+                // Verificar si la respuesta es un objeto y convertirla a un array
+                const vuelosProgramadosArray = response && typeof response === 'object' ? Object.values(response) : [];
+                setVuelosProgramados(vuelosProgramadosArray);
+            } catch (error) {
+                console.error("Error fetching vuelos programados:", error);
+                setVuelosProgramados([]);
+            }
+        };
+    
+        fetchVuelos();
+    }, []);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -194,28 +215,17 @@ const Main = () => {
 
     const handleNews = async () => {
         try {
-            if(correoEnviado === "") {
-                setError("Por favor, ingrese un correo electrónico");
-            }else if (!regex.test(correoEnviado)) {
-                setError("Correo electrónico no válido");
-            } else {
-                const result = await suscribirseCanalNoticias(correoEnviado);
-                setError(result.detail);
-                setCorreoEnviado("");
-            }
+            const response = await getDataWithToken(`/api/suscribirse_noticias`, token);
+            setError(response.detail);
         } catch (error) {
             console.error(error);
+            setError("No estás registrado para recibir noticias");
         }
-    };
-    
-
-    const handleChangeNews = (e) => {
-        setCorreoEnviado(e.target.value);
     };
 
     return (
         <div className="section-main">
-            <div className="big-container sticky-div">
+            <div className="big-container">
                 <div className="big-container-container">
                     <label className="roboto" style={{padding:'2%'}}>Busca el viaje de tus sueños</label>
                     <div className="field-container-vuelo">
@@ -368,8 +378,54 @@ const Main = () => {
                         Compra ya
                     </button>
                 </Link>
-            
             </div> 
+            <div className="section-news">
+                <h1>Vuelos recientes</h1>
+                <div className="container-news">
+                    {vuelosProgramados && vuelosProgramados.length > 0 ? (
+                        vuelosProgramados.slice(0, 3).map((vuelo, index) => (
+                            <CardNews vuelo={vuelo} />
+                        ))
+                    ) : (
+                        <p>No hay vuelos programados</p>
+                    )}
+                </div>
+                <button className="button-news roboto-bold" onClick={() => navigate('/noticias')}>Ver más</button>
+            </div>
+            <div className="section-tips">
+                <p className="roboto-bold tittle-tips">Tips para viajar</p>
+                <div class="tips-container">
+                    <section class="tip">
+                        <h2>1. Planifica con Anticipación</h2>
+                        <p>Investiga sobre tu destino, crea un itinerario y haz reservas con anticipación para evitar sorpresas.</p>
+                    </section>
+
+                    <section class="tip">
+                        <h2>2. Empaca Inteligentemente</h2>
+                        <p>Haz una lista de lo que necesitas llevar y empaca solo lo esencial. Recuerda que puedes lavar ropa en el destino.</p>
+                    </section>
+
+                    <section class="tip">
+                        <h2>3. Mantente Seguro</h2>
+                        <p>Investiga las costumbres locales y mantén tus pertenencias seguras. Considera contratar un seguro de viaje.</p>
+                    </section>
+
+                    <section class="tip">
+                        <h2>4. Prueba la Comida Local</h2>
+                        <p>No te limites a los restaurantes turísticos; busca lugares donde coman los locales para disfrutar de la auténtica gastronomía.</p>
+                    </section>
+
+                    <section class="tip">
+                        <h2>5. Aprende Algunas Frases Clave</h2>
+                        <p>Aprender algunas frases en el idioma local puede facilitar la comunicación y mostrar respeto hacia la cultura.</p>
+                    </section>
+
+                    <section class="tip">
+                        <h2>6. Mantén una Actitud Abierta</h2>
+                        <p>Viajar es una oportunidad para aprender y crecer. Mantén una mente abierta y disfruta de nuevas experiencias.</p>
+                    </section>
+                </div>
+            </div>
             <footer className="footer">
                 <div style={{ display: 'flex', flexWrap: 'wrap' }}>
                     <div style={{ flex: '1 1 30%', textAlign: 'center', minWidth: '250px' }}>
@@ -379,15 +435,7 @@ const Main = () => {
                     </div>
                     <div className='image-susc-footer' style={{ flex: '1 1 40%', textAlign: 'center', minWidth: '300px' }}>
                         <label className="roboto-bold p-color">Suscribete a nuestro canal de noticias</label>
-                        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap' }}>
-                            <input
-                                type="email"
-                                placeholder="Correo electrónico"
-                                className="input-password"
-                                style={{ width: '60%', height: '40px', backgroundColor: 'white', marginTop: '10px', minWidth: '200px' }}
-                                value={correoEnviado}
-                                onChange={handleChangeNews}
-                            />
+                        <div style={{ display: 'flex', flexDirection:'column', alignItems: 'center', flexWrap: 'wrap' }}>
                             <button
                                 className="button-submit roboto-bold"
                                 style={{

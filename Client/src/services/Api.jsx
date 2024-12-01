@@ -250,30 +250,6 @@ export const fetchCancelarVuelo = async (id, razon) => {
     }
 }
 
-export const suscribirseCanalNoticias = async (correo_enviado) => {
-    try {
-        const response = await fetch(`${API_URL}/api/suscribirse_noticias?correo=${encodeURIComponent(correo_enviado)}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.detail || 'Error al suscribirse al canal de noticias');
-        }
-
-        const result = await response.json();
-        return result;
-
-    } catch (error) {
-        console.error("Error al suscribirse al canal de noticias", error.message || error);
-        throw error;
-    }
-};
-
-
 export const obtenerPrecioTiquete = async (id) => {
     try {
         const response = await fetch(`${API_URL}/api/precio_tiquete?id_tiquete=${id}`); 

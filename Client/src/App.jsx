@@ -38,6 +38,7 @@ import AgregarMaletas from './views/AgregarMaletas';
 import CambioSilla from './views/CambioSilla';
 import CarritoCompras from './views/CarritoCompras';
 import Historial from './views/Historial';
+import Noticias from './views/Noticias';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -214,7 +215,14 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
-          <Route path="/historial" element={token && tipoUsuario === 'Cliente'  ? <Historial /> : <Navigate to={
+        <Route path="/historial" element={token && tipoUsuario === 'Cliente'  ? <Historial /> : <Navigate to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin' 
+            : '/'
+          } />}/>
+        <Route path="/noticias" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <Noticias /> : <Navigate to={
             tipoUsuario === 'Root' 
             ? '/listado_administradores'
             : tipoUsuario === 'Administrador' 

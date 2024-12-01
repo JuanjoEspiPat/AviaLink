@@ -8,13 +8,9 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #Ver todas las maletas
-
-    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == "F4YSYR").all()
-    for tiquete in tiquetes:
-        maletas = db.query(models.Maleta).filter(models.Maleta.tiquete_id == tiquete.id).all()
-        for maleta in maletas:
-            print(maleta.id, maleta.tiquete_id, maleta.precio, maleta.tipo)
+    #Borrar todos los correos suscritos
+    db.query(models.CorreosSuscritos).delete()
+    db.commit()
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
@@ -46,7 +42,16 @@ clases_a_importar = [
     models.Asiento,
     models.Vuelo,
     models.Pasajero,
-    models.Tarjeta
+    models.Tarjeta,
+    models.Credito,
+    models.Debito,
+    models.CorreosSuscritos,
+    models.Compra,
+    models.EnCarrito,
+    models.Promociones,
+    models.Maleta,
+    models.Tiquetes,
+
 ]
 
 def importar_data():
@@ -87,8 +92,17 @@ clases_a_exportar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
+    models.Tiquetes,
     models.Pasajero,
-    models.Tarjeta
+    models.Tarjeta,
+    models.Credito,
+    models.Debito,
+    models.CorreosSuscritos,
+    models.Compra,
+    models.EnCarrito,
+    models.Promociones,
+    models.Maleta,
+
     # No incluyas Tarjeta, Credito, y Debito
 ]
 

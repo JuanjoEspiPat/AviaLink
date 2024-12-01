@@ -1103,14 +1103,28 @@ Avialink
     return {"detail": "Vuelo cancelado correctamente"}
 
 #Suscribirse al canal de noticias
-def suscribirse_canal_noticias(correo_guardar: str, db: Session):
-    correo_suscrito = _models.CorreosSuscritos(
-        correo=correo_guardar
-    )
-    db.add(correo_suscrito)
-    db.commit()
-    db.refresh(correo_suscrito)
-    return {"detail": "Genial, ahora recibirá todas las noticias"}
+def suscribirse_canal_noticias(usuario: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario.nombreUsuario)
+    registrado = db.query(_models.CorreosSuscritos).filter(_models.CorreosSuscritos.correo == usuario_db.correoElectronico).first()
+    if registrado:
+        return {"detail":"Ya está suscrito al canal de noticias"}
+    else:
+        correo_suscrito = _models.CorreosSuscritos(
+            correo=usuario_db.correoElectronico
+        )
+        db.add(correo_suscrito)
+        db.commit()
+        db.refresh(correo_suscrito)
+        return {"detail": "Genial, ahora recibirá todas las noticias"}
+
+# Verificar suscripción al canal de noticias
+def verificar_suscripcion(usuario: _schemas.UsuarioLogin, db: Session):
+    usuario_db = get_usuario_by_nombre_usuario(db, usuario.nombreUsuario)
+    registrado = db.query(_models.CorreosSuscritos).filter(_models.CorreosSuscritos.correo == usuario_db.correoElectronico).first()
+    if registrado:
+        return {"detail":"Estás suscrito al canal de noticias"}
+    else:
+        return {"detail":"No estás suscrito al canal de noticias"}
 
 # Agregar tarjeta
 def agregar_tarjeta(datos: _schemas.AgregarTarjeta, usuario_actual: _schemas.UsuarioLogin, db: Session):
@@ -2277,3 +2291,136 @@ def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.Usuari
         return False
     else:
         return True
+    
+# Obtener vuelos programados
+def vuelos_programados(db: Session = Depends(get_db)):
+    vuelos = db.query(_models.Vuelo).filter(_models.Vuelo.estado == "Programado").all()
+    return vuelos
+
+# Crear promociones
+def crear_promocion(datos: _schemas.CrearPromocion,
+                    usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                    db: Session = Depends(get_db)):
+    administrador = db.query(_models.Administrador).filter(_models.Administrador.idUsuario == usuario_actual.idUsuario).first()
+
+    if not administrador:
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
+    
+    if datos.precioClaseEconomica < 0 or datos.precioPrimeraClase < 0:
+        raise HTTPException(status_code=400, detail="Los precios deben ser mayores a 0")
+    
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
+    if not vuelo:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    promociones = db.query(_models.Promociones).filter(_models.Promociones.id_vuelo == datos.idVuelo).all()
+    if promociones:
+        for promocion in promociones:
+            if datos.precioClaseEconomica != 0 and datos.precioPrimeraClase != 0:
+                if promocion.clase == "ClaseEconomica":
+                    existe = False
+                    for promocion_verificar in promociones:
+                        if promocion_verificar.id_vuelo == datos.idVuelo and promocion_verificar.clase == "PrimeraClase":
+                            existe = True
+                            break
+
+                    if not existe:
+                        promocion = _models.Promociones(
+                            id_vuelo = datos.idVuelo,
+                            clase = "PrimeraClase",
+                        )
+                        db.add(promocion)
+                else:
+                    existe = False
+                    for promocion_verificar in promociones:
+                        if promocion_verificar.id_vuelo == datos.idVuelo and promocion_verificar.clase == "ClaseEconomica":
+                            existe = True
+                            break
+
+                    if not existe:
+                        promocion = _models.Promociones(
+                            id_vuelo = datos.idVuelo,
+                            clase = "ClaseEconomica",
+                        )
+                        db.add(promocion)
+                vuelo.costoClaseEconomica = datos.precioClaseEconomica
+                vuelo.costoPrimeraClase = datos.precioPrimeraClase
+                db.commit()
+            if datos.precioClaseEconomica != 0:
+                promocion.clase = "ClaseEconomica"
+                vuelo.costoClaseEconomica = datos.precioClaseEconomica
+                db.commit()
+            if datos.precioPrimeraClase != 0:
+                promocion.clase = "PrimeraClase"
+                vuelo.costoPrimeraClase = datos.precioPrimeraClase
+                db.commit()
+    else:
+        if datos.precioClaseEconomica != 0 and datos.precioPrimeraClase != 0:
+            promocion1 = _models.Promociones(
+                id_vuelo = datos.idVuelo,
+                clase = "ClaseEconomica",
+            )
+            db.add(promocion1)
+
+            promocion2 = _models.Promociones(
+                id_vuelo = datos.idVuelo,
+                clase = "PrimeraClase",
+            )
+            db.add(promocion2)
+
+            vuelo.costoClaseEconomica = datos.precioClaseEconomica
+            vuelo.costoPrimeraClase = datos.precioPrimeraClase
+            db.commit()
+        if datos.precioClaseEconomica != 0:
+            vuelo.costoClaseEconomica = datos.precioClaseEconomica
+
+            promocion = _models.Promociones(
+                id_vuelo = datos.idVuelo,
+                clase = "ClaseEconomica",
+            )
+
+            db.add(promocion)
+            db.commit()
+
+        if datos.precioPrimeraClase != 0:
+            vuelo.costoPrimeraClase = datos.precioPrimeraClase
+
+            promocion = _models.Promociones(
+                id_vuelo = datos.idVuelo,
+                clase = "PrimeraClase",
+            )
+
+            db.add(promocion)
+            db.commit()
+
+    return {"detail": "Promoción creada correctamente"}
+
+# Obtener el número de asientos de un vuelo dentro de una promoción
+def tiquetes_promocion(idVuelo: str, clase: str, db: Session = Depends(get_db)):
+    promociones = db.query(_models.Promociones).filter(_models.Promociones.id_vuelo == idVuelo, _models.Promociones.clase == clase).all()
+    
+    promociones_vuelo = []
+    for promocion in promociones:
+        if promocion.id_vuelo == idVuelo and promocion.clase == clase:
+            promociones_vuelo.append(promocion)
+
+    if not promociones_vuelo:
+        return HTTPException(status_code=404, detail="No hay promociones para este vuelo")
+
+    asientos_disponibles = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == idVuelo, _models.Asiento.clase == clase, _models.Asiento.estado == "Disponible").count()
+    return asientos_disponibles
+
+# Obtener vuelos promocionados
+def vuelos_promocionados(db: Session = Depends(get_db)):
+    promociones = db.query(_models.Promociones).all()
+    
+    if not promociones:
+        return HTTPException(status_code=404, detail="No hay vuelos promocionados")
+    
+    vuelos_promocionados = []
+    for promocion in promociones:
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == promocion.id_vuelo, _models.Vuelo.estado == "Programado").first()
+        if vuelo:
+            vuelos_promocionados.append((vuelo, promocion.clase))
+
+    return vuelos_promocionados

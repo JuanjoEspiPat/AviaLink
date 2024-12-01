@@ -1,0 +1,5 @@
+id,numeroAsiento,clase,precio,fecha,estado,vuelo_id,asiento_id,usuario_id,pasajero_id,fecha_creacion,tarjeta_id
+1,B2,PrimeraClase,240000.0,2025-03-04,Comprado,RH9QLR,RH9QLR-B2,2,1,2024-11-23 20:31:05.695950,
+2,B4,PrimeraClase,180000.0,2025-03-04,Comprado,RH9QLR,RH9QLR-B4,2,2,2024-11-23 20:31:05.707784,
+3,E21,ClaseEconomica,140000.0,2024-11-23,Comprado,F4YSYR,F4YSYR-E21,2,3,2024-11-24 04:45:49.015126,
+4,D12,ClaseEconomica,140000.0,2024-11-23,Comprado,F4YSYR,F4YSYR-D12,2,4,2024-11-24 04:45:49.015126,

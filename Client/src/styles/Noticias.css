@@ -1,0 +1,112 @@
+.noticias{
+    display: flex;
+    flex-direction: row;
+}
+
+.promos{
+    width: 48%;
+    margin-left: 2%;   
+}
+
+.titulo1{
+    color: var(--color4);
+    text-align: center;
+}
+
+.lista-vuelos{
+    width: 45%;
+    margin-left: 2%;
+}
+
+.boton-foro{
+    width: 40%;
+    border: none;
+    margin-top: 20px;
+    border-radius: 10px;
+    padding: 10px 20px;
+    background-color: var(--color4);
+    cursor:'pointer';
+    color: var(--blanco);
+    font-size: 30px;
+}
+
+.boton-susb{
+    width: 40%;
+    border: none;
+    margin-top: 20px;
+    border-radius: 10px;
+    padding: 10px 20px;
+    background-color: var(--color1);
+    cursor:'pointer';
+    color: var(--blanco);
+    font-size: 16px;
+}
+
+.boton-susb:hover{
+    background-color: var(--color2);
+    color: var(--blanco);
+    transition: background-color 0.35s; 
+    cursor: pointer;
+}
+
+.link-foro{
+    text-decoration: none;
+    color: var(--blanco);
+}
+
+.link-foro p{
+    margin: 0;
+}
+
+.boton-foro:hover{
+    background-color: var(--color6);
+    color: var(--blanco);
+    transition: background-color 0.35s; 
+    cursor: pointer;
+}
+
+.botones{
+    display: flex;
+    flex-direction: row;
+    gap: 20%;
+}
+
+.boton-susb.bloqueado {
+    background-color: var(--color2); /* Color gris para indicar que está deshabilitado */
+    color: var(--color1); /* Texto gris */
+    cursor: not-allowed; /* Cursor para indicar que no es interactivo */
+    pointer-events: none; /* Desactiva los eventos de clic */
+}
+
+.container-promos {
+    display: flex;
+    flex-direction: column; /* Coloca las promociones en columna */
+    overflow-y: auto; /* Permite el desplazamiento vertical */
+}
+
+.container-promos > * {
+    margin-bottom: 0px; /* Espaciado entre cada PromoCard */
+}
+
+.container-promos::-webkit-scrollbar {
+    width: 15px; /* Ancho de la barra de desplazamiento */
+}
+
+.container-promos::-webkit-scrollbar-thumb {
+    background-color: var(--color1); /* Color del pulgar de la barra de desplazamiento */
+    border-radius: 10px; 
+}
+
+.container-promos::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color2); /* Color del pulgar al pasar el mouse */
+}
+
+@media (max-width: 922px){
+    .noticias{
+        flex-direction: column;
+    }
+
+    .lista-vuelos, .promos{
+        width: 95%;
+    }
+}

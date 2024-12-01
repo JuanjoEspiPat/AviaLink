@@ -155,6 +155,13 @@ class CorreosSuscritos(_database.Base):
     id_suscrito = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     correo = _sql.Column(_sql.String)
 
+# Clase para guardar los id vuelo de las promociones
+class Promociones(_database.Base):
+    __tablename__ = "Promociones"
+    id_promocion = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    id_vuelo = _sql.Column(_sql.String)
+    clase = _sql.Column(_sql.String)
+
 class Pasajero(_database.Base):
     __tablename__ = "Pasajero"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)

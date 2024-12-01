@@ -1,0 +1,233 @@
+.image-wrapper {
+    position: relative; 
+    width: 100%; 
+    overflow: hidden;
+    border-radius: 0.625rem; 
+}
+
+.card-img {
+    width: 100%;
+    height: auto;
+    margin-left: 0;
+    border-radius: 0.625rem; 
+    transition: transform 0.3s ease;
+}
+
+.card-img:hover {
+    transform: scale(1.1); 
+}
+
+.image-container-news {
+    position: absolute; 
+    height: 5.625rem; 
+    bottom: 0; 
+    left: 0; 
+    right: 0; 
+    align-items: center; 
+    border-radius: 0px 0px 0.625rem 0.625rem; 
+    background-color: rgba(255, 255, 255, 0.5); 
+}
+
+.card-info {
+    width: 90%;
+    height: 3.75rem; 
+    margin: 0 auto;
+    background-color: var(--blanco);  
+    border-radius: 0.625rem; 
+}
+
+.card-info-text1 {
+    font-size: 1.25rem; 
+    margin-top: 0.9375rem; 
+    padding-left: 0.625rem; 
+    padding-top: 0.3125rem; 
+    margin-bottom: 0;
+    color: var(--color5); 
+}
+
+.card-info-text2 {
+    margin-top: 0.3125rem; 
+    margin-left: 0.625rem; 
+    font-size: 0.75rem; 
+    color: var(--color5); 
+}
+
+.card-info-text {
+    display: flex;
+    flex-direction: row;
+}
+
+.card-info-text3 {
+    margin-top: 0.2875rem; 
+    margin-left: 7.3125rem; 
+    font-size: 0.875rem; 
+    color: var(--color5); 
+}
+
+.card-info-text4 {
+    margin-top: 0rem;
+    margin-left: 0.425rem; 
+    margin-right: 25.25%;
+    font-size: 1.25rem; 
+    color: var(--color5); 
+}
+
+
+@media screen and (max-width: 922px) {
+    .image-container-news {
+        position: absolute; 
+        height: 10.625rem; 
+        bottom: 0; 
+        left: 0; 
+        right: 0; 
+        align-items: center; 
+        border-radius: 0px 0px 0.625rem 0.625rem; 
+        background-color: rgba(255, 255, 255, 0.5); 
+    }
+
+    .card-info {
+        width: 90%;
+        height: 6.75rem; 
+        margin-top: 30px;
+        background-color: var(--blanco);  
+        border-radius: 0.625rem; 
+    }
+
+    .card-info-text1 {
+        font-size: 2.25rem; 
+        margin-top: 0.9375rem; 
+        padding-left: 0.625rem; 
+        padding-top: 0.3125rem; 
+        margin-bottom: 0;
+        color: var(--color5); 
+    }
+    
+    .card-info-text2 {
+        margin-top: 0.3125rem; 
+        margin-left: 0.625rem; 
+        font-size: 1.75rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text3 {
+        margin-top: 0.2875rem; 
+        margin-left: 7.3125rem; 
+        font-size: 1.875rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text4 {
+        margin-top: 0rem;
+        margin-left: 0.425rem; 
+        margin-right: 25.25%;
+        font-size: 2.25rem; 
+        color: var(--color5); 
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .card-info-text1 {
+        font-size: 2rem; 
+        margin-top: 2rem; 
+        padding-left: 0.625rem; 
+        padding-top: 0.3125rem; 
+        margin-bottom: 0;
+        color: var(--color5); 
+    }
+    
+    .card-info-text2 {
+        margin-top: 0.3125rem; 
+        margin-left: 0.625rem; 
+        font-size: 1.5rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text3 {
+        margin-top: 0.2875rem; 
+        margin-left: 7.3125rem; 
+        font-size: 1.675rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text4 {
+        margin-top: 0rem;
+        margin-left: 0.425rem; 
+        margin-right: 25.25%;
+        font-size: 1.6rem; 
+        color: var(--color5); 
+    }
+}
+
+@media screen and (max-width: 522px) {
+    .card-info-text1 {
+        font-size: 2rem; 
+        margin-top: 2rem; 
+        padding-left: 0.625rem; 
+        padding-top: 0.3125rem; 
+        margin-bottom: 0;
+        color: var(--color5); 
+    }
+    
+    .card-info-text2 {
+        margin-top: 0.3125rem; 
+        margin-left: 0.625rem; 
+        font-size: 1.2rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text3 {
+        margin-top: 0.2875rem; 
+        margin-left: 7.3125rem; 
+        font-size: 1.475rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text4 {
+        margin-top: 0rem;
+        margin-left: 0.425rem; 
+        margin-right: 25.25%;
+        font-size: 1.6rem; 
+        color: var(--color5); 
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .card-info {
+        width: 90%;
+        height: 6.75rem; 
+        margin-top: 30px;
+        background-color: var(--blanco);  
+        border-radius: 0.625rem; 
+    }
+
+    .card-info-text1 {
+        font-size: 2rem; 
+        margin-top: 2rem; 
+        padding-left: 0.625rem; 
+        padding-top: 0.3125rem; 
+        margin-bottom: 0;
+        color: var(--color5); 
+    }
+    
+    .card-info-text2 {
+        margin-top: 0.3125rem; 
+        margin-left: 0.625rem; 
+        font-size: 1rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text3 {
+        margin-top: 0.2875rem; 
+        margin-left: 2.3125rem; 
+        font-size: 1.375rem; 
+        color: var(--color5); 
+    }
+    
+    .card-info-text4 {
+        margin-top: 0rem;
+        margin-left: 0.425rem; 
+        margin-right: 25.25%;
+        font-size: 1.7rem; 
+        color: var(--color5); 
+    }
+}

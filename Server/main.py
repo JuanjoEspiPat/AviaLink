@@ -472,13 +472,14 @@ def agregar_tarjeta(datos: _schemas.AgregarTarjeta,
     return _services.agregar_tarjeta(datos, usuario_actual, db)
 
 # Ruta para suscribirse al canal de noticias
-@app.post("/api/suscribirse_noticias")
-def suscribirse_canal_noticias(correo: str, db: Session = Depends(_services.get_db)):
-    registrado = db.query(_models.CorreosSuscritos).filter(_models.CorreosSuscritos.correo == correo).first()
-    if registrado:
-        return {"detail":"Ya está suscrito al canal de noticias"}
-    else:
-        return _services.suscribirse_canal_noticias(correo, db)
+@app.get("/api/suscribirse_noticias")
+def suscribirse_canal_noticias(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.suscribirse_canal_noticias(usuario, db)
+
+# Ruta para verificar si un usuario está suscrito al canal de noticias
+@app.get("/api/verificar_suscripcion")
+def verificar_suscripcion(usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.verificar_suscripcion(usuario, db)
     
 # Ruta para eliminar tarjetas
 @app.delete("/api/eliminar_tarjeta")
@@ -706,6 +707,28 @@ def verificar_maletas(id_vuelo: str, clase: str, usuario_actual: _schemas.Usuari
 @app.get("/api/pasajeros_vuelo")
 def pasajeros_vuelo(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
     return _services.pasajeros_vuelo(id_vuelo, clase, usuario_actual, db)
+
+# Ruta para obtener los vuelos programados
+@app.get("/api/vuelos_programados")
+def vuelos_programados(db: Session = Depends(_services.get_db)):
+    return _services.vuelos_programados(db)
+
+# Ruta para que un administrador cree una promoción
+@app.post("/api/crear_promocion")
+def crear_promocion(datos: _schemas.CrearPromocion,
+                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+                    db: Session = Depends(_services.get_db)):
+    return _services.crear_promocion(datos, usuario_actual, db)
+
+# Ruta para obtener los tiquetes disponibles de un vuelo de una promoción
+@app.get("/api/tiquetes_promocion")
+def tiquetes_promocion(idVuelo: str, clase: str, db: Session = Depends(_services.get_db)):
+    return _services.tiquetes_promocion(idVuelo, clase, db)
+
+#Ruta para obtener todos los vuelos que hayan sido promocionados
+@app.get("/api/vuelos_promocionados")
+def vuelos_promocionados(db: Session = Depends(_services.get_db)):
+    return _services.vuelos_promocionados(db)
 
 # Ruta principal
 @app.get("/api")

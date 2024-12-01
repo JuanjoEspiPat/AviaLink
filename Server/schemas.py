@@ -253,3 +253,8 @@ class PasarACarrito(BaseModel):
     idVuelo: str
     clase: str
 
+#Esquema para crear una promoción
+class CrearPromocion(BaseModel):
+    idVuelo: str
+    precioClaseEconomica: Optional[int] = None 
+    precioPrimeraClase: Optional[int] = None
