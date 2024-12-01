@@ -1422,7 +1422,7 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
             vuelos_procesados.add(vuelo.id)  # Agregar el vuelo al conjunto de vuelos procesados
             
             # Obtener los pasajeros para este vuelo
-            pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario).all()
+            pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario, _models.Pasajero.tiquete_id == reserva.id).all()
             
             reservas_info.append({
                 "id_reserva": reserva.id,
@@ -1922,7 +1922,7 @@ def verificar_informacion_completa(id_vuelo: str,
     ).count()
 
     # Verifica si el total de tiquetes no excede el máximo permitido
-    if total_tiquetes_vuelo >= 5:
+    if total_tiquetes_vuelo > 5: 
         raise HTTPException(status_code=400, detail="El número máximo de pasajeros para este vuelo ya ha sido alcanzado.")
     
     return completa_info

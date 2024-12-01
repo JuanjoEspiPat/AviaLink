@@ -9,7 +9,7 @@ try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
     #Todos los tiquetes comprados
-    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.estado.in_(["Comprado", "Reservado"])).all()
+    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == "K878DI").all()
     for tiquete in tiquetes:
         print(f"ID: {tiquete.id}, ID Vuelo: {tiquete.vuelo_id}, ID Pasajero: {tiquete.pasajero_id}, Usuario: {tiquete.usuario_id}, Estado: {tiquete.estado}")
 
@@ -17,9 +17,11 @@ try:
     for pasajero in pasajeros:
         print(f"ID: {pasajero.id}, Nombre: {pasajero.nombre}, Apellido: {pasajero.apellido}, Cedula: {pasajero.numeroDocumento}, Telefono: {pasajero.telefono}, Correo: {pasajero.correoElectronico}")
     
-    asientos_ocupados = db.query(models.Asiento).filter(models.Asiento.estado != "Disponible").all()
+    asientos_ocupados = db.query(models.Asiento).filter(models.Asiento.estado != "Disponible", models.Asiento.vuelo_id == "K878DI").all()
     for asiento in asientos_ocupados:
         print(f"ID: {asiento.id}, Estado: {asiento.estado}, Vuelo: {asiento.vuelo_id}")
+
+    
 
 
     # Eliminar todos los tiquetes
