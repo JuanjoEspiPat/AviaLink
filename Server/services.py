@@ -584,10 +584,6 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
 
     if vuelo is None:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
-    #Si el vuelo tiene algún asiento reservado o comprado, no se puede editar
-    consulta_asientos_ocupados = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == vuelo.id, _models.Asiento.estado != "Disponible").count()
-    if consulta_asientos_ocupados > 0:
-        raise HTTPException(status_code=400, detail="No se puede editar un vuelo que tenga asientos reservados o comprados")
     if vuelo.estado != "Programado":
         raise HTTPException(status_code=400, detail="No se puede editar un vuelo que no esté programado")
     if (vuelo.fecha == datos.fecha and 
@@ -629,14 +625,6 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         vuelo.costoClaseEconomica = datos.costoClaseEconomica
         vuelo.costoPrimeraClase = datos.costoPrimeraClase
         vuelo.tiempoVuelo = datos.tiempoVuelo
-
-        data = {
-                "idVuelo": vuelo.id,
-                "precioClaseEconomica": datos.costoClaseEconomica,
-                "precioPrimeraClase": datos.costoPrimeraClase
-                }
-
-        crear_promocion(data, db)
 
         db.commit()
         db.refresh(vuelo)
@@ -2323,84 +2311,29 @@ def crear_promocion(datos, db):
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
     
     promociones = db.query(_models.Promociones).filter(_models.Promociones.id_vuelo == datos["idVuelo"]).all()
-    if promociones:
-        for promocion in promociones:
-            if datos["precioClaseEconomica"] != 0 and datos["precioPrimeraClase"] != 0:
-                if promocion.clase == "ClaseEconomica":
-                    existe = False
-                    for promocion_verificar in promociones:
-                        if promocion_verificar.id_vuelo == datos["idVuelo"] and promocion_verificar.clase == "PrimeraClase":
-                            existe = True
-                            break
+    clases_existentes = {promocion.clase for promocion in promociones}
 
-                    if not existe:
-                        promocion = _models.Promociones(
-                            id_vuelo = datos["idVuelo"],
-                            clase = "PrimeraClase",
-                        )
-                        db.add(promocion)
-                else:
-                    existe = False
-                    for promocion_verificar in promociones:
-                        if promocion_verificar.id_vuelo == datos["idVuelo"] and promocion_verificar.clase == "ClaseEconomica":
-                            existe = True
-                            break
+    # Solo agregar nuevas promociones si no existen
+    if datos['precioClaseEconomica'] != 0 and "ClaseEconomica" not in clases_existentes:
+        nueva_promocion = _models.Promociones(
+            id_vuelo=datos['idVuelo'],
+            clase="ClaseEconomica",
+        )
+        db.add(nueva_promocion)
 
-                    if not existe:
-                        promocion = _models.Promociones(
-                            id_vuelo = datos["idVuelo"],
-                            clase = "ClaseEconomica",
-                        )
-                        db.add(promocion)
-                vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
-                vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
-                db.commit()
-            if datos["precioClaseEconomica"] != 0:
-                promocion.clase = "ClaseEconomica"
-                vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
-                db.commit()
-            if datos["precioPrimeraClase"] != 0:
-                promocion.clase = "PrimeraClase"
-                vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
-                db.commit()
-    else:
-        if datos["precioClaseEconomica"] != 0 and datos["precioPrimeraClase"] != 0:
-            promocion1 = _models.Promociones(
-                id_vuelo = datos["idVuelo"],
-                clase = "ClaseEconomica",
-            )
-            db.add(promocion1)
+    if datos['precioPrimeraClase'] != 0 and "PrimeraClase" not in clases_existentes:
+        nueva_promocion = _models.Promociones(
+            id_vuelo=datos['idVuelo'],
+            clase="PrimeraClase",
+        )
+        db.add(nueva_promocion)
 
-            promocion2 = _models.Promociones(
-                id_vuelo = datos["idVuelo"],
-                clase = "PrimeraClase",
-            )
-            db.add(promocion2)
-
-            vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
-            vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
-            db.commit()
-        if datos["precioClaseEconomica"] != 0:
-            vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
-
-            promocion = _models.Promociones(
-                id_vuelo = datos["idVuelo"],
-                clase = "ClaseEconomica",
-            )
-
-            db.add(promocion)
-            db.commit()
-
-        if datos["precioPrimeraClase"] != 0:
-            vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
-
-            promocion = _models.Promociones(
-                id_vuelo = datos["idVuelo"],
-                clase = "PrimeraClase",
-            )
-
-            db.add(promocion)
-            db.commit()
+    # Actualizar los precios del vuelo
+    vuelo.costoClaseEconomica = datos['precioClaseEconomica']
+    vuelo.costoPrimeraClase = datos['precioPrimeraClase']
+    
+    # Guardar cambios en la base de datos
+    db.commit()
 
     return {"detail": "Promoción creada correctamente"}
 
