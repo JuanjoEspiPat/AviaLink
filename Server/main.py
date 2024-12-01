@@ -713,13 +713,6 @@ def pasajeros_vuelo(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioL
 def vuelos_programados(db: Session = Depends(_services.get_db)):
     return _services.vuelos_programados(db)
 
-# Ruta para que un administrador cree una promoción
-@app.post("/api/crear_promocion")
-def crear_promocion(datos: _schemas.CrearPromocion,
-                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-                    db: Session = Depends(_services.get_db)):
-    return _services.crear_promocion(datos, usuario_actual, db)
-
 # Ruta para obtener los tiquetes disponibles de un vuelo de una promoción
 @app.get("/api/tiquetes_promocion")
 def tiquetes_promocion(idVuelo: str, clase: str, db: Session = Depends(_services.get_db)):

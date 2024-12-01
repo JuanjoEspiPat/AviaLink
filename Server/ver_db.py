@@ -8,9 +8,10 @@ db = SessionLocal()
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
-    #Borrar todos los correos suscritos
-    db.query(models.CorreosSuscritos).delete()
-    db.commit()
+    #Ver promociones
+    promos = db.query(models.Promociones).all()
+    for promo in promos:
+        print(promo.id_vuelo, promo.clase)
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()

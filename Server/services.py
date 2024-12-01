@@ -609,6 +609,14 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         vuelo.costoPrimeraClase = datos.costoPrimeraClase
         vuelo.tiempoVuelo = datos.tiempoVuelo
 
+        data = {
+                "idVuelo": vuelo.id,
+                "precioClaseEconomica": datos.costoClaseEconomica,
+                "precioPrimeraClase": datos.costoPrimeraClase
+                }
+        
+        crear_promocion(data, db)
+
         db.commit()
         db.refresh(vuelo)
 
@@ -621,6 +629,14 @@ def editar_vuelo(datos: _schemas.EditarVuelo, db: Session):
         vuelo.costoClaseEconomica = datos.costoClaseEconomica
         vuelo.costoPrimeraClase = datos.costoPrimeraClase
         vuelo.tiempoVuelo = datos.tiempoVuelo
+
+        data = {
+                "idVuelo": vuelo.id,
+                "precioClaseEconomica": datos.costoClaseEconomica,
+                "precioPrimeraClase": datos.costoPrimeraClase
+                }
+
+        crear_promocion(data, db)
 
         db.commit()
         db.refresh(vuelo)
@@ -2298,95 +2314,88 @@ def vuelos_programados(db: Session = Depends(get_db)):
     return vuelos
 
 # Crear promociones
-def crear_promocion(datos: _schemas.CrearPromocion,
-                    usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
-                    db: Session = Depends(get_db)):
-    administrador = db.query(_models.Administrador).filter(_models.Administrador.idUsuario == usuario_actual.idUsuario).first()
-
-    if not administrador:
-        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
-    
-    if datos.precioClaseEconomica < 0 or datos.precioPrimeraClase < 0:
+def crear_promocion(datos, db):
+    if datos["precioClaseEconomica"] < 0 or datos["precioPrimeraClase"] < 0:
         raise HTTPException(status_code=400, detail="Los precios deben ser mayores a 0")
     
-    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos["idVuelo"]).first()
     if not vuelo:
         raise HTTPException(status_code=404, detail="Vuelo no encontrado")
     
-    promociones = db.query(_models.Promociones).filter(_models.Promociones.id_vuelo == datos.idVuelo).all()
+    promociones = db.query(_models.Promociones).filter(_models.Promociones.id_vuelo == datos["idVuelo"]).all()
     if promociones:
         for promocion in promociones:
-            if datos.precioClaseEconomica != 0 and datos.precioPrimeraClase != 0:
+            if datos["precioClaseEconomica"] != 0 and datos["precioPrimeraClase"] != 0:
                 if promocion.clase == "ClaseEconomica":
                     existe = False
                     for promocion_verificar in promociones:
-                        if promocion_verificar.id_vuelo == datos.idVuelo and promocion_verificar.clase == "PrimeraClase":
+                        if promocion_verificar.id_vuelo == datos["idVuelo"] and promocion_verificar.clase == "PrimeraClase":
                             existe = True
                             break
 
                     if not existe:
                         promocion = _models.Promociones(
-                            id_vuelo = datos.idVuelo,
+                            id_vuelo = datos["idVuelo"],
                             clase = "PrimeraClase",
                         )
                         db.add(promocion)
                 else:
                     existe = False
                     for promocion_verificar in promociones:
-                        if promocion_verificar.id_vuelo == datos.idVuelo and promocion_verificar.clase == "ClaseEconomica":
+                        if promocion_verificar.id_vuelo == datos["idVuelo"] and promocion_verificar.clase == "ClaseEconomica":
                             existe = True
                             break
 
                     if not existe:
                         promocion = _models.Promociones(
-                            id_vuelo = datos.idVuelo,
+                            id_vuelo = datos["idVuelo"],
                             clase = "ClaseEconomica",
                         )
                         db.add(promocion)
-                vuelo.costoClaseEconomica = datos.precioClaseEconomica
-                vuelo.costoPrimeraClase = datos.precioPrimeraClase
+                vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
+                vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
                 db.commit()
-            if datos.precioClaseEconomica != 0:
+            if datos["precioClaseEconomica"] != 0:
                 promocion.clase = "ClaseEconomica"
-                vuelo.costoClaseEconomica = datos.precioClaseEconomica
+                vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
                 db.commit()
-            if datos.precioPrimeraClase != 0:
+            if datos["precioPrimeraClase"] != 0:
                 promocion.clase = "PrimeraClase"
-                vuelo.costoPrimeraClase = datos.precioPrimeraClase
+                vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
                 db.commit()
     else:
-        if datos.precioClaseEconomica != 0 and datos.precioPrimeraClase != 0:
+        if datos["precioClaseEconomica"] != 0 and datos["precioPrimeraClase"] != 0:
             promocion1 = _models.Promociones(
-                id_vuelo = datos.idVuelo,
+                id_vuelo = datos["idVuelo"],
                 clase = "ClaseEconomica",
             )
             db.add(promocion1)
 
             promocion2 = _models.Promociones(
-                id_vuelo = datos.idVuelo,
+                id_vuelo = datos["idVuelo"],
                 clase = "PrimeraClase",
             )
             db.add(promocion2)
 
-            vuelo.costoClaseEconomica = datos.precioClaseEconomica
-            vuelo.costoPrimeraClase = datos.precioPrimeraClase
+            vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
+            vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
             db.commit()
-        if datos.precioClaseEconomica != 0:
-            vuelo.costoClaseEconomica = datos.precioClaseEconomica
+        if datos["precioClaseEconomica"] != 0:
+            vuelo.costoClaseEconomica = datos["precioClaseEconomica"]
 
             promocion = _models.Promociones(
-                id_vuelo = datos.idVuelo,
+                id_vuelo = datos["idVuelo"],
                 clase = "ClaseEconomica",
             )
 
             db.add(promocion)
             db.commit()
 
-        if datos.precioPrimeraClase != 0:
-            vuelo.costoPrimeraClase = datos.precioPrimeraClase
+        if datos["precioPrimeraClase"] != 0:
+            vuelo.costoPrimeraClase = datos["precioPrimeraClase"]
 
             promocion = _models.Promociones(
-                id_vuelo = datos.idVuelo,
+                id_vuelo = datos["idVuelo"],
                 clase = "PrimeraClase",
             )
 
