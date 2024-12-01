@@ -53,14 +53,16 @@ const VueloCardCompra = ({ vuelo, clase, cantidad, precioTotal, total, onElimina
     };
 
     const agregarMaletas = () => {
-        //Filtar los tiquetes que corresponden al vuelo y clase
-        const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === clase);
-        navigate('/agregar_maletas', {
-            state: {
-                tiquetes: tiquetesFiltrados,
-                precioTotal: precioTotal, 
-            }
-        });
+        if (informacionCompeta == true) {
+            //Filtar los tiquetes que corresponden al vuelo y clase
+            const tiquetesFiltrados = tiquetes.filter(tiquete => tiquete.vuelo_id === vuelo.id && tiquete.clase === clase);
+            navigate('/agregar_maletas', {
+                state: {
+                    tiquetes: tiquetesFiltrados,
+                    precioTotal: precioTotal, 
+                }
+            });
+        }
     };
 
     const completarInformacion = () => {
