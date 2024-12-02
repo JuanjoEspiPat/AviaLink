@@ -1750,6 +1750,12 @@ def comprar_todo_carrito(id_tarjeta: int, usuario: _schemas.UsuarioLogin, db: Se
     for tiquete in tiquetes:
         tiquete.estado = "Comprado"
 
+        compra = _models.Compra(
+            tiquete_id=tiquete.id,
+            tarjeta_id=id_tarjeta
+        )
+        db.add(compra)
+
         asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
         if asiento:
             asiento.estado = "Comprado"
@@ -1859,9 +1865,23 @@ def enviar_correo_imagenes(destinatario: str, subject: str, cuerpo_mensaje: str,
 
 def historial_compras(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
                       db: Session = Depends(get_db)):
-    tiquetes_comprados = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
-                                                            _models.Tiquetes.estado == "Comprado").all()
-    return tiquetes_comprados
+    tiquetes_comprados_realizados = db.query(_models.Tiquetes).\
+    join(_models.Vuelo, _models.Tiquetes.vuelo_id == _models.Vuelo.id).\
+    filter(
+        _models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+        _models.Tiquetes.estado == "Comprado",
+        _models.Vuelo.estado == "Realizado"  # Filtramos por el estado del vuelo
+    ).all()
+
+    tiquetes_comprados_por_realizar = db.query(_models.Tiquetes).\
+    join(_models.Vuelo, _models.Tiquetes.vuelo_id == _models.Vuelo.id).\
+    filter(
+        _models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+        _models.Tiquetes.estado == "Comprado",
+        _models.Vuelo.estado == "Programado"  # Filtramos por el estado del vuelo
+    ).all()
+
+    return tiquetes_comprados_realizados, tiquetes_comprados_por_realizar
 
 
 def vuelos_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual),
@@ -2391,3 +2411,46 @@ def vuelos_promocionados(db: Session = Depends(get_db)):
             vuelos_promocionados.append((vuelo, promocion.clase))
 
     return vuelos_promocionados
+
+# Cancelar una compra y devolver el dinero al medio de pago
+def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario,
+                                                 _models.Tiquetes.vuelo_id == id_vuelo,
+                                                 _models.Tiquetes.clase == clase,
+                                                 _models.Tiquetes.estado == "Comprado").all()
+    
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="No hay tiquetes comprados para este vuelo")
+    
+    tarjetas = []
+    for tiquete in tiquetes:
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+        if asiento:
+            asiento.estado = "Disponible"
+            asiento.cliente_id = None
+
+        tiquete.asiento_id = None
+        tiquete.numeroAsiento = None
+        tiquete.pasajero_id = None
+
+        maletas = db.query(_models.Maleta).filter(_models.Maleta.tiquete_id == tiquete.id).all()
+        for maleta in maletas:
+            db.delete(maleta)
+
+        #Devolver el dinero al medio de pago
+        compra = db.query(_models.Compra).filter(_models.Compra.tiquete_id == tiquete.id).first()
+        tarjeta = db.query(_models.Tarjeta).filter(_models.Tarjeta.id == compra.tarjeta_id).first()
+        tarjetas.append((tarjeta, tiquete.precio))
+
+        db.delete(compra)
+        db.delete(tiquete)
+
+    for tarjeta, precio in tarjetas:
+        #Verificar si la tarjeta es credito o debito
+        if tarjeta.tipoTarjeta == "Credito":
+            tarjeta.cupo += precio
+        else:
+            tarjeta.saldo += precio
+
+    db.commit()
+    return {"detail": "El dinero ha sido devuelto al medio de pago"}

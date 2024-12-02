@@ -3,13 +3,14 @@ import Grid from '@mui/material/Grid2';
 import AbreviacionesJSON from '../AbreviacionesCiudades.json';
 import ResponsiveFlightRoute from './ResponsiveFlightRoute';
 import '../styles/VueloCardReservas.css';
+import '../styles/VueloCardHistorial.css';
 import CiudadesIJSON from '../lugaresVuelosInternacionales.json'
 import { Link, useNavigate } from 'react-router-dom';
 import { deleteDataWithToken, getDataWithToken } from '../services/Api';
 import { UserContext } from '../context/UserContext';
 import Alertas from './Alertas';
 
-const VueloCardHistorial = ({ tiquete}) => {
+const VueloCardHistorial = ({ tiquete, tipo}) => {
     const [tiempoVuelo, setTiempoVuelo] = useState("0:00");
     const [tiempoRestante, setTiempoRestante] = useState("");
     const ciudades = AbreviacionesJSON;
@@ -18,6 +19,28 @@ const VueloCardHistorial = ({ tiquete}) => {
     const [alertaEliminar, setAlertaEliminar] = useState(null);
     const [tiquetes, setTiquetes] = useState([]);
     const [vuelo, setVuelo] = useState(null);
+    const [alerta, setAlerta] = useState(false);
+    const [success, setSuccess] = useState("");
+
+    const mostrarAlerta = (mensaje, accion) => {
+        setAlertaEliminar({
+            mensaje,
+            accion,
+        });
+    };
+
+    const cancelarCompra = async () => {
+        try {
+            const response = await deleteDataWithToken(`/api/cancelar_compra/${tiquete.vuelo_id}/${tiquete.clase}`, token);
+            setSuccess(response.detail || "Cancelación exitosa.");
+            setAlertaEliminar(null);
+            setAlerta(true);
+        } catch (error) {
+            console.error("Error al cancelar el vuelo:", error);
+            setAlertaEliminar(null);
+            setAlerta(true);
+        }
+    };
 
     const fetchTiempoVueloData = async () => {
         try {
@@ -145,7 +168,7 @@ const VueloCardHistorial = ({ tiquete}) => {
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ xs: 12, md: 6 }}className='flex-titulos'>
+                <Grid size={{ xs: 12, md: 7 }}className='flex-titulos'>
                     <div className='flex-precio'>
                         <p className='roboto-bold precio-titulo'>Precio</p>
                         <div className='precio-valor'>
@@ -168,12 +191,36 @@ const VueloCardHistorial = ({ tiquete}) => {
                                 COP
                             </p>
                             <p className='precio-result precio-valor-reserva'>
-                                {tiquete.precio}
+                                {tiquete.precio.toLocaleString('es-ES', { minimumFractionDigits: 0 })}
                             </p>
                         </div>
                     </div>
+                    {tipo && (
+                        <button 
+                            className='button-card-vuelos button-submit roboto-bold button-cancelar' 
+                            onClick={() => {
+                                mostrarAlerta("¿Está seguro que desea cancelar el vuelo?", cancelarCompra);
+                            }}
+                        >
+                            Cancelar
+                        </button>
+                    )}
                 </Grid>
             </Grid>
+            {alertaEliminar && (
+                <Alertas 
+                    mensaje={alertaEliminar.mensaje} 
+                    onConfirm={alertaEliminar.accion} 
+                    onCancel={() => setAlertaEliminar(null)} 
+                />
+            )}
+            {success && (
+                <Alertas 
+                    mensaje={success || "Cancelación exitosa."} 
+                    tipo="success"
+                    redirige={true} link="/"
+                />
+            )}
         </>
     );
 };

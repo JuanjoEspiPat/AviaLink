@@ -106,10 +106,14 @@ class Tiquetes(_database.Base):
                             foreign_keys=[pasajero_id],
                             primaryjoin="Tiquetes.pasajero_id == Pasajero.id")
     fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
+    compra = relationship("Compra", back_populates="tiquete", cascade="all, delete-orphan")
 
 # Clase para las compras (hereda de Tiquetes)
-class Compra(Tiquetes):
-    __mapper_args__ = {'polymorphic_identity': 'Compra'}
+class Compra(_database.Base):
+    __tablename__ = "Compra"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))  # Relación con Tiquetes
+    tiquete = relationship("Tiquetes", back_populates="compra")  # Relación inversa
     tarjeta_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tarjeta.id'))  # Relación con Tarjeta
     tarjeta = relationship("Tarjeta", back_populates="compras")
 

@@ -723,6 +723,11 @@ def tiquetes_promocion(idVuelo: str, clase: str, db: Session = Depends(_services
 def vuelos_promocionados(db: Session = Depends(_services.get_db)):
     return _services.vuelos_promocionados(db)
 
+# Ruta para cancelar una compra y devolver el dinero al medio de pago
+@app.delete("/api/cancelar_compra/{id_vuelo}/{clase}")
+async def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.cancelar_compra(id_vuelo, clase, usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

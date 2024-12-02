@@ -7,9 +7,12 @@ db = SessionLocal()
 
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    #Muestre el tiquete con id 9
-    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.id == 9).first()
-    print(tiquete.fecha_creacion)
+    #Mostrar compras
+    compras = db.query(models.Compra).all()
+    for compra in compras:
+        print(f"Compra: {compra.id}, Tiquete: {compra.tiquete_id}, Tarjeta: {compra.tarjeta_id}")
+    
+
     
 
 
