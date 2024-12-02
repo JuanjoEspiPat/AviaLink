@@ -7,12 +7,10 @@ db = SessionLocal()
 
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    #Mostrar compras
-    compras = db.query(models.Compra).all()
-    for compra in compras:
-        print(f"Compra: {compra.id}, Tiquete: {compra.tiquete_id}, Tarjeta: {compra.tarjeta_id}")
-    
-
+    #Mostrar todos los tiquetes de un usuario
+    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.usuario_id == 2).all()
+    for tiquete in tiquetes:
+        print(tiquete.id)
     
 
 

@@ -854,10 +854,11 @@ def completar_reserva(datos: _schemas.CompletarReserva, usuario: _schemas.Usuari
         raise HTTPException(status_code=400, detail="Ya existe una reserva completa para este vuelo")
 
     # Verificar que cada pasajero tenga un número de documento único para este vuelo
+    documentos = set()  # Usar un conjunto para almacenar números de documento únicos
     for pasajero_data in datos.pasajeros:
-        for pasajero_data2 in datos.pasajeros:
-            if pasajero_data != pasajero_data2 and pasajero_data.numeroDocumento == pasajero_data2.numeroDocumento:
-                raise HTTPException(status_code=400, detail="El pasajero con documento {pasajero_data.numeroDocumento} ya está registrado para este vuelo")
+        if pasajero_data.numeroDocumento in documentos:
+            raise HTTPException(status_code=400, detail=f"El pasajero con documento {pasajero_data.numeroDocumento} ya está registrado para este vuelo")
+        documentos.add(pasajero_data.numeroDocumento)
 
     # Verificar asientos disponibles
     asientos_disponibles = db.query(_models.Asiento).filter(
@@ -2424,6 +2425,7 @@ def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioL
     
     tarjetas = []
     for tiquete in tiquetes:
+        tiquete.estado = "Cancelado"
         asiento = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
         if asiento:
             asiento.estado = "Disponible"
@@ -2443,7 +2445,6 @@ def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioL
         tarjetas.append((tarjeta, tiquete.precio))
 
         db.delete(compra)
-        db.delete(tiquete)
 
     for tarjeta, precio in tarjetas:
         #Verificar si la tarjeta es credito o debito
