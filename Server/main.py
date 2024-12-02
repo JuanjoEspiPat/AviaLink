@@ -549,7 +549,7 @@ def ver_carrito(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_us
     return _services.ver_carrito(usuario_actual, db)
 
 # Ruta para editar una reserva de tiquetes
-@app.put("/api/editar_reserva/{id_reserva}")
+@app.put("/api/editar_reserva")
 def editar_reserva(datos: _schemas.EditarReserva,
                    usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
                    db: Session = Depends(_services.get_db)):

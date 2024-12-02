@@ -65,7 +65,7 @@
 .btns-reserva {
     display: flex;
     justify-content: space-between;
-    margin-top: 50px;
+    margin-top: 10px;
     height: 70px;
 }
 
@@ -76,6 +76,14 @@
 
 .text-clase {
     font-size: 1.5rem;
+}
+
+.tiempo-restante{
+    font-size: 1.5rem;
+    color: var(--blanco);
+    margin-bottom: 0px;
+    text-align: right;
+    margin-right: 20px;
 }
 
 /* Media Queries para tablets */

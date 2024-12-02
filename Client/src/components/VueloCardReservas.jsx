@@ -93,7 +93,7 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         const ahora = new Date();
     
         const diferencia = fechaLimite - ahora - (utcDestino * 60 * 60 * 1000);
-        
+
         if (diferencia <= 0) return "Reserva expirada";
     
         const horasTotal = Math.floor(diferencia / (1000 * 60 * 60));
@@ -102,7 +102,7 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
         const horasFormateadas = horasTotal.toString();
         const minutosFormateados = minutos.toString().padStart(2, '0');
     
-        return `${horasFormateadas}:${minutosFormateados}`;
+        return `${horasFormateadas}h ${minutosFormateados}m`;
     };
 
     useEffect(() => {
@@ -252,37 +252,40 @@ const VueloCardReservas = ({ reserva, onEliminar }) => {
                         </div>
                     </div>
                 </Grid>
-                <Grid size={{ xs: 6, md: 3.5 }} className='btns-reserva'> 
-                    <button 
-                        className="button-card-vuelos button-submit roboto-bold flex items-center comprar-text"
-                        onClick={() => {
-                            pasarACarrito();
-                        }}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? 'AGREGANDO...' : 'COMPRAR'}
-                        <img src='/icons/shop.svg' alt='Otra Acción' className='ml-1' />
-                    </button>
-                    <button 
-                        className="button-card-vuelos button-submit roboto-bold flex items-center"
-                        onClick={() => agregarMaletas()}
-                    >
-                        <img src='/icons/suitcase_white.svg' alt='Más Opciones' className='button-icon-reserva ml-1 ' />
-                    </button>
-                    <button 
-                        className="button-card-vuelos button-submit roboto-bold flex items-center"
-                        onClick={() => { 
-                            handleNavigateEditar(reserva.id_reserva, reserva.clase, vuelo.id, reserva.num_pasajeros);
-                        }}
-                    >
-                        <img src='/icons/edit.svg' alt='Más Opciones' className='button-icon-reserva1 ml-1' />
-                    </button>
-                    <button 
-                        className="button-card-vuelos button-submit roboto-bold flex items-center"
-                        onClick={() => onEliminar()}
-                    >
-                        <img src='/icons/trash.svg' alt='Cancelar' className='button-icon-reserva1 ml-1' />
-                    </button>  
+                <Grid size={{ xs: 6, md: 3.5 }}> 
+                    <p className='roboto-bold tiempo-restante'>Duración reserva: {tiempoRestante}</p>
+                    <div className='btns-reserva'>
+                        <button 
+                            className="button-card-vuelos button-submit roboto-bold flex items-center comprar-text"
+                            onClick={() => {
+                                pasarACarrito();
+                            }}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? 'AGREGANDO...' : 'COMPRAR'}
+                            <img src='/icons/shop.svg' alt='Otra Acción' className='ml-1' />
+                        </button>
+                        <button 
+                            className="button-card-vuelos button-submit roboto-bold flex items-center"
+                            onClick={() => agregarMaletas()}
+                        >
+                            <img src='/icons/suitcase_white.svg' alt='Más Opciones' className='button-icon-reserva ml-1 ' />
+                        </button>
+                        <button 
+                            className="button-card-vuelos button-submit roboto-bold flex items-center"
+                            onClick={() => { 
+                                handleNavigateEditar(reserva.id_reserva, reserva.clase, vuelo.id, reserva.num_pasajeros);
+                            }}
+                        >
+                            <img src='/icons/edit.svg' alt='Más Opciones' className='button-icon-reserva1 ml-1' />
+                        </button>
+                        <button 
+                            className="button-card-vuelos button-submit roboto-bold flex items-center"
+                            onClick={() => onEliminar()}
+                        >
+                            <img src='/icons/trash.svg' alt='Cancelar' className='button-icon-reserva1 ml-1' />
+                        </button> 
+                    </div> 
                 </Grid>
             </Grid>
             {alertaEliminar && <Alertas mensaje={alertaEliminar} redirige={false}/>}

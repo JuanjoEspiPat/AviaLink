@@ -60,7 +60,6 @@ const MisReservas = () => {
     };
 
     const handleConfirmDelete = (reserva) => {
-        console.log("Reserva a eliminar:", reserva);
         setReservaEliminar(reserva);
         setShowConfirmDialog(true);
     };

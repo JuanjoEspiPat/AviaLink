@@ -7,20 +7,9 @@ db = SessionLocal()
 
 try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    #Consultar todas las reservas existentes
-    #Todos los tiquetes comprados
-    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.usuario_id == 2, models.Tiquetes.estado == "Reservado").all()
-    for tiquete in tiquetes:
-        print(f"ID: {tiquete.id}, ID Vuelo: {tiquete.vuelo_id}, ID Pasajero: {tiquete.pasajero_id}, Usuario: {tiquete.usuario_id}, Estado: {tiquete.estado}")
-
-    pasajeros = db.query(models.Pasajero).all()
-    for pasajero in pasajeros:
-        print(f"ID: {pasajero.id}, Nombre: {pasajero.nombre}, Apellido: {pasajero.apellido}, Cedula: {pasajero.numeroDocumento}, Telefono: {pasajero.telefono}, Correo: {pasajero.correoElectronico}")
-    
-    asientos_ocupados = db.query(models.Asiento).filter(models.Asiento.estado != "Disponible", models.Asiento.vuelo_id == "K878DI").all()
-    for asiento in asientos_ocupados:
-        print(f"ID: {asiento.id}, Estado: {asiento.estado}, Vuelo: {asiento.vuelo_id}")
-
+    #Muestre el tiquete con id 9
+    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.id == 9).first()
+    print(tiquete.fecha_creacion)
     
 
 

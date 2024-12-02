@@ -105,7 +105,7 @@ class Tiquetes(_database.Base):
                             uselist=False, 
                             foreign_keys=[pasajero_id],
                             primaryjoin="Tiquetes.pasajero_id == Pasajero.id")
-    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.utcnow)
+    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
 
 # Clase para las compras (hereda de Tiquetes)
 class Compra(Tiquetes):

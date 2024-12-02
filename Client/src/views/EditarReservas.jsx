@@ -15,7 +15,7 @@ const regex = {
 const EditarReserva = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { id_reserva } = location.state || {};
+    const { id_reserva, clase, id_vuelo, cant_pasajeros } = location.state || {};
     const { token } = useContext(UserContext);
     
     const [error, setError] = useState("");
@@ -53,7 +53,7 @@ const EditarReserva = () => {
         fetchReservationData();
     }, [id_reserva, token]);
 
-    const validateField = (name, value) => {
+    const validateField = (name, value, currentIndex = null) => {
         let error = "";
         const [fieldName] = name.split('-');
         
@@ -132,7 +132,8 @@ const EditarReserva = () => {
             return newState;
         });
 
-        const error = validateField(name, value);
+        const error = validateField(name, value, parseInt(index));
+
         if (error) {
             setErrors(prev => ({...prev, [name]: error}));
         } else {
@@ -145,47 +146,78 @@ const EditarReserva = () => {
     };
 
     const validatePassengers = () => {
+        let ageCheckPassed = false;
+        let duplicateCheckPassed = true;
         let allFieldsValid = true;
-        let validationErrors = {};
+        const seenPassengers = new Set();
+        let validationErrors = {};  // Cambiado de const a let
 
-        // Validar que haya al menos un pasajero
-        if (formData.length === 0) {
-            validationErrors.general = "Debes tener al menos un pasajero.";
-            allFieldsValid = false;
-        }
-
-        // Validar que no haya más de cinco pasajeros
-        if (formData.length > 5) {
-            validationErrors.general = "No puedes agregar más de cinco pasajeros.";
-            allFieldsValid = false;
-        }
-
-        formData.forEach((pasajero, index) => {
+        for (let i = 0; i < cant_pasajeros; i++) {
+            const pasajero = formData[i];
+            
+            // Validar campos requeridos
             Object.entries(pasajero).forEach(([key, value]) => {
-                if (!value.trim()) {
-                    validationErrors[`${key}-${index}`] = "Este campo es requerido";
+                const fieldValue = value?.toString() || '';
+                if (!fieldValue.trim()) {
+                    validationErrors[`${key}-${i}`] = "Este campo es requerido";
                     allFieldsValid = false;
                 } else {
-                    const error = validateField(`${key}-${index}`, value);
+                    // Validar formato de cada campo
+                    const error = validateField(`${key}-${i}`, fieldValue, i);
                     if (error) {
-                        validationErrors[`${key}-${index}`] = error;
+                        validationErrors[`${key}-${i}`] = error;
                         allFieldsValid = false;
                     }
                 }
             });
-        });
 
+            // Verificar duplicados de documento
+            if (pasajero.tipoDocumento && pasajero.numeroDocumento) {
+                const docKey = `${pasajero.tipoDocumento}-${pasajero.numeroDocumento}`;
+                if (seenPassengers.has(docKey)) {
+                    duplicateCheckPassed = false;
+                    validationErrors[`numeroDocumento-${i}`] = "Este documento ya está registrado para otro pasajero.";
+                } else {
+                    seenPassengers.add(docKey);
+                }
+            }
+
+            // Verificar edad
+            if (pasajero.fechaNacimiento) {
+                const fechaNacimiento = new Date(pasajero.fechaNacimiento);
+                const today = new Date();
+                let age = today.getFullYear() - fechaNacimiento.getFullYear();
+                const m = today.getMonth() - fechaNacimiento.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < fechaNacimiento.getDate())) {
+                    age--;
+                }
+                if (age >= 18) {
+                    ageCheckPassed = true;
+                }
+            }
+        }
+
+        // Verificar si hay al menos un adulto
+        if (!ageCheckPassed) {
+            validationErrors.general = "Debe haber al menos un pasajero mayor de edad.";
+        }
+
+        // Actualizar el estado de errores
         setErrors(validationErrors);
-        return allFieldsValid && Object.keys(validationErrors).length === 0;
+
+        // Retornar true solo si todas las validaciones pasan
+        return duplicateCheckPassed && ageCheckPassed && allFieldsValid && Object.keys(validationErrors).length === 0;
     };
 
     const submitReservation = async () => {
+        console.log('formData:', formData);
         setIsSubmitting(true);
         
         try {
             // Prepara los datos para la API
             const requestData = {
-                id_reserva: id_reserva,
+                idVuelo: id_vuelo,
+                clase: clase,
                 pasajeros: formData.map(pasajero => ({
                     tipoDocumento: pasajero.tipoDocumento,
                     numeroDocumento: pasajero.numeroDocumento,
@@ -200,10 +232,12 @@ const EditarReserva = () => {
                 }))
             };
 
-            await putDataWithToken(`/api/editar_reserva/${id_reserva}`, requestData, token);
+            console.log(JSON.stringify(requestData, null, 2));
+            
+            const response = putDataWithToken(`/api/editar_reserva`, requestData, token);
             
             setSuccess('Reserva actualizada con éxito');
-            navigate('/'); // Redirigir o realizar otras acciones después del éxito
+            navigate('/reservas'); // Redirigir o realizar otras acciones después del éxito
         } catch (error) {
             setError(
                 error.response?.data?.detail || 
