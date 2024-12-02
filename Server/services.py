@@ -1422,7 +1422,19 @@ def mis_reservas(usuario: _schemas.UsuarioLogin, db: Session):
             vuelos_procesados.add(vuelo.id)  # Agregar el vuelo al conjunto de vuelos procesados
             
             # Obtener los pasajeros para este vuelo
-            pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario.idUsuario, _models.Pasajero.tiquete_id == reserva.id).all()
+            pasajeros = (
+                db.query(_models.Pasajero)
+                .join(
+                    _models.Tiquetes,
+                    _models.Pasajero.tiquete_id == _models.Tiquetes.id  # Especifica la condición de unión
+                )
+                .filter(
+                    _models.Pasajero.vuelo_id == vuelo.id,
+                    _models.Pasajero.usuario_id == usuario.idUsuario,
+                    _models.Tiquetes.estado == "Reservado"  # Filtrar por estado "Reservado"
+                )
+                .all()
+            )
             
             reservas_info.append({
                 "id_reserva": reserva.id,

@@ -9,7 +9,7 @@ try:
     #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
     #Consultar todas las reservas existentes
     #Todos los tiquetes comprados
-    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.vuelo_id == "K878DI").all()
+    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.usuario_id == 2, models.Tiquetes.estado == "Reservado").all()
     for tiquete in tiquetes:
         print(f"ID: {tiquete.id}, ID Vuelo: {tiquete.vuelo_id}, ID Pasajero: {tiquete.pasajero_id}, Usuario: {tiquete.usuario_id}, Estado: {tiquete.estado}")
 
