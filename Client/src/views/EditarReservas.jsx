@@ -24,6 +24,7 @@ const EditarReserva = () => {
     
     const [formData, setFormData] = useState([]);
     const [errors, setErrors] = useState({});
+    const [activarAlerta, setActivarAlerta] = useState(false);
 
     if (!id_reserva) {
         return <Navigate to="/" />;
@@ -235,9 +236,8 @@ const EditarReserva = () => {
             console.log(JSON.stringify(requestData, null, 2));
             
             const response = putDataWithToken(`/api/editar_reserva`, requestData, token);
-            
             setSuccess('Reserva actualizada con éxito');
-            navigate('/reservas'); // Redirigir o realizar otras acciones después del éxito
+            setActivarAlerta(true);
         } catch (error) {
             setError(
                 error.response?.data?.detail || 
@@ -477,7 +477,7 @@ const EditarReserva = () => {
         </form>
 
         {/* Mensajes de éxito o error */}
-        {success && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/'}/>)}
+        {activarAlerta && (<Alertas mensaje={success} tipo="success" redirige={true} link={'/reservas'}/>)}
         {error && (<Alertas mensaje={error} tipo="error"/>)}
     </div>  
 );  
