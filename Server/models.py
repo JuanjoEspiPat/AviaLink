@@ -2,7 +2,8 @@ import datetime as _dt
 import sqlalchemy as _sql
 import sqlalchemy.orm as _orm
 import passlib.hash as _hash
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.ext.mutable import MutableList
+from sqlalchemy import JSON
 import database as _database
 from sqlalchemy.orm import relationship, mapped_column
 
@@ -17,6 +18,7 @@ class UsuarioGeneral(_database.Base):
 
     tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
     pasajeros = relationship("Pasajero", back_populates="usuario", cascade="all, delete-orphan")  # Relación con pasajeros
+    reservas = relationship("Reserva", back_populates="usuario", cascade="all, delete-orphan")  # Relación con reservas
 
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
@@ -82,6 +84,7 @@ class Vuelo(_database.Base):
     asientos = relationship("Asiento", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de asientos
     tiquetes = relationship("Tiquetes", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de tiquetes
     pasajeros = relationship("Pasajero", back_populates="vuelo", cascade="all, delete-orphan")  # Lista de pasajeros
+    reservas = relationship("Reserva", back_populates="vuelo", cascade="all, delete-orphan") # Lista de reservas
 
 # Clase para los tiquetes
 class Tiquetes(_database.Base):
@@ -199,3 +202,14 @@ class Maleta(_database.Base):
     precio = _sql.Column(_sql.Float)
     tiquete_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Tiquetes.id'))
     tiquete = relationship("Tiquetes", back_populates="maletas") 
+
+# Clase para agrupar tiquetes por reserva (Se usa para identificar a los pasajeros que cambiaron de silla, ya que no se puede depender del inicio de sesión)
+class Reserva(_database.Base):
+    __tablename__ = "Reserva"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
+    tiquetes = _sql.Column(MutableList.as_mutable(JSON), default=list)
+    clase = _sql.Column(_sql.String)
+    usuario = relationship("UsuarioGeneral", back_populates="reservas")  # Relación inversa con UsuarioGeneral
+    vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
+    vuelo = relationship("Vuelo", back_populates="reservas")

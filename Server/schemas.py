@@ -258,3 +258,8 @@ class CrearPromocion(BaseModel):
     idVuelo: str
     precioClaseEconomica: Optional[int] = None 
     precioPrimeraClase: Optional[int] = None
+
+#Esquema para obtener un vuelo por id de tiquete o por documento de pasajero
+class VueloCheckInRapido(BaseModel):
+    idTiquete: Optional[int] = None
+    documentoPasajero: Optional[str] = None
