@@ -729,7 +729,7 @@ async def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.Us
     return _services.cancelar_compra(id_vuelo, clase, usuario_actual, db)
 
 # Ruta para obtener información de vuelo por número de tiquete
-@app.get("/api/vuelo_tiquete")
+@app.post("/api/vuelo_tiquete")
 def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
     return _services.vuelo_checkin_rapido(datos, db)
 

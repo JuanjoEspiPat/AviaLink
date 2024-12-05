@@ -2467,6 +2467,25 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         if not vuelo:
             raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
+        if vuelo.tipoVuelo == "Internacional":
+            # El check-in para vuelos internacionales se realiza 3 horas antes
+            fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+            ahora = datetime.now()
+            tiempo_minimo = fecha_hora - timedelta(hours=3)
+
+            if ahora > tiempo_minimo:
+                raise HTTPException(status_code=400, detail="El check-in para vuelos internacionales se realiza 3 horas antes")
+        
+        if vuelo.tipoVuelo == "Nacional":
+            # El check-in para vuelos nacionales se realiza 1 hora antes
+            fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+            ahora = datetime.now()
+            tiempo_minimo = fecha_hora - timedelta(hours=1)
+
+            if ahora > tiempo_minimo:
+                raise HTTPException(status_code=400, detail="El check-in para vuelos nacionales se realiza 1 hora antes")
+
+        
         return vuelo, tiquete.clase
 
     if datos.documentoPasajero:
