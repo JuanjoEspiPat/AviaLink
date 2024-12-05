@@ -2467,6 +2467,8 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         if not vuelo:
             raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
+        estado_checkin = True
+
         if vuelo.tipoVuelo == "Internacional":
             # El check-in para vuelos internacionales se realiza 3 horas antes
             fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
@@ -2474,7 +2476,7 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             tiempo_minimo = fecha_hora - timedelta(hours=3)
 
             if ahora > tiempo_minimo:
-                raise HTTPException(status_code=400, detail="El check-in para vuelos internacionales se realiza 3 horas antes")
+                estado_checkin = False
         
         if vuelo.tipoVuelo == "Nacional":
             # El check-in para vuelos nacionales se realiza 1 hora antes
@@ -2483,10 +2485,9 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             tiempo_minimo = fecha_hora - timedelta(hours=1)
 
             if ahora > tiempo_minimo:
-                raise HTTPException(status_code=400, detail="El check-in para vuelos nacionales se realiza 1 hora antes")
+                estado_checkin = False
 
-        
-        return vuelo, tiquete.clase
+        return vuelo, tiquete.clase, estado_checkin
 
     if datos.documentoPasajero:
         pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).all()
@@ -2508,9 +2509,35 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
             if vuelo:
                 vuelos.append(vuelo)
+
+        if not vuelos:
+            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
+        estados_checkin = []
+        for vuelo in vuelos:
+            estado_checkin = True
+
+            if vuelo.tipoVuelo == "Internacional":
+                # El check-in para vuelos internacionales se realiza 3 horas antes
+                fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+                ahora = datetime.now()
+                tiempo_minimo = fecha_hora - timedelta(hours=3)
+
+                if ahora > tiempo_minimo:
+                    estado_checkin = False
+                    estados_checkin.append(estado_checkin)
+            
+            if vuelo.tipoVuelo == "Nacional":
+                # El check-in para vuelos nacionales se realiza 1 hora antes
+                fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+                ahora = datetime.now()
+                tiempo_minimo = fecha_hora - timedelta(hours=1)
+
+                if ahora > tiempo_minimo:
+                    estado_checkin = False
+                    estados_checkin.append(estado_checkin)
         
-        return vuelos, tiquete.clase
+        return vuelos, tiquete.clase, estados_checkin
         
 
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(get_db)):
