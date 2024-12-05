@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import '../styles/Alerta.css';
 
-const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel }) => {
+const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel, onClick}) => {
     const [mostrarAlerta, setMostrarAlerta] = useState(true);
     const alertaRef = useRef(null);
 
@@ -15,6 +15,7 @@ const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel }) => {
 
     const handleCerrarAlerta = () => {
         setMostrarAlerta(false);
+        if (onClick) onClick();
         if (onCancel) onCancel();
     };
 
