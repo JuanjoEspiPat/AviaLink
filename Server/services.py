@@ -2467,17 +2467,20 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         if not vuelo:
             raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
-        return vuelo
+        return vuelo, tiquete.clase
 
     if datos.documentoPasajero:
         pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).first()
         if not pasajero:
             raise HTTPException(status_code=404, detail="Pasajero no encontrado")
         
+        #Obtener el tiqute del pasajero
+        tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+        
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == pasajero.vuelo_id).first()
         if not vuelo:
             raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
-        return vuelo
+        return vuelo, tiquete.clase
         
 
