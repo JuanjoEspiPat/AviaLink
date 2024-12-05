@@ -733,6 +733,11 @@ async def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.Us
 def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
     return _services.vuelo_checkin_rapido(datos, db)
 
+# Verificar si los pasajeros del checkin rápido ya cambiaron su silla
+@app.post("/api/verificar_cambio_silla")
+def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
+    return _services.verificar_cambio_silla(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
