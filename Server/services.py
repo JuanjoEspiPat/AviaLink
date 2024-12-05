@@ -225,7 +225,8 @@ def get_administradores(db: Session = Depends(get_db)):
 def crear_token(usuario: _models.Cliente):
     Obj_Usuario = _schemas.UsuarioLogin(
         idUsuario=usuario.idUsuario,
-        nombreUsuario=usuario.nombreUsuario
+        nombreUsuario=usuario.nombreUsuario,
+        tipoUsuario=usuario.tipoUsuario  # Añadir este atributo
     )
 
     token = _jwt.encode(Obj_Usuario.model_dump(), JWT_SECRET)
@@ -239,7 +240,8 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/token")
 def get_usuario_actual(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     try:
         payload = _jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        idUsuario = payload.get("idUsuario")
+        usuario = _schemas.UsuarioLogin(**payload)
+        return usuario
         
         if idUsuario is None:
             raise HTTPException(status_code=401, detail="No autorizado")
@@ -2602,3 +2604,31 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
                 return None #No se puede cambiar de silla si está en la lista de tiquetes de la reserva
             else:
                 return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+
+def crear_mensaje_foro(usuario: _schemas.UsuarioLogin, mensaje: _schemas.CrearMensajeForo, db: Session):
+    nuevo_mensaje = _models.Foro(
+        usuario_id=usuario.idUsuario,
+        mensaje=mensaje.mensaje
+    )
+    db.add(nuevo_mensaje)
+    db.commit()
+    db.refresh(nuevo_mensaje)
+    return nuevo_mensaje
+
+def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensajeForo, db: Session):
+    mensaje_foro = db.query(_models.Foro).filter(_models.Foro.id == id_mensaje).first()
+    if not mensaje_foro:
+        raise HTTPException(status_code=404, detail="Mensaje no encontrado")
+    
+    mensaje_foro.respuesta = respuesta.respuesta
+    mensaje_foro.fecha_respuesta = _dt.datetime.now()
+    db.commit()
+    db.refresh(mensaje_foro)
+    return mensaje_foro
+
+def obtener_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
+    if usuario.tipoUsuario == "Cliente":
+        mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
+    else:
+        mensajes = db.query(_models.Foro).all()
+    return mensajes
