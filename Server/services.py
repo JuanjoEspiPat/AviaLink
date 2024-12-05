@@ -2132,7 +2132,7 @@ class GeneradorTiquete:
 
         # Número de tiquete en la parte inferior
         y_pos = self.alto - 60
-        dibujo.text((centro - 100, y_pos), f"Ticket #: {datos_tiquete.get('numero_tiquete', '')}", 
+        dibujo.text((centro - 100, y_pos), f"Código de reserva #: {datos_tiquete.get('numero_tiquete', '')}", 
                     font=fuente_normal, fill=self.color_texto)
 
         return imagen
@@ -2470,18 +2470,28 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         return vuelo, tiquete.clase
 
     if datos.documentoPasajero:
-        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).first()
-        if not pasajero:
+        pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).all()
+        if not pasajeros:
             raise HTTPException(status_code=404, detail="Pasajero no encontrado")
         
-        #Obtener el tiqute del pasajero
-        tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+        #Obtener el tiquete del pasajero
+        tiquetes = []
+        for pasajero in pasajeros:
+            tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+            if tiquete:
+                tiquetes.append(tiquete)
         
-        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == pasajero.vuelo_id).first()
-        if not vuelo:
-            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+        if not tiquetes:
+            raise HTTPException(status_code=404, detail="Tiquete no encontrado")
         
-        return vuelo, tiquete.clase
+        vuelos = []
+        for tiquete in tiquetes:
+            vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+            if vuelo:
+                vuelos.append(vuelo)
+        
+        
+        return vuelos, tiquete.clase
         
 
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(get_db)):
