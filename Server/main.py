@@ -738,32 +738,6 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
     return _services.verificar_cambio_silla(datos, db)
 
-@app.post("/api/foro/")
-async def crear_mensaje_foro(
-    mensaje: _schemas.CrearMensajeForo,
-    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-    db: Session = Depends(_services.get_db)
-):
-    return _services.crear_mensaje_foro(usuario, mensaje, db)
-
-@app.post("/api/foro/{id_mensaje}/respuesta")
-async def responder_mensaje_foro(
-    id_mensaje: int,
-    respuesta: _schemas.ResponderMensajeForo,
-    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-    db: Session = Depends(_services.get_db)
-):
-    if usuario.tipoUsuario != "Administrador":
-        raise HTTPException(status_code=403, detail="No autorizado")
-    return _services.responder_mensaje_foro(id_mensaje, respuesta, db)
-
-@app.get("/api/foro/")
-async def obtener_mensajes_foro(
-    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-    db: Session = Depends(_services.get_db)
-):
-    return _services.obtener_mensajes_foro(usuario, db)
-
 # Ruta principal
 @app.get("/api")
 async def root():

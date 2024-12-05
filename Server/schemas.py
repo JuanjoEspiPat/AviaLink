@@ -38,7 +38,6 @@ class UsuarioCreate(UsuarioBase):
 class UsuarioLogin(BaseModel):
     idUsuario: int
     nombreUsuario:str 
-    tipoUsuario: str
 
 # Esquema para cambiar la contraseña de un usuario
 class CambiarContrasena(BaseModel):
@@ -264,9 +263,3 @@ class CrearPromocion(BaseModel):
 class VueloCheckInRapido(BaseModel):
     idTiquete: Optional[int] = None
     documentoPasajero: Optional[str] = None
-
-class CrearMensajeForo(BaseModel):
-    mensaje: str
-
-class ResponderMensajeForo(BaseModel):
-    respuesta: str
