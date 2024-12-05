@@ -39,6 +39,7 @@ import CambioSilla from './views/CambioSilla';
 import CarritoCompras from './views/CarritoCompras';
 import Historial from './views/Historial';
 import Noticias from './views/Noticias';
+import CheckIn from './views/CheckIn';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -223,6 +224,13 @@ function App() {
             : '/'
           } />}/>
         <Route path="/noticias" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <Noticias /> : <Navigate to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin' 
+            : '/'
+          } />}/>
+        <Route path="/check-in" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <CheckIn/>: <Navigate to={
             tipoUsuario === 'Root' 
             ? '/listado_administradores'
             : tipoUsuario === 'Administrador' 
