@@ -740,10 +740,13 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
 
 # Ruta para checkin por identificación
 @app.post("/api/vuelo_tiquete_identificacion")
-def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
+def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
     return _services.vuelo_checkin_identificacion(datos, db, usuario_actual)
 
-
+# Obtener número de asiento
+@app.get("/api/numero_asiento")
+def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(_services.get_db)):
+    return _services.asiento(vuelo, numeroAsiento, db)
 # Ruta principal
 @app.get("/api")
 async def root():

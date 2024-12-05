@@ -263,3 +263,7 @@ class CrearPromocion(BaseModel):
 class VueloCheckInRapido(BaseModel):
     idTiquete: Optional[int] = None
     documentoPasajero: Optional[str] = None
+
+class VueloCheckInIdentificacion(BaseModel):
+    idVuelo: str
+    clase: str
