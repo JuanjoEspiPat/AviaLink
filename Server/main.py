@@ -747,6 +747,17 @@ def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db:
 @app.get("/api/numero_asiento")
 def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(_services.get_db)):
     return _services.asiento(vuelo, numeroAsiento, db)
+
+#Obtener el asiento de un tiquete
+@app.get("/api/asiento_tiquete")
+def asiento_tiquete(id_tiquete: int, db: Session = Depends(_services.get_db)):
+    return _services.asiento_tiquete(id_tiquete, db)
+
+#Obtener asiento por id de asiento
+@app.get("/api/asiento_id")
+def asiento_id(id_asiento: int, db: Session = Depends(_services.get_db)):
+    return _services.asiento_id(id_asiento, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

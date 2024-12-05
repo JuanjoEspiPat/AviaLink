@@ -2697,3 +2697,21 @@ def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(get_db)):
     
     return asiento
     
+def asiento_tiquete(id_tiquete: int, db: Session = Depends(get_db)):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    
+    cadena = f"{tiquete.vuelo_id}-{tiquete.numeroAsiento}"
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    return asiento
+
+def asiento_id(id_asiento: str, db: Session = Depends(get_db)):
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == id_asiento).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    return asiento
