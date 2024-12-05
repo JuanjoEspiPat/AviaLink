@@ -2455,3 +2455,29 @@ def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioL
 
     db.commit()
     return {"detail": "El dinero ha sido devuelto al medio de pago"}
+
+# Obtener vuelo por medio de un tiquete
+def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depends(get_db)):
+    if datos.idTiquete:
+        tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == datos.idTiquete).first()
+        if not tiquete:
+            raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+        
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+        
+        return vuelo
+
+    if datos.documentoPasajero:
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).first()
+        if not pasajero:
+            raise HTTPException(status_code=404, detail="Pasajero no encontrado")
+        
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == pasajero.vuelo_id).first()
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+        
+        return vuelo
+        
+

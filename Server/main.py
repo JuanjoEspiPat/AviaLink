@@ -728,6 +728,11 @@ def vuelos_promocionados(db: Session = Depends(_services.get_db)):
 async def cancelar_compra(id_vuelo: str, clase: str, usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
     return _services.cancelar_compra(id_vuelo, clase, usuario_actual, db)
 
+# Ruta para obtener información de vuelo por número de tiquete
+@app.get("/api/vuelo_tiquete")
+def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
+    return _services.vuelo_checkin_rapido(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
