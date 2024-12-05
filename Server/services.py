@@ -2512,7 +2512,7 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
             if id_tiquete == datos.idTiquete:
                 return None #No se puede cambiar de silla si está en la lista de tiquetes de la reserva
             else:
-                return tiquete.clase #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+                return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
 
     if datos.documentoPasajero:
         pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).first()
@@ -2545,4 +2545,4 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
             if id_tiquete == datos.idTiquete:
                 return None #No se puede cambiar de silla si está en la lista de tiquetes de la reserva
             else:
-                return tiquete.clase #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+                return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
