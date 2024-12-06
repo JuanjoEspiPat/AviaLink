@@ -6,15 +6,14 @@ import services
 db = SessionLocal()
 
 try:
-    #Eliminar todos los chats
-    db.query(models.Chat).delete()
-    db.commit()
+    # Mostrar todos los tiquetes y los pasajeros
+    tiquetes = db.query(models.Tiquetes).all()
+    for tiquete in tiquetes:
+        print(tiquete.id)
 
-    # Eliminar todos los mensajes
-    db.query(models.Mensaje).delete()
-    db.commit()
-    
-
+    pasajeros = db.query(models.Pasajero).all()
+    for pasajero in pasajeros:
+        print(pasajero.id)
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
