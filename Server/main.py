@@ -24,9 +24,6 @@ app = FastAPI()
 origins = [
     "http://localhost:5173",
     "https://avia-link.vercel.app",
-    "https://avia-link-rir1mfmph-juan-jose-espinosas-projects.vercel.app",
-    "https://avia-link.netlify.app",
-    "https://avia-link.vercel.app/",
 ]
 
 # Configurar CORS

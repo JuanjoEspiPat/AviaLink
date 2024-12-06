@@ -59,7 +59,10 @@ const CheckIn = () => {
         if (formData.tipo === "" || formData.valor === "") {
             setError("Debe completar todos los campos");
             return;
-        } 
+        }
+        else{
+            console.log(formData)
+        }
         if (error !== "") {
             return;
         }
@@ -83,7 +86,11 @@ const CheckIn = () => {
             setVuelos([response]);
             console.log(vuelos)
         } catch (error) {
+            if (error.response) {
+                setError(error.response.data.detail);
+            } else {
             setError("Error al realizar el check-in. Por favor, intenta nuevamente.");
+            }
         }
     }
 
