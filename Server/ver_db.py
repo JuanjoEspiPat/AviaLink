@@ -43,7 +43,6 @@ clases_a_importar = [
     models.Administrador,
     models.Asiento,
     models.Vuelo,
-    models.Pasajero,
     models.Tarjeta,
     models.Credito,
     models.Debito,
@@ -52,7 +51,6 @@ clases_a_importar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
-    models.Tiquetes,
     models.Foro,
 
 ]
@@ -121,4 +119,5 @@ def export_data():
         print(f'Exportado: {table_name}.csv')
 
 # Ejecuta la función de exportación
-export_data()'''
+export_data()
+'''

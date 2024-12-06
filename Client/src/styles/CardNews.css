@@ -7,7 +7,7 @@
 
 .card-img {
     width: 100%;
-    height: auto;
+    height: 280px;
     margin-left: 0;
     border-radius: 0.625rem; 
     transition: transform 0.3s ease;

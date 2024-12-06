@@ -1,2 +1,4 @@
 id,numeroAsiento,clase,precio,fecha,estado,vuelo_id,asiento_id,usuario_id,pasajero_id,fecha_creacion,tarjeta_id
-9,B19,ClaseEconomica,40000.0,2025-01-09,Reservado,8VLU8J,8VLU8J-B19,2,9,2024-12-01 21:37:42.331133,
+9,B19,ClaseEconomica,40000.0,2025-01-09,Reservado,8VLU8J,8VLU8J-B19,2,9.0,2024-12-01 21:37:42.331133,
+10,,ClaseEconomica,40000.0,2024-12-05,EnCarrito,8VLU8J,,2,,2024-12-05 22:03:38.787612,
+11,,ClaseEconomica,40000.0,2024-12-05,EnCarrito,8VLU8J,,2,,2024-12-05 22:03:38.787612,

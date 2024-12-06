@@ -19,7 +19,10 @@ class UsuarioGeneral(_database.Base):
     tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
     pasajeros = relationship("Pasajero", back_populates="usuario", cascade="all, delete-orphan")  # Relación con pasajeros
     reservas = relationship("Reserva", back_populates="usuario", cascade="all, delete-orphan")  # Relación con reservas
-    foros = relationship("Foro", back_populates="usuario", cascade="all, delete-orphan")  # Relación con foros
+    # Relación con los chats iniciados por el usuario
+    chats = relationship("Chat", back_populates="usuario_1", foreign_keys='Chat.usuario_id_1')
+    # Relación con los chats recibidos por el usuario
+    chats_recibidos = relationship("Chat", back_populates="usuario_2", foreign_keys='Chat.usuario_id_2')
 
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
@@ -210,20 +213,33 @@ class Reserva(_database.Base):
     __tablename__ = "Reserva"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
-    tiquetes = _sql.Column(MutableList.as_mutable(JSON), default=list)
+    tiquetes = _sql.Column(MutableList.as_mutable(JSON), default=lambda: [])
     clase = _sql.Column(_sql.String)
     usuario = relationship("UsuarioGeneral", back_populates="reservas")  # Relación inversa con UsuarioGeneral
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
     vuelo = relationship("Vuelo", back_populates="reservas")
 
-class Foro(_database.Base):
-    __tablename__ = "Foro"
+# Modelo para Chats
+class Chat(_database.Base):
+    __tablename__ = "Chat"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
-    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    usuario_id_1 = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    usuario_id_2 = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    estado = _sql.Column(_sql.Enum('disponible', 'tomado', name='estado_chat'), default='disponible') # Estado del chat
+    
+    usuario_1 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_1], back_populates="chats")
+    usuario_2 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_2], back_populates="chats_recibidos")
+    
+    mensajes = relationship("Mensaje", back_populates="chat")
+
+# Modelo para Mensajes
+class Mensaje(_database.Base):
+    __tablename__ = "Mensaje"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    chat_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Chat.id'))
     titulo = _sql.Column(_sql.String)
-    mensaje = _sql.Column(_sql.String)
-    archivos = _sql.Column(MutableList.as_mutable(JSON), default=list)  # Lista de archivos opcionales
-    respuesta = _sql.Column(_sql.String, nullable=True)
-    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
-    fecha_respuesta = _sql.Column(_sql.DateTime, nullable=True)
-    usuario = relationship("UsuarioGeneral", back_populates="foros")
+    descripcion = _sql.Column(_sql.String)
+    archivos = _sql.Column(MutableList.as_mutable(JSON), default=lambda: [])  # Lista de archivos opcionales
+    fecha_envio = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
+
+    chat = relationship("Chat", back_populates="mensajes")

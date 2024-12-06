@@ -2611,6 +2611,38 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
             else:
                 return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
 
+def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
+    administradores = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.tipo_usuario == "administrador").all()
+    if not administradores:
+        raise HTTPException(status_code=404, detail="No hay administradores en el sistema")
+    
+    chats_creados = []
+
+    for administrador in administradores:
+        # Verificar si ya existe un chat entre el usuario y el administrador
+        chat_existente = db.query(_models.Chat).filter(
+            (_models.Chat.usuario_id_1 == usuario.idUsuario) & 
+            (_models.Chat.usuario_id_2 == administrador.idUsuario)
+        ).first()
+
+        if not chat_existente:
+            # Crear un nuevo chat si no existe
+            nuevo_chat = _models.Chat(
+                usuario_id_1=usuario.idUsuario,
+                usuario_id_2=administrador.idUsuario,
+                estado='disponible'  # Estado inicial
+            )
+            db.add(nuevo_chat)
+            db.commit()  # Commit aquí para cada chat creado
+            chats_creados.append(nuevo_chat.id)
+
+    if not chats_creados:
+        return {"detail": "No se crearon nuevos chats, todos ya existían."}
+
+    return {"detail": "Chats creados correctamente.", "chat_ids": chats_creados}
+
+
+
 def crear_mensaje_foro(usuario: _schemas.UsuarioLogin, mensaje: _schemas.CrearMensajeForo, db: Session):
     nuevo_mensaje = _models.Foro(
         usuario_id=usuario.idUsuario,
@@ -2865,3 +2897,42 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
     db.commit()
 
     return {"detail": "Check-in realizado correctamente"}
+
+def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
+    # Consulta para obtener los vuelos más frecuentes del usuario
+    resultados = (
+        db.query(
+            _models.Vuelo,  # Cambiar a query de vuelos completos
+            func.count(_models.Compra.id).label("frecuencia")
+        )
+        .join(_models.Tiquetes, _models.Tiquetes.vuelo_id == _models.Vuelo.id)
+        .join(_models.Compra, _models.Compra.tiquete_id == _models.Tiquetes.id)
+        .filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario)
+        .group_by(_models.Vuelo.id)
+        .order_by(func.count(_models.Compra.id).desc())
+        .limit(3)
+        .all()
+    )
+
+    # Si no hay al menos 3 vuelos recomendados, devolver lista vacía
+    if len(resultados) < 3:
+        return []
+
+    # Convertir resultados a la estructura deseada
+    vuelos_recomendados = [
+        {
+            "id": vuelo.id,
+            "tipoVuelo": vuelo.tipoVuelo,
+            "ciudadDestino": vuelo.ciudadDestino,
+            "costoClaseEconomica": vuelo.costoClaseEconomica,
+            "estado": vuelo.estado,
+            "tiempoVuelo": vuelo.tiempoVuelo,
+            "fecha": vuelo.fecha.isoformat(),  # Convertir fecha a string
+            "hora": vuelo.hora.strftime("%H:%M:%S"),  # Convertir hora a string
+            "ciudadOrigen": vuelo.ciudadOrigen,
+            "costoPrimeraClase": vuelo.costoPrimeraClase,
+            "capacidad": vuelo.capacidad
+        } for vuelo, frecuencia in resultados
+    ]
+
+    return vuelos_recomendados
