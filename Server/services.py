@@ -40,7 +40,7 @@ cloudinary.config(
     secure=True  
 )
 
-URL_BASE = 'http://127.0.0.1:8000'
+URL_BASE = 'https://avialinkfast-4mfz5sr5y-juan-jose-espinosas-projects.vercel.app/'
 
 # Subir una imagen a Cloudinary
 def subir_imagen(file: UploadFile):
