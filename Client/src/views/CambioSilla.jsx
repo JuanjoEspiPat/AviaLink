@@ -95,7 +95,7 @@ const CambioSilla = () => {
         setAlertaCambioSilla("Silla actualizada correctamente");
       } catch (error) {
         console.log(error);
-        if (error.response.detail === "El asiento ya ha sido seleccionado") {
+        if (error.response.data.detail === "El asiento ya ha sido seleccionado") {
           setAlertaCambioSilla("El asiento ya ha sido reservado, por favor seleccione otro asiento");
         } else {
           setAlertaCambioSilla("Error al actualizar la silla, por favor intente nuevamente");
@@ -153,14 +153,17 @@ const CambioSilla = () => {
 
   useEffect(() => {
     if (asientosVuelo.length > 0) {
-      // Filter reserved seats, excluding the seat in sillas[0][1]
       const reservedSeatsFromApi = asientosVuelo
         .filter(asiento => 
           (asiento.estado === "Reservado" || asiento.estado === "Comprado") && 
-          asiento.id !== sillas[0][1]
+          asiento.id.split('-')[1] !== sillas[0][1]
         )
-        .map(asiento => asiento.id.slice(-2)); // Extract seat identifier (e.g., 'A1')
+        .map(asiento => {
+          // Divide por el guión y toma la última parte
+          return asiento.id.split('-')[1];
+        });
 
+      console.log(reservedSeatsFromApi);
       setReservedSeats(reservedSeatsFromApi);
     }
   }, [asientosVuelo, sillas]);
@@ -210,6 +213,7 @@ const CambioSilla = () => {
   }, [tipoVuelo]);
 
   useEffect(() => {
+    console.log(sillas);
     if (tipo_check_in === "rapido"){
       setSelectedSeats(prev => {
         if (prev.length >= sillas.length) {
@@ -270,7 +274,20 @@ const CambioSilla = () => {
 
   return (
     <section className='section-cambio-silla'>
-        <Box sx={{ maxWidth: '1200px', margin: '0 auto', padding: '16px'}}>
+        <Box sx={{ 
+          margin: '0 auto', 
+          padding: '16px',
+          backgroundImage:'url(/img/avion.png)',
+          backgroundSize: '1300px 1100px',
+          backgroundPosition: '0px -210px',
+          backgroundRepeat: 'no-repeat',
+          paddingRight: '100px',
+          overflowX: 'auto', // Añade scroll horizontal
+          '@media (max-width: 1200px)': {
+            maxWidth: '100%', // Ajusta el ancho máximo para pantallas más pequeñas
+            paddingRight: '16px', // Reduce el padding derecho
+          }
+        }}>
         <Typography variant="h6" sx={{ mb: 20 }}>
             Tiene {sillas.length} pasajero(s), puede cambiar la silla por alguna disponible:
         </Typography>
