@@ -23,6 +23,7 @@ app = FastAPI()
 
 origins = [
     "http://localhost:5173",
+    "https://avialinkfastapi.vercel.app"
 ]
 
 # Configurar CORS
