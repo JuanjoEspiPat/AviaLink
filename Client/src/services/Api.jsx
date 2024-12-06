@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 /*const API_URL = 'http://127.0.0.1:8000';*/
-const API_URL = 'https://avialinkfastapi.vercel.app/'
+const API_URL = 'https://avialinkfastapi.vercel.app'
 
 export const fetchData  = async (url) => {
     try {
