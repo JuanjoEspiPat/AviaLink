@@ -772,6 +772,17 @@ async def obtener_mensajes_foro(
 ):
     return _services.obtener_mensajes_foro(usuario, db)
 
+@app.get("/api/foro/mis_mensajes")
+async def obtener_mis_mensajes_foro(
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.obtener_mis_mensajes_foro(usuario, db)
+
+@app.post("/api/foro/subir_archivo/")
+async def subir_archivo(file: UploadFile):
+    return {"url": _services.subir_archivo(file)}
+
 # Cambiar silla
 @app.put("/api/cambiar_silla")
 def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(_services.get_db)):

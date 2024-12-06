@@ -1,4 +1,4 @@
-from database import SessionLocal  # Importa tu sesión de base de datos
+'''from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 import services
 
@@ -21,9 +21,9 @@ except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
-    db.close()
+    db.close()'''
 
-'''
+
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -53,6 +53,7 @@ clases_a_importar = [
     models.Promociones,
     models.Maleta,
     models.Tiquetes,
+    models.Foro,
 
 ]
 
@@ -72,7 +73,7 @@ def importar_data():
             print(f'Error importando {file_name}: {e}')
 
 # Ejecuta la función de importación
-importar_data()'''
+importar_data()
 
 '''
 import pandas as pd
@@ -104,6 +105,7 @@ clases_a_exportar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
+    models.Foro,
 
     # No incluyas Tarjeta, Credito, y Debito
 ]
@@ -119,5 +121,4 @@ def export_data():
         print(f'Exportado: {table_name}.csv')
 
 # Ejecuta la función de exportación
-export_data()
-'''
+export_data()'''

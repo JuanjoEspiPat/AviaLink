@@ -261,7 +261,9 @@ class CrearPromocion(BaseModel):
     precioPrimeraClase: Optional[int] = None
 
 class CrearMensajeForo(BaseModel):
+    titulo: str
     mensaje: str
+    archivos: Optional[List[str]] = None  # Lista de URLs de archivos opcionales
 
 class ResponderMensajeForo(BaseModel):
     respuesta: str

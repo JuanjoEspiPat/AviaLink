@@ -63,6 +63,12 @@ def eliminar_imagen(public_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error al eliminar la imagen: {str(e)}")
 
+def subir_archivo(file: UploadFile):
+    try:
+        result = cloudinary.uploader.upload(file.file)
+        return result['url']
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Error al subir el archivo")
 
 # Crear la base de datos
 def create_database():
@@ -2608,7 +2614,9 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
 def crear_mensaje_foro(usuario: _schemas.UsuarioLogin, mensaje: _schemas.CrearMensajeForo, db: Session):
     nuevo_mensaje = _models.Foro(
         usuario_id=usuario.idUsuario,
-        mensaje=mensaje.mensaje
+        titulo=mensaje.titulo,
+        mensaje=mensaje.mensaje,
+        archivos=mensaje.archivos or []
     )
     db.add(nuevo_mensaje)
     db.commit()
@@ -2631,6 +2639,10 @@ def obtener_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
         mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
     else:
         mensajes = db.query(_models.Foro).all()
+    return mensajes
+
+def obtener_mis_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
+    mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
     return mensajes
 
 def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):

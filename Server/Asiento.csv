@@ -2840,7 +2840,7 @@ F4YSYR-D8,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D9,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D10,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D11,ClaseEconomica,Disponible,F4YSYR,
-F4YSYR-D12,ClaseEconomica,Comprado,F4YSYR,2.0
+F4YSYR-D12,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D13,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D14,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-D15,ClaseEconomica,Disponible,F4YSYR,
@@ -2869,7 +2869,7 @@ F4YSYR-E17,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E18,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E19,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E20,ClaseEconomica,Disponible,F4YSYR,
-F4YSYR-E21,ClaseEconomica,Comprado,F4YSYR,2.0
+F4YSYR-E21,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E22,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E23,ClaseEconomica,Disponible,F4YSYR,
 F4YSYR-E24,ClaseEconomica,Disponible,F4YSYR,
@@ -2979,7 +2979,7 @@ K878DI-C17,ClaseEconomica,Disponible,K878DI,
 K878DI-C18,ClaseEconomica,Disponible,K878DI,
 K878DI-C19,ClaseEconomica,Disponible,K878DI,
 K878DI-C20,ClaseEconomica,Disponible,K878DI,
-K878DI-C21,ClaseEconomica,Disponible,K878DI,
+K878DI-C21,ClaseEconomica,Reservado,K878DI,2.0
 K878DI-C22,ClaseEconomica,Disponible,K878DI,
 K878DI-C23,ClaseEconomica,Disponible,K878DI,
 K878DI-C24,ClaseEconomica,Disponible,K878DI,
@@ -3075,7 +3075,7 @@ K878DI-F26,ClaseEconomica,Disponible,K878DI,
 8VLU8J-E5,PrimeraClase,Disponible,8VLU8J,
 8VLU8J-F5,PrimeraClase,Disponible,8VLU8J,
 8VLU8J-A6,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-A7,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-A7,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-A8,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A9,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A10,ClaseEconomica,Disponible,8VLU8J,
@@ -3086,9 +3086,9 @@ K878DI-F26,ClaseEconomica,Disponible,K878DI,
 8VLU8J-A15,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A16,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A17,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-A18,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-A18,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-A19,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-A20,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-A20,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-A21,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A22,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-A23,ClaseEconomica,Disponible,8VLU8J,
@@ -3103,11 +3103,11 @@ K878DI-F26,ClaseEconomica,Disponible,K878DI,
 8VLU8J-B12,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B13,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B14,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-B15,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-B15,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-B16,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B17,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B18,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-B19,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-B19,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-B20,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B21,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-B22,ClaseEconomica,Disponible,8VLU8J,
@@ -3118,7 +3118,7 @@ K878DI-F26,ClaseEconomica,Disponible,K878DI,
 8VLU8J-C7,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-C8,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-C9,ClaseEconomica,Disponible,8VLU8J,
-8VLU8J-C10,ClaseEconomica,Disponible,8VLU8J,
+8VLU8J-C10,ClaseEconomica,Reservado,8VLU8J,2.0
 8VLU8J-C11,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-C12,ClaseEconomica,Disponible,8VLU8J,
 8VLU8J-C13,ClaseEconomica,Reservado,8VLU8J,2.0
@@ -3355,9 +3355,9 @@ RH9QLR-C1,PrimeraClase,Disponible,RH9QLR,
 RH9QLR-A2,PrimeraClase,Reservado,RH9QLR,2.0
 RH9QLR-A3,PrimeraClase,Disponible,RH9QLR,
 RH9QLR-A4,PrimeraClase,Disponible,RH9QLR,
-RH9QLR-B2,PrimeraClase,Comprado,RH9QLR,2.0
+RH9QLR-B2,PrimeraClase,Disponible,RH9QLR,
 RH9QLR-B3,PrimeraClase,Reservado,RH9QLR,2.0
-RH9QLR-B4,PrimeraClase,Comprado,RH9QLR,2.0
+RH9QLR-B4,PrimeraClase,Disponible,RH9QLR,
 RH9QLR-C2,PrimeraClase,Reservado,RH9QLR,2.0
 RH9QLR-C3,PrimeraClase,Disponible,RH9QLR,
 RH9QLR-C4,PrimeraClase,Reservado,RH9QLR,2.0
