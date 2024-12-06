@@ -112,7 +112,7 @@ class Tiquetes(_database.Base):
     fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
     compra = relationship("Compra", back_populates="tiquete", cascade="all, delete-orphan")
 
-# Clase para las compras (hereda de Tiquetes)
+# Clase para las compras 
 class Compra(_database.Base):
     __tablename__ = "Compra"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
@@ -193,6 +193,7 @@ class Pasajero(_database.Base):
                            uselist=False, 
                            foreign_keys="[Tiquetes.pasajero_id]",
                            primaryjoin="Pasajero.id == Tiquetes.pasajero_id")
+    CheckIn = _sql.Column(_sql.Boolean, default=False)
 
 # Clase para las maletas
 class Maleta(_database.Base):

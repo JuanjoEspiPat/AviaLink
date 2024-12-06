@@ -2795,3 +2795,61 @@ def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
                 reserva.tiquetes.append(tiquete.id)
                 db.commit()
                 return {"detail": "Silla cambiada correctamente"} #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+            
+def verificar_cambio_silla_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
+    vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
+    if not vuelo:
+        raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+    
+    tiquetes = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.estado == "Comprado", _models.Tiquetes.clase == datos.clase).all()
+    if not tiquetes:
+        raise HTTPException(status_code=404, detail="Tiquetes no encontrados")
+    
+    #Buscar una de las reservas del mismo vuelo del tiquete
+    reserva = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario_actual.idUsuario, _models.Reserva.vuelo_id == datos.idVuelo, _models.Reserva.clase == datos.clase).first()
+
+    if not reserva:
+        return {"detail": "Todos los tiquetes están disponibles para cambiar de silla"}
+    else:
+        tiquetes_reserva = reserva.tiquetes
+        lista_pasajeros_pueden_cambiar = []
+        lista_pasajeros_no_pueden_cambiar = []
+        for tiquete in tiquetes:
+            for id_tiquete in tiquetes_reserva:
+                id_tiquete = int(id_tiquete)
+                if tiquete.id == id_tiquete:
+                    lista_pasajeros_no_pueden_cambiar.append(tiquete)
+                else:
+                    lista_pasajeros_pueden_cambiar.append(tiquete)
+
+        return {"pasajeros_pueden_cambiar": lista_pasajeros_pueden_cambiar, "pasajeros_no_pueden_cambiar": lista_pasajeros_no_pueden_cambiar}
+        
+def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
+    pasajeros_recibidos = datos.pasajeros
+    pasajeros_reales = (
+        db.query(_models.Pasajero)
+        .join(_models.Tiquetes, _models.Pasajero.tiquete_id == _models.Tiquetes.id)
+        .filter(
+            _models.Pasajero.vuelo_id == datos.idVuelo,
+            _models.Tiquetes.clase == datos.clase
+        )
+        .all()
+    )
+    if not pasajeros_reales:
+        raise HTTPException(status_code=404, detail="Pasajeros no encontrados")
+    
+    for pasajero, pasajero_recibido in zip(pasajeros_reales, pasajeros_recibidos):
+        if pasajero.numeroDocumento != pasajero_recibido["numeroDocumento"]:
+            raise HTTPException(status_code=403, detail="Número de documento incorrecto")
+        if pasajero.tipoDocumento != pasajero_recibido["tipoDocumento"]:
+            raise HTTPException(status_code=403, detail="Tipo de documento incorrecto")
+        if pasajero.nombre != pasajero_recibido["Nombres"]:
+            raise HTTPException(status_code=403, detail="Nombre incorrecto")
+        if pasajero.apellido != pasajero_recibido["Apellidos"]:
+            raise HTTPException(status_code=403, detail="Apellido incorrecto")
+        
+        #Crear checkin
+        pasajero.CheckIn = True
+    db.commit()
+
+    return {"detail": "Check-in realizado correctamente"}
