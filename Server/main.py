@@ -789,25 +789,26 @@ async def obtener_foros(
 ):
     return _services.obtener_foros(usuario, db)
 
-
-'''
-@app.get("/api/foro/")
-async def obtener_mensajes_foro(
+# Ruta para cerrar un foro
+@app.delete("/api/foro/{id_foro}")
+async def cerrar_foro(
+    id_foro: int,
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
     db: Session = Depends(_services.get_db)
 ):
-    return _services.obtener_mensajes_foro(usuario, db)
+    return _services.cerrar_foro(id_foro, usuario, db)
 
-@app.get("/api/foro/mis_mensajes")
-async def obtener_mis_mensajes_foro(
-    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
-    db: Session = Depends(_services.get_db)
-):
-    return _services.obtener_mis_mensajes_foro(usuario, db)
-'''
 @app.post("/api/foro/subir_archivo/")
 async def subir_archivo(file: UploadFile):
     return {"url": _services.subir_archivo(file)}
+
+# Obtener todos los foros desactivados de un usuario
+@app.get("/api/foros_desactivados")
+async def obtener_foros_desactivados(
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.obtener_foros_desactivados(usuario, db)
 
 # Cambiar silla
 @app.put("/api/cambiar_silla")

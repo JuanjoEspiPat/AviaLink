@@ -2760,7 +2760,7 @@ def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensaje
 def obtener_foros(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
     db: Session = Depends(get_db)):
     if usuario.tipoUsuario == "Cliente":
-        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_1 == usuario.idUsuario).all()
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_1 == usuario.idUsuario, _models.Chat.estado != "desactivado").all()
         foros_data = []
         for foro in foros:
             foros_data.append({
@@ -2771,7 +2771,7 @@ def obtener_foros(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
             })
         return foros_data
     else:
-        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_2 == usuario.idUsuario).all()
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_2 == usuario.idUsuario, _models.Chat.estado != "desactivado").all()
         foros_data = []
         for foro in foros:
             foros_data.append({
@@ -2782,18 +2782,50 @@ def obtener_foros(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
             })
         return foros_data
 
-'''
-def obtener_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
-    if usuario.tipoUsuario == "Cliente":
-        mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
-    else:
-        mensajes = db.query(_models.Foro).all()
-    return mensajes
+def cerrar_foro(id_foro: int, 
+                usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual), 
+                db: Session = Depends(get_db)):
+    # Verificar si el usuario es un administrador
+    if usuario.tipoUsuario != "Administrador":
+        raise HTTPException(status_code=403, detail="No tienes permiso para cerrar este foro.")
 
-def obtener_mis_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
-    mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
-    return mensajes
-'''
+    # Verificar si el foro existe
+    foro = db.query(_models.Chat).filter(_models.Chat.id == id_foro).first()
+    if not foro:
+        raise HTTPException(status_code=404, detail="Foro no encontrado.")
+    
+    # Cambiar el estado del foro a 'desactivado'
+    foro.estado = "desactivado"
+    
+    db.commit()  # Guardar los cambios en la base de datos
+
+    return {"detail": "Foro cerrado correctamente."}
+
+
+def obtener_foros_desactivados(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
+    if usuario.tipoUsuario == "Cliente":
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_1 == usuario.idUsuario, _models.Chat.estado == "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().nombre,
+                "apellido_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
+    else:
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_2 == usuario.idUsuario, _models.Chat.estado == "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().nombre,
+                "apellido_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
+
 def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
     tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.estado == "Comprado", _models.Tiquetes.clase == datos.clase).first()
     if tiquete:
