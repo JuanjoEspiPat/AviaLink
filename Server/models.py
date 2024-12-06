@@ -19,6 +19,7 @@ class UsuarioGeneral(_database.Base):
     tiquetes = relationship("Tiquetes", back_populates="usuario", cascade="all, delete-orphan")  # Relación con tiquetes
     pasajeros = relationship("Pasajero", back_populates="usuario", cascade="all, delete-orphan")  # Relación con pasajeros
     reservas = relationship("Reserva", back_populates="usuario", cascade="all, delete-orphan")  # Relación con reservas
+    foros = relationship("Foro", back_populates="usuario", cascade="all, delete-orphan")  # Relación con foros
 
     def verificar_contrasena(self, password: str):
         return _hash.bcrypt.verify(password, self.contrasena)   
@@ -213,3 +214,13 @@ class Reserva(_database.Base):
     usuario = relationship("UsuarioGeneral", back_populates="reservas")  # Relación inversa con UsuarioGeneral
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
     vuelo = relationship("Vuelo", back_populates="reservas")
+
+class Foro(_database.Base):
+    __tablename__ = "Foro"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    mensaje = _sql.Column(_sql.String)
+    respuesta = _sql.Column(_sql.String, nullable=True)
+    fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
+    fecha_respuesta = _sql.Column(_sql.DateTime, nullable=True)
+    usuario = relationship("UsuarioGeneral", back_populates="foros")

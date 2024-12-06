@@ -1,0 +1,105 @@
+.crear-foro-container {
+    max-width: 800px; /* Ancho máximo del contenedor */
+    margin: 0 auto; /* Centra el contenedor */
+    padding: 16px; /* Espaciado interno */
+}
+
+/* Labels with larger font size */
+.crear-foro-container label {
+    font-size: 1.25rem; /* Increased label size */
+    font-weight: bold;
+}
+
+.crear-foro-title {
+    border: 1px solid #ccc; /* Borde gris claro */
+    border-radius: 8px; /* Bordes redondeados */
+    padding: 12px; /* Espaciado interno */
+    margin-bottom: 16px; /* Espaciado inferior */
+}
+
+.crear-foro-title input {
+    font-size: 20px; /* Tamaño del texto */
+    font-weight: bold; /* Negrita */
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.crear-foro-description {
+    width: 100%; /* Ancho completo */
+    height: 150px; /* Altura fija */
+    border: 1px solid #ccc; /* Borde gris claro */
+    border-radius: 8px; /* Bordes redondeados */
+    padding: 12px; /* Espaciado interno */
+    margin-bottom: 16px; /* Espaciado inferior */
+    resize: vertical; /* Allow vertical resizing */
+}
+
+.crear-foro-file-input {
+    margin-bottom: 16px; /* Espaciado inferior */
+}
+
+.crear-foro-button-container {
+    display: flex; /* Flexbox para alinear los botones */
+    justify-content: space-between; /* Espacio entre los botones */
+}
+
+/* Botones */
+.crear-foro-button,
+.volver-button {
+    padding: 10px 20px; /* Espaciado interno del botón */
+    background-color: var(--color4); /* Color de fondo verde */
+    color: white; /* Color del texto blanco */
+    border-radius: 5px; /* Bordes redondeados del botón */
+    border: none; /* Sin borde */
+    cursor: pointer; /* Cambia el cursor al pasar sobre el botón */
+}
+
+.volver-button:hover {
+    background-color: var(--color5); /* Color más oscuro al pasar el mouse */
+}
+
+.crear-foro-button:hover {
+    background-color: var(--color6); /* Color más oscuro al pasar el mouse */
+}
+
+/* Estilo de encabezado h1 centrado */
+h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 18px;
+    color: var(--color4);
+}
+
+/* Estilos para etiquetas (labels) generales */
+label {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+/* Media Queries para Responsividad */
+
+@media (max-width: 768px) { 
+.crear-foro-container {
+    padding: 12px; /* Menos espaciado en pantallas pequeñas */
+}
+
+.crear-foro-title, 
+.crear-foro-description {
+    font-size: 16px; /* Tamaño de fuente más pequeño en pantallas pequeñas */
+}
+
+.crear-foro-button, 
+.volver-button {
+    width: 100%; /* Botones ocupan todo el ancho en pantallas pequeñas */
+    margin-top: 10px; /* Espacio entre botones cuando están apilados verticalmente */
+}
+
+.crear-foro-button-container {
+    flex-direction: column; /* Apilar botones en pantallas pequeñas */
+    align-items: center; /* Centrarlos horizontalmente */
+}
+}

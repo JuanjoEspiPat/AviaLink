@@ -23,6 +23,7 @@ app = FastAPI()
 
 origins = [
     "http://localhost:5173",
+    "https://avia-link.vercel.app"
 ]
 
 # Configurar CORS
@@ -738,25 +739,31 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
     return _services.verificar_cambio_silla(datos, db)
 
-# Ruta para checkin por identificación
-@app.post("/api/vuelo_tiquete_identificacion")
-def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
-    return _services.vuelo_checkin_identificacion(datos, db, usuario_actual)
+@app.post("/api/foro/")
+async def crear_mensaje_foro(
+    mensaje: _schemas.CrearMensajeForo,
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.crear_mensaje_foro(usuario, mensaje, db)
 
-# Obtener número de asiento
-@app.get("/api/numero_asiento")
-def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(_services.get_db)):
-    return _services.asiento(vuelo, numeroAsiento, db)
+@app.post("/api/foro/{id_mensaje}/respuesta")
+async def responder_mensaje_foro(
+    id_mensaje: int,
+    respuesta: _schemas.ResponderMensajeForo,
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    if usuario.tipoUsuario != "Administrador":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    return _services.responder_mensaje_foro(id_mensaje, respuesta, db)
 
-#Obtener el asiento de un tiquete
-@app.get("/api/asiento_tiquete")
-def asiento_tiquete(id_tiquete: int, db: Session = Depends(_services.get_db)):
-    return _services.asiento_tiquete(id_tiquete, db)
-
-#Obtener asiento por id de asiento
-@app.get("/api/asiento_id")
-def asiento_id(id_asiento: int, db: Session = Depends(_services.get_db)):
-    return _services.asiento_id(id_asiento, db)
+@app.get("/api/foro/")
+async def obtener_mensajes_foro(
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.obtener_mensajes_foro(usuario, db)
 
 # Cambiar silla
 @app.put("/api/cambiar_silla")

@@ -37,7 +37,8 @@ class UsuarioCreate(UsuarioBase):
 # Esquema para autenticar usuarios 
 class UsuarioLogin(BaseModel):
     idUsuario: int
-    nombreUsuario:str 
+    nombreUsuario: str
+    tipoUsuario: str  # Añadir este atributo
 
 # Esquema para cambiar la contraseña de un usuario
 class CambiarContrasena(BaseModel):
@@ -258,6 +259,15 @@ class CrearPromocion(BaseModel):
     idVuelo: str
     precioClaseEconomica: Optional[int] = None 
     precioPrimeraClase: Optional[int] = None
+
+class CrearMensajeForo(BaseModel):
+    mensaje: str
+
+class CambiarSilla(BaseModel):
+    idTiquete: int
+    numeroAsiento: str
+class ResponderMensajeForo(BaseModel):
+    respuesta: str
 
 #Esquema para obtener un vuelo por id de tiquete o por documento de pasajero
 class VueloCheckInRapido(BaseModel):

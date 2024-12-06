@@ -171,7 +171,7 @@ const Noticias = () => {
                 </Paper>
                 <div className='botones'>
                     <button className='boton-foro'>
-                        <Link to="/foro" className='link-foro'><p className='roboto-bold'>Foro</p></Link>
+                        <Link to="/foro_usuario" className='link-foro'><p className='roboto-bold'>Foro</p></Link>
                     </button>
                     <button className={`boton-susb ${bloquearSuscripcion ? 'bloqueado' : ''}`}  
                             onClick={handleSuscribirse} disabled={bloquearSuscripcion}
