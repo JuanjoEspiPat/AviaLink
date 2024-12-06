@@ -93,7 +93,7 @@ function ResponsiveAppBar() {
         if (registroCompleto) {
           setPages([
             { title: 'Gestionar Vuelos', link: '/gestion_vuelos' },
-            { title: 'Foro', link: '/foro_adm' },
+            { title: 'Foro', link: '/foro_admin' },
           ]);
           setPages2([
             { title: 'Perfil', link: '/perfil', icon: 'icons/setting.svg' },
