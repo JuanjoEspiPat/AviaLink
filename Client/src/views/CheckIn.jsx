@@ -120,11 +120,11 @@ const CheckIn = () => {
                         </select>
                         <input type="text" 
                             name="valor"
-                            placeholder="Ingrese el dato" 
+                            placeholder="Ingrese el campo" 
                             onChange={handleChange}
                         />
                         <button className='roboto-bold button-submit' type="submit"> Buscar</button>
-                    </div>
+                    </div> 
                 </form>
                 {error !== "" && <p className="roboto-bold error-message">{error}</p>}
                 {vuelos.length > 0 && (

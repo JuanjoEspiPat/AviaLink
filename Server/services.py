@@ -2611,6 +2611,38 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
             else:
                 return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
 
+def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
+    administradores = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.tipo_usuario == "administrador").all()
+    if not administradores:
+        raise HTTPException(status_code=404, detail="No hay administradores en el sistema")
+    
+    chats_creados = []
+
+    for administrador in administradores:
+        # Verificar si ya existe un chat entre el usuario y el administrador
+        chat_existente = db.query(_models.Chat).filter(
+            (_models.Chat.usuario_id_1 == usuario.idUsuario) & 
+            (_models.Chat.usuario_id_2 == administrador.idUsuario)
+        ).first()
+
+        if not chat_existente:
+            # Crear un nuevo chat si no existe
+            nuevo_chat = _models.Chat(
+                usuario_id_1=usuario.idUsuario,
+                usuario_id_2=administrador.idUsuario,
+                estado='disponible'  # Estado inicial
+            )
+            db.add(nuevo_chat)
+            db.commit()  # Commit aquí para cada chat creado
+            chats_creados.append(nuevo_chat.id)
+
+    if not chats_creados:
+        return {"detail": "No se crearon nuevos chats, todos ya existían."}
+
+    return {"detail": "Chats creados correctamente.", "chat_ids": chats_creados}
+
+
+
 def crear_mensaje_foro(usuario: _schemas.UsuarioLogin, mensaje: _schemas.CrearMensajeForo, db: Session):
     nuevo_mensaje = _models.Foro(
         usuario_id=usuario.idUsuario,
