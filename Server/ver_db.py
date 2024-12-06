@@ -7,13 +7,10 @@ db = SessionLocal()
 
 try:
     # Mostrar todos los tiquetes y los pasajeros
-    tiquetes = db.query(models.Tiquetes).all()
-    for tiquete in tiquetes:
-        print(tiquete.id)
-
-    pasajeros = db.query(models.Pasajero).all()
-    for pasajero in pasajeros:
-        print(pasajero.id)
+    # Del pasajero 1 convertir su CheckIn a False
+    pasajero = db.query(models.Pasajero).filter(models.Pasajero.id == 1).first()
+    pasajero.CheckIn = False
+    db.commit()
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()
