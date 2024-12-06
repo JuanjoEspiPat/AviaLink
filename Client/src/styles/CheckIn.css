@@ -22,3 +22,8 @@
 .button-submit:has(+ .button-submit) {
     margin-right: 20px;
 }
+
+.container-vuelos{
+    width: 100%;
+    margin-bottom: 10px;
+}
