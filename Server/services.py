@@ -2637,7 +2637,8 @@ def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
             # Verificar si ya existe un chat entre el usuario y el administrador
             chat_existente = db.query(_models.Chat).filter(
                 (_models.Chat.usuario_id_1 == usuario.idUsuario) & 
-                (_models.Chat.usuario_id_2 == administrador.idUsuario)
+                (_models.Chat.usuario_id_2 == administrador.idUsuario) &
+                (_models.Chat.estado != "desactivado")
             ).first()
 
             if not chat_existente:
@@ -2713,7 +2714,8 @@ def obtener_mensajes_foro(id_foro: int,
             {
                 "id_respuesta": respuesta.id,
                 "respuesta": respuesta.respuesta,
-                "fecha_creacion": respuesta.fecha_envio  # Asegúrate de tener esta columna en el modelo Respuesta
+                "fecha_creacion": respuesta.fecha_envio,  # Asegúrate de tener esta columna en el modelo Respuesta
+                "Nombre": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == respuesta.usuario_id).first().nombre,
             }
             for respuesta in respuestas
         ]
@@ -2740,8 +2742,8 @@ def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensaje
     if not foro:
         raise HTTPException(status_code=404, detail="Foro no encontrado")
     
-    if usuario.tipoUsuario == "Administrador":
-        if foro.estado != "tomado":  # Solo cambiar el estado si no está ya tomado
+    if usuario.tipoUsuario == "Administrador" and foro.usuario_id_2 != usuario.idUsuario:
+        if foro.estado != "tomado":  # Solo cambiar el estado si no está ya tomado y el administrador es el asignado
             foro.estado = "tomado"
             db.commit()
 

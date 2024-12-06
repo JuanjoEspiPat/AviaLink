@@ -35,6 +35,7 @@ import EditarReservas from './views/EditarReservas';
 import ForoUsuario from './views/ForoUsuario';
 import ForoAdmin from './views/ForoAdmin';
 import CrearForo from './views/CrearForo';
+import CrearForoAdmin from './views/CrearForoAdmin';
 
 
 import AgregarMaletas from './views/AgregarMaletas';
@@ -261,6 +262,14 @@ function App() {
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 
               ? '/admin' 
+              : '/'
+            } />}/>    
+
+          <Route path='/crear_foro_admin' element={token && tipoUsuario === 'Administrador'  ? <CrearForoAdmin/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Cliente' 
+              ? '/foro_usuario' 
               : '/'
             } />}/>    
       </Routes>

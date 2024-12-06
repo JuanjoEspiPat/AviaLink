@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { UserContext } from '../context/UserContext';
-import { getDataWithToken, postDataWithToken } from '../services/Api';
+import { getDataWithToken, deleteDataWithToken } from '../services/Api';
 import { useNavigate } from 'react-router-dom';
-import '../styles/ForoAdmin.css';
+import '../styles/ForoUsuario.css';
+import Alertas from '../components/Alertas';
 
 const ForoAdmin = () => {
     const { token } = useContext(UserContext);
-    const [forumMessages, setForumMessages] = useState([]);
-    const [responses, setResponses] = useState({}); // Para almacenar las respuestas del administrador
-    const [showResponseBox, setShowResponseBox] = useState({}); // Para controlar la visibilidad del cuadro de respuesta
+    const [forums, setForums] = useState([]);
+    const [forumsMessages, setForumsMessages] = useState([]); // Para almacenar los mensajes de los foros
     const navigate = useNavigate();
+    const [alertMessage, setAlertMessage] = useState('');
 
     useEffect(() => {
         if (token) {
@@ -23,115 +24,77 @@ const ForoAdmin = () => {
                 console.error('No hay token de autenticación');
                 return;
             }
-            const messages = await getDataWithToken('/api/foro/', token);
-            setForumMessages(messages);
+            const foros = await getDataWithToken('/api/foros', token);
+            setForums(foros);
         } catch (error) {
             console.error('Error al cargar mensajes:', error);
         }
     };
 
-    const handleResponseChange = (id, value) => {
-        setResponses(prev => ({ ...prev, [id]: value }));
-    };
-
-    const handleSubmitResponse = async (id) => {
+    const irAlForo = async (id_foro) => {
         try {
-            if (!token) {
-                console.error('No hay token de autenticación');
-                return;
-            }
-
-            // Enviar la respuesta a la API
-            await postDataWithToken(`/api/foro/${id}/respuesta`, { respuesta: responses[id] }, token);
-            
-            // Actualizar el estado para incluir la nueva respuesta
-            setForumMessages(prevMessages => 
-                prevMessages.map(msg => 
-                    msg.id === id ? { ...msg, respuestas: [...(msg.respuestas || []), { nombre: "Admin", fecha: new Date().toLocaleString(), respuesta: responses[id] }] } : msg
-                )
-            );
-
-            alert('Respuesta enviada exitosamente');
-            setResponses(prev => ({ ...prev, [id]: '' })); // Limpiar el campo de respuesta
-            setShowResponseBox(prev => ({ ...prev, [id]: false })); // Ocultar el cuadro de respuesta
+            const response = await getDataWithToken(`/api/foro/${id_foro}`, token);
+            setForumsMessages(response);
+            navigate(`/crear_foro_admin?id=${id_foro}`);
         } catch (error) {
-            console.error('Error al enviar la respuesta:', error);
-            alert('No se pudo enviar la respuesta');
+            console.error('Error al responder:', error);
         }
     };
 
-    const toggleResponseBox = (id) => {
-        setShowResponseBox(prev => ({ ...prev, [id]: !prev[id] }));
+    const cerrarForo = async (id_foro) => {
+        try {
+            await deleteDataWithToken(`/api/foro/${id_foro}`, token);
+            setAlertMessage("Foro cerrado correctamente.");
+            // Actualizar la lista de foros después de cerrar uno
+            fetchForumMessages();
+        } catch (error) {
+            console.error('Error al cerrar el foro:', error);
+            setAlertMessage("No se pudo cerrar el foro.");
+        }
     };
+
+    useEffect(() => {
+        if (alertMessage) {
+            const timer = setTimeout(() => setAlertMessage(''), 3000); // Limpia después de 3 segundos
+            return () => clearTimeout(timer); // Limpia el temporizador si se desmonta
+        }
+    }, [alertMessage]);
 
     return (
         <div className="foro-container">
-            <h1 className="foro-title">Mensajes del Foro</h1>
+            <h1 className="foro-title">Foros Administrativos</h1>
 
             {/* Lista de mensajes */}
             <div>
-                {forumMessages.length === 0 ? (
-                    <p className="text-gray-500 text-center">No hay mensajes en el foro.</p>
-                ) : (
-                    forumMessages.map((msg) => (
-                        <div key={msg.id} className="foro-message">
-                            {msg.titulo && <h4 className="font-bold mb-2">{msg.titulo}</h4>}
-                            <p className="mb-2">{msg.mensaje}</p>
-                            <p className="text-sm text-gray-600">Enviado: {new Date(msg.fecha_creacion).toLocaleString()}</p>
-
-                            {/* Mostrar respuestas */}
-                            {msg.respuestas && msg.respuestas.length > 0 && (
-                                <div className="respuestas-container mt-3">
-                                    {msg.respuestas.map((resp, index) => (
-                                        <div key={index} className="respuesta-item">
-                                            <p><strong>{resp.nombre}</strong> respondió:</p>
-                                            <p>{resp.respuesta}</p>
-                                            <p className="text-sm text-gray-600">Enviado: {resp.fecha}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            {/* Botón para responder */}
-                            <button 
-                                onClick={() => toggleResponseBox(msg.id)}
-                                className="respuesta-button"
-                            >
-                                Responder
-                            </button>
-
-                            {/* Cuadro para escribir respuesta */}
-                            {showResponseBox[msg.id] && (
-                                <>
-                                    <textarea 
-                                        placeholder="Escribe tu respuesta aquí..."
-                                        value={responses[msg.id] || ''}
-                                        onChange={(e) => handleResponseChange(msg.id, e.target.value)}
-                                        className="mb-2 w-full border rounded-md p-2"
-                                    />
-                                    <button 
-                                        onClick={() => handleSubmitResponse(msg.id)}
-                                        className="respuesta-submit-button"
-                                    >
-                                        Enviar Respuesta
-                                    </button>
-                                </>
-                            )}
+                {forums.map(msg => (
+                    <div key={msg.id_foro} className="foro-message">
+                        <div className="foro-message-header">
+                            <h3>Administrador: {msg.nombre_cliente} {msg.apellido_cliente}</h3>
+                            <p>{msg.estado === "disponible" ? "Disponible" : "En curso"}</p>
                         </div>
-                    ))
-                )}
+                        <p>{msg.mensaje}</p>
+                        <div className="foro-message-responses">
+                            {msg.respuestas && msg.respuestas.map((resp, index) => (
+                                <div key={index} className="foro-message-response">
+                                    <p>{resp.Nombre} - {new Date(resp.fecha_creacion).toLocaleString()}</p>
+                                    <p>{resp.respuesta}</p>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="foro-message-actions">
+                            <button onClick={() => irAlForo(msg.id_foro)}>
+                                Ir al foro
+                            </button>
+                            <button onClick={() => cerrarForo(msg.id_foro)}>
+                                Cerrar Foro
+                            </button>
+                        </div>
+                    </div>
+                ))}
             </div>
 
-            {/* Botón para cerrar el foro */}
-            <div className="foro-button-container">
-                <button 
-                    onClick={() => navigate('/crear_foro')} // Redirige a CrearForo
-                    className="foro-button"
-                >
-                    Crear Nueva Publicación
-                </button>
-                {/* Aquí puedes agregar más funcionalidad si es necesario */}
-            </div>
+            {/* Renderizar la alerta si hay un mensaje */}
+            {alertMessage && <Alertas mensaje={alertMessage} />}
         </div>
     );
 };

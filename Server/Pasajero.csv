@@ -1,9 +1,2 @@
 id,tipoDocumento,numeroDocumento,nombre,apellido,fechaNacimiento,telefono,correoElectronico,genero,nombreContacto,correoContacto,vuelo_id,usuario_id,tiquete_id,CheckIn
-1,Cédula,1004756531,Luis Fernando,jhjhhjhjhhj,2000-02-22,8877787878,juan.espinosa1@utp.edu.co,Masculino,Daniel,juan.espinosa1@utp.edu.co,8VLU8J,2,1,False
-2,Cédula,12012019,Luis Fernando,jhjhhjhjhhj,2000-05-05,8877787878,luisfer23@example.com,Masculino,Daniel,luisfer23@example.com,8VLU8J,2,2,False
-3,Cédula,1004756531,Luis Fernando,jhjhhjhjhhj,2000-05-05,8877787878,juan.espinosa1@utp.edu.co,Masculino,Daniel,juan.espinosa1@utp.edu.co,K878DI,2,3,False
-4,Cédula,12012019,Luis Fernando,jhjhhjhjhhj,2000-08-08,8877787878,luisfer23@example.com,Masculino,Daniel,luisfer23@example.com,K878DI,2,4,False
-5,Cédula,1004756532,Luis Fernando,jhjhhjhjhhj,2000-03-31,8877787878,juan.espinosa1@utp.edu.co,Masculino,Daniel,juan.espinosa1@utp.edu.co,K878DI,2,5,False
-6,Cédula,12012010,Luis Fernando,jhjhhjhjhhj,2000-02-22,8877787878,luisfer23@example.com,Masculino,Daniel,luisfer23@example.com,K878DI,2,6,False
-7,Cédula,1004756531,Luis Fernando,jhjhhjhjhhj,2000-02-22,8877787878,juan.espinosa1@utp.edu.co,Masculino,Daniel,juan.espinosa1@utp.edu.co,RH9QLR,2,7,False
-8,Cédula,12012019,Luis Fernando,jhjhhjhjhhj,2000-05-05,8877787878,luisfer23@example.com,Masculino,Daniel,luisfer23@example.com,RH9QLR,2,8,False
+1,Cédula,12345678,Sebastian,Conde,2000-05-05,8877787878,luissebastian.conde@utp.edu.co,Masculino,Liliana,luisfer23@example.com,8VLU8J,2,1,False

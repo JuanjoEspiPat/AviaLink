@@ -6,36 +6,24 @@ import services
 db = SessionLocal()
 
 try:
-    # Mostrar todos los tiquetes y los pasajeros
-    # Del pasajero 1 convertir su CheckIn a False
-    tiquetes = db.query(models.Tiquetes).all()
-    for tiquete in tiquetes:
-        print(tiquete.id, tiquete.pasajero_id)
+    # Eliminar todos los chats
+    db.query(models.Chat).delete()
+    db.commit()
 
-    pasajeros = db.query(models.Pasajero).all()
-    for pasajero in pasajeros:
-        print(pasajero.id, pasajero.CheckIn)
+    # Eliminar todos los mensajes
+    db.query(models.Mensaje).delete()
+    db.commit()
 
-    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.id == 1).first()
-    asiento = db.query(models.Asiento).filter(models.Asiento.id == tiquete.asiento_id).first()
-    print(f"El pasajero {tiquete.pasajero_id} con el asiento {asiento.id}")
-
-    #Mostrar asiento con este id: QP5OYU-A19
-    asiento = db.query(models.Asiento).filter(models.Asiento.id == "8VLU8J-B24").first()
-    print(f"El asiento {asiento.id} con el estado {asiento.estado}, cliente {asiento.cliente_id}")
-    asiento = db.query(models.Asiento).filter(models.Asiento.id == "8VLU8J-B25").first()
-    print(f"El asiento {asiento.id} con el estado {asiento.estado}, cliente {asiento.cliente_id}")
-
-    #Reserva que tenga el pasajero 1
-    reserva = db.query(models.Reserva).filter(models.Reserva.id == 1).first()
-    print(f"La reserva {reserva.id}")
+    # Eliminar todas las respuestas
+    db.query(models.Respuesta).delete()
+    db.commit()
 
 except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
     db.close()
-    
+
 
 '''
 import pandas as pd
@@ -65,6 +53,8 @@ clases_a_importar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
+    models.Chat,
+    models.Mensaje,
 
 ]
 
@@ -116,6 +106,8 @@ clases_a_exportar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
+    models.Chat,
+    models.Mensaje,
 
     # No incluyas Tarjeta, Credito, y Debito
 ]

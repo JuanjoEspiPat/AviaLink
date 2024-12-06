@@ -8,15 +8,14 @@ import Alertas from '../components/Alertas';
 const ForoUsuario = () => {
     const { token } = useContext(UserContext);
     const [forums, setForums] = useState([]);
-    const [responses, setResponses] = useState({}); // Para almacenar las respuestas del usuario
-    const [showResponseBox, setShowResponseBox] = useState({}); // Para controlar la visibilidad del cuadro de respuesta
-    const [forumsMessages, setForumsMessages] = useState([]); // Para almacenar los mensajes de los foros
-    const navigate = useNavigate();
+    const [resolvedForums, setResolvedForums] = useState([]); // Para almacenar los foros desactivados
     const [alertMessage, setAlertMessage] = useState('');
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (token) {
             fetchForumMessages();
+            fetchResolvedForums(); // Cargar foros desactivados
         }
     }, [token]);
 
@@ -33,19 +32,29 @@ const ForoUsuario = () => {
         }
     };
 
+    const fetchResolvedForums = async () => {
+        try {
+            if (!token) return;
+            const response = await getDataWithToken('/api/foros_desactivados', token);
+            setResolvedForums(response); // Almacena los foros desactivados
+        } catch (error) {
+            console.error('Error al cargar foros desactivados:', error);
+        }
+    };
+
     const handleCrearForo = async () => {
         try {
             const response = await postDataWithToken('/api/foro', {}, token);
             if (response.detail) {
-                setAlertMessage("Ya hay un foro en curso"); // Actualiza el estado con el mensaje
+                console.log(response.detail);
+                setAlertMessage("Ya hay un foro en curso");
             }
             // Actualizar la lista de foros después de crear uno nuevo
-            await fetchForumMessages(); // Esperar a que se complete la actualización
+            await fetchForumMessages();
         } catch (error) {
             console.error('Error al crear el foro:', error);
         }
     };
-
 
     useEffect(() => {
         if (alertMessage) {
@@ -57,7 +66,6 @@ const ForoUsuario = () => {
     const irAlForo = async (id_foro) => {
         try {
             const response = await getDataWithToken(`/api/foro/${id_foro}`, token);
-            setForumsMessages(response);
             navigate(`/crear_foro?id=${id_foro}`);
         } catch (error) {
             console.error('Error al responder:', error);
@@ -74,7 +82,7 @@ const ForoUsuario = () => {
                     <div key={msg.id_foro} className="foro-message">
                         <div className="foro-message-header">
                             <h3>Administrador: {msg.nombre_administrador} {msg.apellido_administrador}</h3>
-                            <p>{msg.estado === "disponible" ? "Disponible" : "No disponible"}</p>
+                            <p>{msg.estado === "disponible" ? "Disponible" : "En curso"}</p>
                         </div>
                         <p>{msg.mensaje}</p>
                         <div className="foro-message-responses">
@@ -97,7 +105,7 @@ const ForoUsuario = () => {
             {/* Botón para crear nueva publicación */}
             <div className="foro-button-container">
                 <button 
-                    onClick={() => handleCrearForo()} // Redirige a CrearForo
+                    onClick={handleCrearForo} // Redirige a CrearForo
                     className="foro-button"
                 >
                     Crear Nuevo Foro
@@ -105,6 +113,19 @@ const ForoUsuario = () => {
                 {/* Renderizar la alerta si hay un mensaje */}
                 {alertMessage && <Alertas mensaje={alertMessage} />}
             </div>
+
+            {/* Sección para mostrar foros desactivados */}
+            <h2 className="mt-6 text-xl font-bold">Publicaciones Resueltas</h2>
+            {resolvedForums.length > 0 ? (
+                resolvedForums.map(foro => (
+                    <div key={foro.id_foro} className="foro-cajon">
+                        <h3>Administrador: {foro.nombre_administrador} {foro.apellido_administrador}</h3>
+                        <p>Estado: {foro.estado}</p>
+                    </div>
+                ))
+            ) : (
+                <p>No hay publicaciones resueltas.</p>
+            )}
         </div>
     );
 };

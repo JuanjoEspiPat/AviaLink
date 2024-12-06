@@ -3,4 +3,4 @@ id,nombreTitular,numeroTarjeta,fechaVencimiento,codigoSeguridad,direccionTitular
 5,ANA MARIA,1800123424123222,2028-10-30,234,Calle 3 # 7-28,Credito,5,100000000.0,12.0,
 6,Juan Jose,4321234234444432,2028-11-29,123,Carrera 4 234 ,Debito,5,,,100000000.0
 7,ANA MARIA,6688888888888888,2029-11-16,554,Calle 3 # 7-28,Debito,5,,,100000000.0
-8,Sebastian Conde,4419192812398123,2025-11-09,789,"Calle 15, Cali, Valle del Cauca, Colombia",Debito,2,,,99380000.0
+8,Sebastian Conde,4419192812398123,2025-11-09,789,"Calle 15, Cali, Valle del Cauca, Colombia",Debito,2,,,99250000.0

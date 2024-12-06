@@ -225,7 +225,7 @@ class Chat(_database.Base):
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     usuario_id_1 = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
     usuario_id_2 = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
-    estado = _sql.Column(_sql.Enum('disponible', 'tomado', name='estado_chat'), default='disponible') # Estado del chat
+    estado = _sql.Column(_sql.Enum('disponible', 'tomado', 'desactivado', name='estado_chat'), default='disponible') # Estado del chat
     
     usuario_1 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_1], back_populates="chats")
     usuario_2 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_2], back_populates="chats_recibidos")
