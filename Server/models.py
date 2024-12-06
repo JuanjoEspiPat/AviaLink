@@ -219,7 +219,9 @@ class Foro(_database.Base):
     __tablename__ = "Foro"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))
+    titulo = _sql.Column(_sql.String)
     mensaje = _sql.Column(_sql.String)
+    archivos = _sql.Column(MutableList.as_mutable(JSON), default=list)  # Lista de archivos opcionales
     respuesta = _sql.Column(_sql.String, nullable=True)
     fecha_creacion = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
     fecha_respuesta = _sql.Column(_sql.DateTime, nullable=True)
