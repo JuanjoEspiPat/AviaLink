@@ -15,8 +15,8 @@ const Alertas = ({ mensaje, redirige, link, onConfirm, onCancel, onClick}) => {
 
     const handleCerrarAlerta = () => {
         setMostrarAlerta(false);
-        if (onClick) onClick();
         if (onCancel) onCancel();
+        if (onClick) onClick();
     };
 
     const handleConfirm = () => {

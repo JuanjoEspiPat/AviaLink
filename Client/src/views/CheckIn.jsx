@@ -6,6 +6,7 @@ import Alertas from '../components/Alertas';
 import { postData } from '../services/Api';
 import VueloCard from '../components/VueloCard';
 import VueloCardCheckIn from '../components/VueloCardCheckIn';
+import { useNavigate } from 'react-router-dom';
 
 
 const CheckIn = () => {
@@ -14,7 +15,9 @@ const CheckIn = () => {
     const [alerta, setAlerta] = useState("");
     const [error, setError] = useState("");
     const [vuelos, setVuelos] = useState([]);
-
+    const [alertaCambioSilla, setAlertaCambioSilla] = useState("");
+    const [silla, setSilla] = useState("");
+    const navigate = useNavigate();
     const documento_regex = /^[0-9]+$/;
     const [formData, setFormData] = useState({
         tipo: "",
@@ -60,9 +63,6 @@ const CheckIn = () => {
             setError("Debe completar todos los campos");
             return;
         }
-        else{
-            console.log(formData)
-        }
         if (error !== "") {
             return;
         }
@@ -84,7 +84,6 @@ const CheckIn = () => {
         try {
             const response = await postData('/api/vuelo_tiquete', data);
             setVuelos([response]);
-            console.log(vuelos)
         } catch (error) {
             if (error.response) {
                 setError(error.response.data.detail);
@@ -94,10 +93,49 @@ const CheckIn = () => {
         }
     }
 
-    const handleCheckIn = () => {
-        console.log("Check-in realizado");
+    const obtenerSilla = async () => {
+        try {
+            const data = {
+                "idTiquete": 0,
+                "documentoPasajero": "",
+            }
+    
+            if (formData.tipo === "codigo") {
+                data.idTiquete = formData.valor;
+            } else {
+                data.documentoPasajero = formData.valor;
+            }
+            const response = await postData('/api/verificar_cambio_silla', data);
+            setSilla(response);
+            return response;
+        } catch (error) {
+            if (error.response) {
+                setError(error.response.data.detail);
+            } else {
+            setError("Error al realizar el check-in. Por favor, intenta nuevamente.");
+            }
+            return false;
+        }
     }
 
+    const handleCheckInRapido  = async ()  => {
+        /*Esperar a obtener silla*/
+        const sillass= await obtenerSilla();
+        setSilla([sillass]);
+        if (sillass) {
+            setAlertaCambioSilla("¿Desea cambiar de silla? Este solo se puede realizar una vez y antes de completar el check-in");
+        } else {
+            navigate('/check-in-rapido', { state: { idVuelo: vuelos[0][0].id, clase: vuelos[0][1]} });
+        }
+    }
+
+    const onConfirmCambioSilla = () => {
+        navigate('/cambio_silla', { state: { idVuelo: vuelos[0][0].id, clase: vuelos[0][1], sillas:silla, tipo_check_in:'rapido'} });
+    }
+
+    const onCancelCambioSilla = () => {
+        navigate('/check-in-rapido', { state: { idVuelo: vuelos[0][0].id, clase: vuelos[0][1]} });
+    }
     return (
         <section className="section-check-in">
             {checkIn === "" ? (
@@ -138,7 +176,7 @@ const CheckIn = () => {
                     <div className="container-vuelos">
                         {vuelos.map((vuelo) => (
                             <div key={vuelo.id}>
-                                <VueloCardCheckIn vuelo={vuelo[0]} onCheckIn={handleCheckIn} disponible={vuelo[2]} />
+                                <VueloCardCheckIn vuelo={vuelo[0]} onCheckIn={handleCheckInRapido} disponible={vuelo[2]} />
                             </div>
                         ))}
                     </div>
@@ -156,6 +194,7 @@ const CheckIn = () => {
             </>
             )}
             {alerta !== "" && <Alertas mensaje={alerta} onClick={onClickAlerta}/>}
+            {alertaCambioSilla !== "" && <Alertas mensaje={alertaCambioSilla} onConfirm={onConfirmCambioSilla} onCancel={onCancelCambioSilla}/>}
         </section>
     )
 }
