@@ -2632,3 +2632,166 @@ def obtener_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
     else:
         mensajes = db.query(_models.Foro).all()
     return mensajes
+
+def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.estado == "Comprado", _models.Tiquetes.clase == datos.clase).first()
+    if tiquete:
+        if not tiquete:
+            raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if not pasajero:
+            raise HTTPException(status_code=404, detail="Pasajero no encontrado")
+        
+        usuario = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == usuario_actual.idUsuario).first()
+        if pasajero.numeroDocumento != usuario.dni:
+            raise HTTPException(status_code=403, detail="Ese no es tu número de documento")
+        
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+
+        if vuelo.tipoVuelo == "Internacional":
+            # El check-in para vuelos internacionales se realiza 3 horas antes
+            fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+            ahora = datetime.now()
+            tiempo_minimo = fecha_hora - timedelta(hours=3)
+
+            if ahora > tiempo_minimo:
+                raise HTTPException(status_code=400, detail="El tiempo para realizar el check-in ha expirado")
+        
+        if vuelo.tipoVuelo == "Nacional":
+            # El check-in para vuelos nacionales se realiza 1 hora antes
+            fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+            ahora = datetime.now()
+            tiempo_minimo = fecha_hora - timedelta(hours=1)
+
+            if ahora > tiempo_minimo:
+                raise HTTPException(status_code=400, detail="El tiempo para realizar el check-in ha expirado")
+            
+        lista_pasajeros = []
+
+        #Buscar entre las reservas del mismo vuelo del tiquete
+        reserva = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario_actual.idUsuario, _models.Reserva.vuelo_id == tiquete.vuelo_id, _models.Reserva.clase == tiquete.clase).first()
+        if not reserva:
+            #No hay reservas para este vuelo, se puede cambiar de silla, crear reserva
+            nueva_reserva = _models.Reserva(
+                usuario_id = usuario_actual.idUsuario,
+                vuelo_id = vuelo.id,
+                clase = tiquete.clase
+            )
+
+            db.add(nueva_reserva)
+            db.commit()
+
+            lista_pasajeros = []
+            pasajeros_del_usuario = db.query(_models.Pasajero).filter(_models.Pasajero.usuario_id == usuario_actual.idUsuario, _models.Pasajero.vuelo_id == vuelo.id).all()
+            for pasajero in pasajeros_del_usuario:
+                tiquete_pasajero = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+                if tiquete_pasajero.clase == tiquete.clase:
+                    lista_pasajeros.append(pasajero)
+
+            for pasajero in lista_pasajeros:
+                nueva_reserva.tiquetes.append(pasajero.tiquete_id)
+
+            db.commit()
+
+        else:
+            tiquetes_reserva = reserva.tiquetes
+
+            #Devolver los datos de todos los pasajeros de ese vuelo, con la clase del tiquete y del usuario
+            pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.vuelo_id == vuelo.id, _models.Pasajero.usuario_id == usuario_actual.idUsuario).all()
+            lista_pasajeros = []
+
+            for pasajero in pasajeros:
+                tiquete_pasajero = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+                
+                #Buscar en la lista de tiquetes de la reserva si se encuentra el id de este tiquete
+                for id_tiquete in tiquetes_reserva:
+                    id_tiquete = int(id_tiquete)
+                    if id_tiquete == tiquete_pasajero.id:
+                        continue #No se puede cambiar de silla si está en la lista de tiquetes de la reserva
+                    else:
+                        lista_pasajeros.append(pasajero) #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+
+                if tiquete_pasajero.clase != tiquete.clase and tiquete_pasajero in lista_pasajeros:
+                    lista_pasajeros.remove(pasajero)
+
+        return vuelo, tiquete.clase, lista_pasajeros
+    
+def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(get_db)):
+    cadena = f"{vuelo}-{numeroAsiento}" 
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    return asiento
+    
+def asiento_tiquete(id_tiquete: int, db: Session = Depends(get_db)):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == id_tiquete).first()
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    
+    cadena = f"{tiquete.vuelo_id}-{tiquete.numeroAsiento}"
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    return asiento
+
+def asiento_id(id_asiento: str, db: Session = Depends(get_db)):
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == id_asiento).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    return asiento
+
+
+def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == datos.idTiquete, _models.Tiquetes.estado == "Comprado").first()
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    
+    cadena = f"{tiquete.vuelo_id}-{datos.numeroAsiento}"
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    if asiento.estado != "Disponible":
+        raise HTTPException(status_code=400, detail="El asiento ya está ocupado")
+    
+    asiento.estado = "Comprado"
+    asiento.cliente_id = tiquete.usuario_id
+
+    asiento_anterior = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+    if asiento_anterior:
+        asiento_anterior.estado = "Disponible"
+        asiento_anterior.cliente_id = None
+        tiquete.asiento_id = asiento.id
+
+        #Agregar el asiento a una reserva existente o crear una nueva
+        usuario_titular = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == tiquete.usuario_id).first()
+
+        #Buscar entre las reservas del mismo vuelo del tiquete
+        reserva = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario_titular.idUsuario, _models.Reserva.vuelo_id == tiquete.vuelo_id, _models.Reserva.clase == tiquete.clase).first()
+        if not reserva:
+            #No hay reservas para este vuelo, se puede cambiar de silla, crear reserva
+            nueva_reserva = _models.Reserva(
+                usuario_id = usuario_titular.idUsuario,
+                vuelo_id = tiquete.vuelo_id,
+                clase = tiquete.clase
+            )
+
+            db.add(nueva_reserva)
+            db.commit()
+
+            nueva_reserva.tiquetes.append(tiquete.id)
+            db.commit()
+            return {"detail": "Silla cambiada correctamente"}
+
+        else:
+            tiquetes_reserva = reserva.tiquetes
+            if tiquete.id not in tiquetes_reserva:  # Verifica si el tiquete ya está en la reserva
+                reserva.tiquetes.append(tiquete.id)
+                db.commit()
+                return {"detail": "Silla cambiada correctamente"} #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva

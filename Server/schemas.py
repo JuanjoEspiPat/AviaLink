@@ -260,13 +260,21 @@ class CrearPromocion(BaseModel):
     precioClaseEconomica: Optional[int] = None 
     precioPrimeraClase: Optional[int] = None
 
-#Esquema para obtener un vuelo por id de tiquete o por documento de pasajero
-class VueloCheckInRapido(BaseModel):
-    idTiquete: Optional[int] = None
-    documentoPasajero: Optional[str] = None
-
 class CrearMensajeForo(BaseModel):
     mensaje: str
 
 class ResponderMensajeForo(BaseModel):
     respuesta: str
+
+#Esquema para obtener un vuelo por id de tiquete o por documento de pasajero
+class VueloCheckInRapido(BaseModel):
+    idTiquete: Optional[int] = None
+    documentoPasajero: Optional[str] = None
+
+class VueloCheckInIdentificacion(BaseModel):
+    idVuelo: str
+    clase: str
+
+class CambiarSilla(BaseModel):
+    idTiquete: int
+    numeroAsiento: str
