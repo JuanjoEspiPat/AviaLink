@@ -52,6 +52,7 @@ const Main = () => {
     const [regex, setRegex] = useState(new RegExp("[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"));
     const [rangoPrecio, setRangoPrecio] = useState("");
     const [vuelosProgramados, setVuelosProgramados] = useState([]);
+    const [vuelosRecomendados, setVuelosRecomendados] = useState([]);
 
     const navigate = useNavigate();
     const handleNavigate = (result, buscado) => {
@@ -125,6 +126,22 @@ const Main = () => {
     
         fetchVuelos();
     }, []);
+
+    useEffect(() => {
+        const fetchVuelosRecomendados = async () => {
+            try {
+                const response = await getDataWithToken(`/api/vuelos_recomendados`, token);
+                // Verificar si la respuesta es un objeto y convertirla a un array
+                const vuelosProgramadosArray = response && typeof response === 'object' ? Object.values(response) : [];
+                setVuelosRecomendados(vuelosProgramadosArray);
+            } catch (error) {
+                console.error("Error fetching vuelos programados:", error);
+                setVuelosRecomendados([]);
+            }
+        };
+    
+        fetchVuelosRecomendados();
+    }, [token]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -380,21 +397,19 @@ const Main = () => {
                 </Link>
             </div> 
             <div className="section-news">
-                <h1>Vuelos recientes</h1>
+                <h1>Vuelos recomendados</h1>
                 <div className="container-news">
-                {vuelosProgramados && vuelosProgramados.length > 0 ? (
-                    // Crear un conjunto para almacenar destinos únicos
+                {vuelosRecomendados && vuelosProgramados.length > 0 ? (
                     (() => {
                         const destinosUnicos = new Set();
                         const vuelosFiltrados = [];
 
                         for (const vuelo of vuelosProgramados) {
-                            // Si el destino no está en el conjunto, agregarlo
                             if (!destinosUnicos.has(vuelo.ciudadDestino)) {
                                 destinosUnicos.add(vuelo.ciudadDestino);
                                 vuelosFiltrados.push(vuelo);
                             }
-                            // Terminar si ya tenemos tres vuelos
+                            
                             if (vuelosFiltrados.length === 3) break;
                         }
 
@@ -402,9 +417,9 @@ const Main = () => {
                             <CardNews key={index} vuelo={vuelo} />
                         ));
                     })()
-                ) : (
-                    <p>No hay vuelos programados</p>
-                )}
+                ) : 
+                    <p className="roboto-bold">No hay vuelos recomendados</p>
+                }
                 </div>
                 <button className="button-news roboto-bold" onClick={() => navigate('/noticias')}>Ver más</button>
             </div>

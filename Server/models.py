@@ -210,7 +210,7 @@ class Reserva(_database.Base):
     __tablename__ = "Reserva"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     usuario_id = _sql.Column(_sql.Integer, _sql.ForeignKey('UsuarioGeneral.idUsuario'))  # Relación con Usuario
-    tiquetes = _sql.Column(MutableList.as_mutable(JSON), default=list)
+    tiquetes = _sql.Column(MutableList.as_mutable(JSON), default=lambda: [])
     clase = _sql.Column(_sql.String)
     usuario = relationship("UsuarioGeneral", back_populates="reservas")  # Relación inversa con UsuarioGeneral
     vuelo_id = _sql.Column(_sql.String, _sql.ForeignKey('Vuelo.id'))
