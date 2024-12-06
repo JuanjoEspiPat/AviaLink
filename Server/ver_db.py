@@ -1,4 +1,4 @@
-'''from database import SessionLocal  # Importa tu sesión de base de datos
+from database import SessionLocal  # Importa tu sesión de base de datos
 import models  # Asegúrate de importar los modelos correctamente
 import services
 
@@ -6,11 +6,13 @@ import services
 db = SessionLocal()
 
 try:
-    #services.enviar_correo_imagenes("luissebastian.conde@utp.edu.co", "Prueba", "Prueba", ["../Client/public/img/Arauca.png", "../Client/public/img/Armenia.png"])
-    #Mostrar todos los tiquetes de un usuario
-    tiquetes = db.query(models.Tiquetes).filter(models.Tiquetes.usuario_id == 2).all()
-    for tiquete in tiquetes:
-        print(tiquete.id)
+    #Eliminar todos los chats
+    db.query(models.Chat).delete()
+    db.commit()
+
+    # Eliminar todos los mensajes
+    db.query(models.Mensaje).delete()
+    db.commit()
     
 
 
@@ -21,9 +23,10 @@ except Exception as e:
     print(f"Error: {e}")
 finally:
     # Cierra la sesión
-    db.close()'''
+    db.close()
+    
 
-
+'''
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -51,7 +54,6 @@ clases_a_importar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
-    models.Foro,
 
 ]
 
@@ -71,7 +73,7 @@ def importar_data():
             print(f'Error importando {file_name}: {e}')
 
 # Ejecuta la función de importación
-importar_data()
+importar_data()'''
 
 '''
 import pandas as pd
@@ -103,7 +105,6 @@ clases_a_exportar = [
     models.EnCarrito,
     models.Promociones,
     models.Maleta,
-    models.Foro,
 
     # No incluyas Tarjeta, Credito, y Debito
 ]

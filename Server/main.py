@@ -752,27 +752,48 @@ async def crear_foro(
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
     db: Session = Depends(_services.get_db)
 ):
+    if usuario.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     return _services.crear_foro(usuario, db)
 
-#@app.post("/api/foro/")
+@app.post("/api/foro_mensaje/")
 async def crear_mensaje_foro(
     mensaje: _schemas.CrearMensajeForo,
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
     db: Session = Depends(_services.get_db)
 ):
+    if usuario.tipoUsuario != "Cliente":
+        raise HTTPException(status_code=403, detail="No tienes permisos para realizar esta acción")
     return _services.crear_mensaje_foro(usuario, mensaje, db)
+
+#Obtener todos los mensajes de un foro
+@app.get("/api/foro/{id_foro}")
+async def obtener_mensajes_foro(
+    id_foro: int,
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.obtener_mensajes_foro(id_foro, usuario, db)
 
 @app.post("/api/foro/{id_mensaje}/respuesta")
 async def responder_mensaje_foro(
     id_mensaje: int,
     respuesta: _schemas.ResponderMensajeForo,
+    db: Session = Depends(_services.get_db),
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)
+):
+    return _services.responder_mensaje_foro(id_mensaje, respuesta, db, usuario)
+
+#Obtener todos los foros del usuario
+@app.get("/api/foros")
+async def obtener_foros(
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
     db: Session = Depends(_services.get_db)
 ):
-    if usuario.tipoUsuario != "Administrador":
-        raise HTTPException(status_code=403, detail="No autorizado")
-    return _services.responder_mensaje_foro(id_mensaje, respuesta, db)
+    return _services.obtener_foros(usuario, db)
 
+
+'''
 @app.get("/api/foro/")
 async def obtener_mensajes_foro(
     usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
@@ -786,7 +807,7 @@ async def obtener_mis_mensajes_foro(
     db: Session = Depends(_services.get_db)
 ):
     return _services.obtener_mis_mensajes_foro(usuario, db)
-
+'''
 @app.post("/api/foro/subir_archivo/")
 async def subir_archivo(file: UploadFile):
     return {"url": _services.subir_archivo(file)}

@@ -230,16 +230,28 @@ class Chat(_database.Base):
     usuario_1 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_1], back_populates="chats")
     usuario_2 = relationship("UsuarioGeneral", foreign_keys=[usuario_id_2], back_populates="chats_recibidos")
     
-    mensajes = relationship("Mensaje", back_populates="chat")
+    mensajes = relationship("Mensaje", back_populates="chat", cascade="all, delete-orphan")
+
 
 # Modelo para Mensajes
 class Mensaje(_database.Base):
     __tablename__ = "Mensaje"
     id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
     chat_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Chat.id'))
-    titulo = _sql.Column(_sql.String)
+    titulo = _sql.Column(_sql.String, nullable=True)  # Hacer que el título sea opcional
     descripcion = _sql.Column(_sql.String)
     archivos = _sql.Column(MutableList.as_mutable(JSON), default=lambda: [])  # Lista de archivos opcionales
     fecha_envio = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
 
     chat = relationship("Chat", back_populates="mensajes")
+    respuestas = relationship("Respuesta", back_populates="mensaje", cascade="all, delete-orphan")
+
+# Modelo para los mensajes de respuesta
+class Respuesta(_database.Base):
+    __tablename__ = "Respuesta"
+    id = _sql.Column(_sql.Integer, primary_key=True, autoincrement=True)
+    mensaje_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Mensaje.id'))
+    respuesta = _sql.Column(_sql.String)  # Descripción de la respuesta
+    fecha_envio = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
+
+    mensaje = relationship("Mensaje", back_populates="respuestas")
