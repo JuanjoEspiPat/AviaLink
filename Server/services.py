@@ -2741,6 +2741,8 @@ def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensaje
                 db.delete(otro_foro)  # Eliminar el foro
 
             db.commit()  # Guardar cambios en todos los foros desactivados
+        else:
+            raise HTTPException(status_code=400, detail="Foro ya ha sido tomado por otro administrador")
 
     respuesta_mensaje = _models.Respuesta(
         mensaje_id = id_mensaje,
