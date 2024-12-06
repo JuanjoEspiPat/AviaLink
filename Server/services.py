@@ -3085,3 +3085,19 @@ def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(get_usua
     ]
 
     return vuelos_recomendados
+
+def asientos_vuelo(id_vuelo: str, db: Session = Depends(get_db)):
+    asientos = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == id_vuelo).all()
+    if not asientos:
+        raise HTTPException(status_code=404, detail="Asientos no encontrados")
+    
+    asientos_formateados = []
+    for asiento in asientos:
+        asientos_formateados.append({
+            "id": asiento.id,
+            "estado": asiento.estado,
+            "clase": asiento.clase,
+            "cliente_id": asiento.cliente_id
+        })
+    
+    return asientos_formateados

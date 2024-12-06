@@ -830,6 +830,11 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(_services.get_db)):
 def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
     return _services.vuelos_recomendados(usuario_actual, db)
 
+# Lista de asientos de un vuelo
+@app.get("/api/asientos_vuelo")
+def asientos_vuelo(id_vuelo: str, db: Session = Depends(_services.get_db)):
+    return _services.asientos_vuelo(id_vuelo, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
