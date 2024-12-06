@@ -3032,13 +3032,13 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Pasajeros no encontrados")
     
     for pasajero, pasajero_recibido in zip(pasajeros_reales, pasajeros_recibidos):
-        if pasajero.numeroDocumento != pasajero_recibido["numeroDocumento"]:
+        if pasajero.numeroDocumento != pasajero_recibido.numeroDocumento:
             raise HTTPException(status_code=403, detail="Número de documento incorrecto")
-        if pasajero.tipoDocumento != pasajero_recibido["tipoDocumento"]:
+        if pasajero.tipoDocumento != pasajero_recibido.tipoDocumento:
             raise HTTPException(status_code=403, detail="Tipo de documento incorrecto")
-        if pasajero.nombre != pasajero_recibido["Nombres"]:
+        if pasajero.nombre != pasajero_recibido.Nombres:
             raise HTTPException(status_code=403, detail="Nombre incorrecto")
-        if pasajero.apellido != pasajero_recibido["Apellidos"]:
+        if pasajero.apellido != pasajero_recibido.Apellidos:
             raise HTTPException(status_code=403, detail="Apellido incorrecto")
         
         #Crear checkin
