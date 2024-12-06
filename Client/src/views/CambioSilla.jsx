@@ -156,7 +156,7 @@ const CambioSilla = () => {
       // Filter reserved seats, excluding the seat in sillas[0][1]
       const reservedSeatsFromApi = asientosVuelo
         .filter(asiento => 
-          asiento.estado === "Reservado" && 
+          (asiento.estado === "Reservado" || asiento.estado === "Comprado") && 
           asiento.id !== sillas[0][1]
         )
         .map(asiento => asiento.id.slice(-2)); // Extract seat identifier (e.g., 'A1')
