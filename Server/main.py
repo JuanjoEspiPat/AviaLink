@@ -781,6 +781,11 @@ async def responder_mensaje_foro(
 ):
     return _services.responder_mensaje_foro(id_mensaje, respuesta, db, usuario)
 
+# Verificar si el mensaje respuesta último es de un administrador
+@app.get("/api/verificar_administrador_respuesta/{id_mensaje}")
+async def verificar_administrador_respuesta(id_mensaje: int, db: Session = Depends(_services.get_db)):
+    return _services.verificar_administrador_respuesta(id_mensaje, db)
+
 #Obtener todos los foros del usuario
 @app.get("/api/foros")
 async def obtener_foros(

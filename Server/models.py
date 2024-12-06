@@ -253,5 +253,6 @@ class Respuesta(_database.Base):
     mensaje_id = _sql.Column(_sql.Integer, _sql.ForeignKey('Mensaje.id'))
     respuesta = _sql.Column(_sql.String)  # Descripción de la respuesta
     fecha_envio = _sql.Column(_sql.DateTime, default=_dt.datetime.now)
+    usuario_id = _sql.Column(_sql.Integer)  # ID del usuario que envió la respuesta
 
     mensaje = relationship("Mensaje", back_populates="respuestas")
