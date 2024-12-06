@@ -27,6 +27,7 @@ from fastapi import HTTPException
 import datetime as _dt
 from email.mime.image import MIMEImage
 
+
 # Cargar las variables del archivo .env
 load_dotenv()
 
@@ -3045,7 +3046,123 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
         pasajero.CheckIn = True
     db.commit()
 
+    generador = GeneradorPasabordo()
+    for pasajero in pasajeros_reales:
+        # Generar un pasabordo individual para cada pasajero
+        ruta_archivo = generador.generar_pasabordo(pasajero, datos.idVuelo, datos.clase, db)
+        
+        # Enviar el pasabordo por correo electrónico
+        enviar_correo_pasabordos(pasajero.correoElectronico, "Pasabordo", "Adjunto se encuentra su pasabordo.", [ruta_archivo])
+
+
     return {"detail": "Check-in realizado correctamente"}
+
+
+        
+#----------------------------------------------------------------------------    
+
+from fpdf import FPDF
+
+class GeneradorPasabordo:
+    _instancia = None  # Atributo de clase para almacenar la instancia
+
+    def __new__(cls, *args, **kwargs):
+        if cls._instancia is None:
+            cls._instancia = super().__new__(cls)
+        return cls._instancia
+
+    def generar_pasabordo(self, pasajero, id_vuelo, clase, db):
+        carpeta = "pasabordos"
+        if not os.path.exists(carpeta):
+            os.makedirs(carpeta)
+
+        tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
+        vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == id_vuelo).first()
+        
+        if not tiquete:
+            raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+        if not vuelo:
+            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+
+        pdf = FPDF()
+        pdf.add_page()
+        pdf.set_font("Arial", 'B', 16)
+        pdf.cell(0, 10, 'PASABORDO', 0, 1, 'C')
+        pdf.ln(10)  # Salto de línea
+        
+        # Información del pasajero
+        pdf.set_font("Arial", '', 12)
+        pdf.cell(0, 10, f'Nombre: {pasajero.nombre}', 0, 1)
+        pdf.cell(0, 10, f'Vuelo: {id_vuelo}', 0, 1)
+        pdf.cell(0, 10, f'Clase: {clase}', 0, 1)
+        pdf.cell(0, 10, f'Asiento: {tiquete.numeroAsiento}', 0, 1)
+        pdf.cell(0, 10, f'Fecha: {vuelo.fecha}', 0, 1)
+        pdf.cell(0, 10, f'Hora de embarque: {vuelo.hora}', 0, 1)
+        
+        # Espacio final
+        pdf.ln(20)
+
+        # Guardar el archivo PDF en la carpeta "pasabordos"
+        ruta_archivo = os.path.join(carpeta, f"pasabordo_{pasajero.numeroDocumento}.pdf")
+        pdf.output(ruta_archivo)
+
+        return ruta_archivo
+
+ 
+#----------------------------------------------------------------------------
+from email.mime.application import MIMEApplication
+
+
+def enviar_correo_pasabordos(destinatario: str, subject: str, cuerpo_mensaje: str, pasabordos: list = None):
+    """
+    Envía un correo electrónico con soporte opcional para pasabordos en PDF.
+    
+    :param destinatario: Dirección de correo del destinatario
+    :param subject: Asunto del correo
+    :param cuerpo_mensaje: Cuerpo del mensaje de texto
+    :param pasabordos: Lista opcional de rutas de archivos PDF de pasabordos
+    """
+    smtp_server = 'smtp.gmail.com'
+    smtp_port = 587
+    sender_email = 'soporte.avialink@gmail.com'
+    sender_password = 'ashh vuls mops fxgf'  # Asegúrate de manejar las contraseñas de forma segura
+
+    # Crear el mensaje
+    mensaje = MIMEMultipart()
+    mensaje['From'] = sender_email
+    mensaje['To'] = destinatario  
+    mensaje['Subject'] = subject
+
+    # Agregar cuerpo del mensaje
+    mensaje.attach(MIMEText(cuerpo_mensaje, 'plain'))
+
+    # Agregar pasabordos si se proporcionan
+    if pasabordos:
+        for nombre_pasabordo in pasabordos:
+            try:
+                with open(nombre_pasabordo, 'rb') as archivo_pasabordo:
+                    adjunto = MIMEApplication(archivo_pasabordo.read(), name=os.path.basename(nombre_pasabordo))
+                    adjunto['Content-Disposition'] = f'attachment; filename="{os.path.basename(nombre_pasabordo)}"'
+                    mensaje.attach(adjunto)
+            except Exception as e:
+                print(f'Error al adjuntar pasabordo {nombre_pasabordo}: {e}')
+
+    try:
+        # Conectar al servidor SMTP
+        servidor = smtplib.SMTP(smtp_server, smtp_port)
+        servidor.starttls()  # Iniciar la conexión segura
+        servidor.login(sender_email, sender_password)  # Iniciar sesión
+
+        # Enviar el correo
+        servidor.send_message(mensaje)
+        print('Correo enviado exitosamente!')
+
+    except Exception as e:
+        print(f'Error al enviar el correo: {e}')
+
+    finally:
+        servidor.quit()  # Cerrar la conexión
+
 
 def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
     # Consulta para obtener los vuelos más frecuentes del usuario
