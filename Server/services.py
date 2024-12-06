@@ -2865,3 +2865,42 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
     db.commit()
 
     return {"detail": "Check-in realizado correctamente"}
+
+def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
+    # Consulta para obtener los vuelos más frecuentes del usuario
+    resultados = (
+        db.query(
+            _models.Vuelo,  # Cambiar a query de vuelos completos
+            func.count(_models.Compra.id).label("frecuencia")
+        )
+        .join(_models.Tiquetes, _models.Tiquetes.vuelo_id == _models.Vuelo.id)
+        .join(_models.Compra, _models.Compra.tiquete_id == _models.Tiquetes.id)
+        .filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario)
+        .group_by(_models.Vuelo.id)
+        .order_by(func.count(_models.Compra.id).desc())
+        .limit(3)
+        .all()
+    )
+
+    # Si no hay al menos 3 vuelos recomendados, devolver lista vacía
+    if len(resultados) < 3:
+        return []
+
+    # Convertir resultados a la estructura deseada
+    vuelos_recomendados = [
+        {
+            "id": vuelo.id,
+            "tipoVuelo": vuelo.tipoVuelo,
+            "ciudadDestino": vuelo.ciudadDestino,
+            "costoClaseEconomica": vuelo.costoClaseEconomica,
+            "estado": vuelo.estado,
+            "tiempoVuelo": vuelo.tiempoVuelo,
+            "fecha": vuelo.fecha.isoformat(),  # Convertir fecha a string
+            "hora": vuelo.hora.strftime("%H:%M:%S"),  # Convertir hora a string
+            "ciudadOrigen": vuelo.ciudadOrigen,
+            "costoPrimeraClase": vuelo.costoPrimeraClase,
+            "capacidad": vuelo.capacidad
+        } for vuelo, frecuencia in resultados
+    ]
+
+    return vuelos_recomendados

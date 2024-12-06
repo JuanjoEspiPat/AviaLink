@@ -798,6 +798,11 @@ def verificar_cambio_silla_identificacion(datos: _schemas.VueloCheckInIdentifica
 def checkin(datos: _schemas.CheckIn, db: Session = Depends(_services.get_db)):
     return _services.checkin(datos, db)
 
+# Ruta para obtener vuelos recomendados
+@app.get("/api/vuelos_recomendados")
+def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual), db: Session = Depends(_services.get_db)):
+    return _services.vuelos_recomendados(usuario_actual, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():
