@@ -2874,16 +2874,8 @@ def obtener_foros_desactivados(usuario: _schemas.UsuarioLogin = Depends(get_usua
 def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
     tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.estado == "Comprado", _models.Tiquetes.clase == datos.clase).first()
     if tiquete:
-        if not tiquete:
-            raise HTTPException(status_code=404, detail="Tiquete no encontrado")
-
-        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
-        if not pasajero:
-            raise HTTPException(status_code=404, detail="Pasajero no encontrado")
         
         usuario = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == usuario_actual.idUsuario).first()
-        if pasajero.numeroDocumento != usuario.dni:
-            raise HTTPException(status_code=403, detail="Ese no es tu número de documento")
         
         vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
         if not vuelo:
@@ -2906,11 +2898,13 @@ def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db:
 
             if ahora > tiempo_minimo:
                 raise HTTPException(status_code=400, detail="El tiempo para realizar el check-in ha expirado")
-            
-        lista_pasajeros = []
 
         #Buscar entre las reservas del mismo vuelo del tiquete
-        reserva = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario_actual.idUsuario, _models.Reserva.vuelo_id == tiquete.vuelo_id, _models.Reserva.clase == tiquete.clase).first()
+        reserva = db.query(_models.Reserva).filter(
+            _models.Reserva.usuario_id == usuario_actual.idUsuario,
+            _models.Reserva.vuelo_id == tiquete.vuelo_id,
+            _models.Reserva.clase == tiquete.clase
+        ).first()
         if not reserva:
             #No hay reservas para este vuelo, se puede cambiar de silla, crear reserva
             nueva_reserva = _models.Reserva(
@@ -2934,6 +2928,7 @@ def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db:
 
             db.commit()
 
+            return vuelo, tiquete.clase, lista_pasajeros
         else:
             tiquetes_reserva = reserva.tiquetes
 
@@ -2955,7 +2950,7 @@ def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db:
                 if tiquete_pasajero.clase != tiquete.clase and tiquete_pasajero in lista_pasajeros:
                     lista_pasajeros.remove(pasajero)
 
-        return vuelo, tiquete.clase, lista_pasajeros
+            return vuelo, tiquete.clase, lista_pasajeros
     
 def asiento(vuelo: str, numeroAsiento: str, db: Session = Depends(get_db)):
     cadena = f"{vuelo}-{numeroAsiento}" 

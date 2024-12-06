@@ -6,15 +6,8 @@ import services
 db = SessionLocal()
 
 try:
-    # Todos los tiquetes
-    tiquetes = db.query(models.Tiquetes).all()
-    for tiquete in tiquetes:
-        print(tiquete.id, tiquete.vuelo_id, tiquete.asiento_id, tiquete.pasajero_id, tiquete.estado, tiquete.numeroAsiento)
+    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.usuario_id == 2, models.Tiquetes.vuelo_id == "8VLU8J", models.Tiquetes.estado == "Comprado", models.Tiquetes.clase == "PrimeraClase").first()
 
-    # Reservas
-    reservas = db.query(models.Reserva).all()
-    for reserva in reservas:
-        print(reserva.id, reserva.vuelo_id)
 
     reserva = db.query(models.Reserva).filter(
         models.Reserva.usuario_id == 2,
@@ -22,7 +15,28 @@ try:
         models.Reserva.clase == "PrimeraClase"
     ).first()
 
-    print(reserva.id, reserva.vuelo_id, reserva.usuario_id, reserva.clase)
+    tiquetes_reserva = reserva.tiquetes
+
+    #Devolver los datos de todos los pasajeros de ese vuelo, con la clase del tiquete y del usuario
+    pasajeros = db.query(models.Pasajero).filter(models.Pasajero.vuelo_id == "8VLU8J", models.Pasajero.usuario_id == 2).all()
+    lista_pasajeros = []
+
+    for pasajero in pasajeros:
+        tiquete_pasajero = db.query(models.Tiquetes).filter(models.Tiquetes.id == pasajero.tiquete_id).first()
+        
+        #Buscar en la lista de tiquetes de la reserva si se encuentra el id de este tiquete
+        for id_tiquete in tiquetes_reserva:
+            id_tiquete = int(id_tiquete)
+            if id_tiquete == tiquete_pasajero.id:
+                continue #No se puede cambiar de silla si está en la lista de tiquetes de la reserva
+            else:
+                lista_pasajeros.append(pasajero) #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+
+        if tiquete_pasajero.clase != tiquete.clase and tiquete_pasajero in lista_pasajeros:
+            lista_pasajeros.remove(pasajero)
+
+    for pasajero in lista_pasajeros:
+        print(pasajero.id, pasajero.nombre, pasajero.apellido, pasajero.vuelo_id, pasajero.usuario_id)
 
 except Exception as e:
     print(f"Error: {e}")
