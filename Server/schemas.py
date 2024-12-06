@@ -263,9 +263,6 @@ class CrearPromocion(BaseModel):
 class CrearMensajeForo(BaseModel):
     mensaje: str
 
-class CambiarSilla(BaseModel):
-    idTiquete: int
-    numeroAsiento: str
 class ResponderMensajeForo(BaseModel):
     respuesta: str
 
