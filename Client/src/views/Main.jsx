@@ -399,27 +399,45 @@ const Main = () => {
             <div className="section-news">
                 <h1>Vuelos recomendados</h1>
                 <div className="container-news">
-                {vuelosRecomendados && vuelosProgramados.length > 0 ? (
-                    (() => {
-                        const destinosUnicos = new Set();
-                        const vuelosFiltrados = [];
+                    {vuelosRecomendados && vuelosRecomendados.length > 0 ? (
+                        (() => {
+                            const destinosUnicos = new Set();
+                            const vuelosFiltrados = [];
 
-                        for (const vuelo of vuelosProgramados) {
-                            if (!destinosUnicos.has(vuelo.ciudadDestino)) {
-                                destinosUnicos.add(vuelo.ciudadDestino);
-                                vuelosFiltrados.push(vuelo);
+                            for (const vuelo of vuelosRecomendados) {
+                                if (!destinosUnicos.has(vuelo.ciudadDestino)) {
+                                    destinosUnicos.add(vuelo.ciudadDestino);
+                                    vuelosFiltrados.push(vuelo);
+                                }
+                                
+                                if (vuelosFiltrados.length === 3) break;
                             }
-                            
-                            if (vuelosFiltrados.length === 3) break;
-                        }
 
-                        return vuelosFiltrados.map((vuelo, index) => (
-                            <CardNews key={index} vuelo={vuelo} />
-                        ));
-                    })()
-                ) : 
-                    <p className="roboto-bold">No hay vuelos recomendados</p>
-                }
+                            return vuelosFiltrados.map((vuelo, index) => (
+                                <CardNews key={index} vuelo={vuelo} />
+                            ));
+                        })()
+                    ) : vuelosProgramados && vuelosProgramados.length > 0 ? (
+                        (() => {
+                            const destinosUnicos = new Set();
+                            const vuelosFiltrados = [];
+
+                            for (const vuelo of vuelosProgramados) {
+                                if (!destinosUnicos.has(vuelo.ciudadDestino)) {
+                                    destinosUnicos.add(vuelo.ciudadDestino);
+                                    vuelosFiltrados.push(vuelo);
+                                }
+                                
+                                if (vuelosFiltrados.length === 3) break;
+                            }
+
+                            return vuelosFiltrados.map((vuelo, index) => (
+                                <CardNews key={index} vuelo={vuelo} />
+                            ));
+                        })()
+                    ) : (
+                        <p className="roboto-bold">No hay vuelos recomendados</p>
+                    )}
                 </div>
                 <button className="button-news roboto-bold" onClick={() => navigate('/noticias')}>Ver más</button>
             </div>
