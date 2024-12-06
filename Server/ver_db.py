@@ -9,7 +9,7 @@ try:
     # Todos los tiquetes
     tiquetes = db.query(models.Tiquetes).all()
     for tiquete in tiquetes:
-        print(tiquete.id, tiquete.vuelo_id, tiquete.asiento_id, tiquete.pasajero_id, tiquete.estado)
+        print(tiquete.id, tiquete.vuelo_id, tiquete.asiento_id, tiquete.pasajero_id, tiquete.estado, tiquete.numeroAsiento)
 
     # Reservas
     reservas = db.query(models.Reserva).all()

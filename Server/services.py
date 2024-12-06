@@ -3026,6 +3026,7 @@ def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
 
     # Actualizar el ID del asiento en el tiquete
     tiquete.asiento_id = asiento.id
+    tiquete.numeroAsiento = datos.numeroAsiento
 
     # Manejo de reservas
     usuario_titular = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == tiquete.usuario_id).first()
@@ -3087,20 +3088,26 @@ def verificar_cambio_silla_identificacion(datos: _schemas.VueloCheckInIdentifica
         return {"pasajeros_pueden_cambiar": lista_pasajeros_pueden_cambiar, "pasajeros_no_pueden_cambiar": lista_pasajeros_no_pueden_cambiar}
         
 def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
-    pasajeros_recibidos = datos.pasajeros
+    # Obtener los números de documento recibidos
+    numeros_documento_recibidos = [pasajero.numeroDocumento for pasajero in datos.pasajeros]
+
+    # Consultar los pasajeros reales que coincidan con el vuelo y clase, y cuyos números de documento estén en la lista recibida
     pasajeros_reales = (
         db.query(_models.Pasajero)
         .join(_models.Tiquetes, _models.Pasajero.tiquete_id == _models.Tiquetes.id)
         .filter(
             _models.Pasajero.vuelo_id == datos.idVuelo,
-            _models.Tiquetes.clase == datos.clase
+            _models.Tiquetes.clase == datos.clase,
+            _models.Pasajero.numeroDocumento.in_(numeros_documento_recibidos)  # Filtrar por número de documento
         )
         .all()
     )
+
     if not pasajeros_reales:
         raise HTTPException(status_code=404, detail="Pasajeros no encontrados")
-    
-    for pasajero, pasajero_recibido in zip(pasajeros_reales, pasajeros_recibidos):
+
+    # Verificar que cada pasajero real coincida con el recibido
+    for pasajero, pasajero_recibido in zip(pasajeros_reales, datos.pasajeros):
         if pasajero.numeroDocumento != pasajero_recibido.numeroDocumento:
             raise HTTPException(status_code=403, detail="Número de documento incorrecto")
         if pasajero.tipoDocumento != pasajero_recibido.tipoDocumento:
@@ -3109,19 +3116,19 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
             raise HTTPException(status_code=403, detail="Nombre incorrecto")
         if pasajero.apellido != pasajero_recibido.Apellidos:
             raise HTTPException(status_code=403, detail="Apellido incorrecto")
-        
-        #Crear checkin
+
+        # Marcar el check-in como realizado
         pasajero.CheckIn = True
-    db.commit()
+
+    db.commit()  # Guardar cambios en la base de datos
 
     generador = GeneradorPasabordo()
     for pasajero in pasajeros_reales:
         # Generar un pasabordo individual para cada pasajero
         ruta_archivo = generador.generar_pasabordo(pasajero, datos.idVuelo, datos.clase, db)
-        
+
         # Enviar el pasabordo por correo electrónico
         enviar_correo_pasabordos(pasajero.correoElectronico, "Pasabordo", "Adjunto se encuentra su pasabordo.", [ruta_archivo])
-
 
     return {"detail": "Check-in realizado correctamente"}
 
