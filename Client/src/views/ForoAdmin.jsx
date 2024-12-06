@@ -1,123 +1,139 @@
-    import React, { useState, useEffect } from 'react';
-    import { postDataWithToken, getDataWithToken } from '../services/Api';
+import React, { useState, useEffect, useContext } from 'react';
+import { UserContext } from '../context/UserContext';
+import { getDataWithToken, postDataWithToken } from '../services/Api';
+import { useNavigate } from 'react-router-dom';
+import '../styles/ForoAdmin.css';
 
-    const AdminForumComponent = () => {
+const ForoAdmin = () => {
+    const { token } = useContext(UserContext);
     const [forumMessages, setForumMessages] = useState([]);
-    const [selectedMessage, setSelectedMessage] = useState(null);
-    const [responseText, setResponseText] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [responses, setResponses] = useState({}); // Para almacenar las respuestas del administrador
+    const [showResponseBox, setShowResponseBox] = useState({}); // Para controlar la visibilidad del cuadro de respuesta
+    const navigate = useNavigate();
 
-    // Cargar mensajes al montar el componente
     useEffect(() => {
-        fetchForumMessages();
-    }, []);
+        if (token) {
+            fetchForumMessages();
+        }
+    }, [token]);
 
-    // Obtener todos los mensajes del foro
     const fetchForumMessages = async () => {
         try {
-        const token = localStorage.getItem('authToken');
-        const messages = await getDataWithToken('/api/foro/', token);
-        setForumMessages(messages);
+            if (!token) {
+                console.error('No hay token de autenticación');
+                return;
+            }
+            const messages = await getDataWithToken('/api/foro/', token);
+            setForumMessages(messages);
         } catch (error) {
-        console.error('Error al cargar mensajes:', error);
-        alert('No se pudieron cargar los mensajes');
+            console.error('Error al cargar mensajes:', error);
         }
     };
 
-    // Manejar selección de mensaje para responder
-    const handleSelectMessage = (message) => {
-        setSelectedMessage(message);
-        setResponseText('');
+    const handleResponseChange = (id, value) => {
+        setResponses(prev => ({ ...prev, [id]: value }));
     };
 
-    // Enviar respuesta a un mensaje
-    const handleSubmitResponse = async () => {
-        if (!selectedMessage || !responseText.trim()) return;
-
-        setIsLoading(true);
+    const handleSubmitResponse = async (id) => {
         try {
-        const token = localStorage.getItem('authToken');
-        
-        // Enviar respuesta al mensaje específico
-        await postDataWithToken(`/api/foro/${selectedMessage.id}/respuesta`, 
-            { respuesta: responseText }, 
-            token
-        );
+            if (!token) {
+                console.error('No hay token de autenticación');
+                return;
+            }
 
-        // Actualizar lista de mensajes
-        await fetchForumMessages();
+            // Enviar la respuesta a la API
+            await postDataWithToken(`/api/foro/${id}/respuesta`, { respuesta: responses[id] }, token);
+            
+            // Actualizar el estado para incluir la nueva respuesta
+            setForumMessages(prevMessages => 
+                prevMessages.map(msg => 
+                    msg.id === id ? { ...msg, respuestas: [...(msg.respuestas || []), { nombre: "Admin", fecha: new Date().toLocaleString(), respuesta: responses[id] }] } : msg
+                )
+            );
 
-        // Limpiar selección
-        setSelectedMessage(null);
-        setResponseText('');
+            alert('Respuesta enviada exitosamente');
+            setResponses(prev => ({ ...prev, [id]: '' })); // Limpiar el campo de respuesta
+            setShowResponseBox(prev => ({ ...prev, [id]: false })); // Ocultar el cuadro de respuesta
         } catch (error) {
-        console.error('Error al enviar respuesta:', error);
-        alert('No se pudo enviar la respuesta');
-        } finally {
-        setIsLoading(false);
+            console.error('Error al enviar la respuesta:', error);
+            alert('No se pudo enviar la respuesta');
         }
+    };
+
+    const toggleResponseBox = (id) => {
+        setShowResponseBox(prev => ({ ...prev, [id]: !prev[id] }));
     };
 
     return (
-        <div className="max-w-4xl mx-auto p-4">
-        <h2 className="text-2xl font-bold mb-4">Panel de Administración del Foro</h2>
-        
-        {/* Lista de mensajes */}
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="foro-container">
+            <h1 className="foro-title">Mensajes del Foro</h1>
+
+            {/* Lista de mensajes */}
             <div>
-            <h3 className="text-xl font-semibold mb-3">Mensajes</h3>
-            {forumMessages.length === 0 ? (
-                <p className="text-gray-500">No hay mensajes</p>
-            ) : (
-                forumMessages.map((message) => (
-                <div 
-                    key={message.id}
-                    onClick={() => handleSelectMessage(message)}
-                    className={`border p-3 mb-3 rounded-md cursor-pointer 
-                                ${selectedMessage?.id === message.id 
-                                ? 'bg-blue-100 border-blue-500' 
-                                : 'hover:bg-gray-50'}`}
-                >
-                    <p className="font-medium mb-2">{message.mensaje}</p>
-                    <p className="text-sm text-gray-600">
-                    Enviada: {new Date(message.fecha_creacion).toLocaleString()}
-                    </p>
-                </div>
-                ))
-            )}
+                {forumMessages.length === 0 ? (
+                    <p className="text-gray-500 text-center">No hay mensajes en el foro.</p>
+                ) : (
+                    forumMessages.map((msg) => (
+                        <div key={msg.id} className="foro-message">
+                            {msg.titulo && <h4 className="font-bold mb-2">{msg.titulo}</h4>}
+                            <p className="mb-2">{msg.mensaje}</p>
+                            <p className="text-sm text-gray-600">Enviado: {new Date(msg.fecha_creacion).toLocaleString()}</p>
+
+                            {/* Mostrar respuestas */}
+                            {msg.respuestas && msg.respuestas.length > 0 && (
+                                <div className="respuestas-container mt-3">
+                                    {msg.respuestas.map((resp, index) => (
+                                        <div key={index} className="respuesta-item">
+                                            <p><strong>{resp.nombre}</strong> respondió:</p>
+                                            <p>{resp.respuesta}</p>
+                                            <p className="text-sm text-gray-600">Enviado: {resp.fecha}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Botón para responder */}
+                            <button 
+                                onClick={() => toggleResponseBox(msg.id)}
+                                className="respuesta-button"
+                            >
+                                Responder
+                            </button>
+
+                            {/* Cuadro para escribir respuesta */}
+                            {showResponseBox[msg.id] && (
+                                <>
+                                    <textarea 
+                                        placeholder="Escribe tu respuesta aquí..."
+                                        value={responses[msg.id] || ''}
+                                        onChange={(e) => handleResponseChange(msg.id, e.target.value)}
+                                        className="mb-2 w-full border rounded-md p-2"
+                                    />
+                                    <button 
+                                        onClick={() => handleSubmitResponse(msg.id)}
+                                        className="respuesta-submit-button"
+                                    >
+                                        Enviar Respuesta
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    ))
+                )}
             </div>
 
-            {/* Panel de respuesta */}
-            <div>
-            <h3 className="text-xl font-semibold mb-3">Responder Mensaje</h3>
-            {selectedMessage ? (
-                <div>
-                <div className="bg-gray-50 p-3 rounded-md mb-3">
-                    <p className="font-medium">{selectedMessage.mensaje}</p>
-                </div>
-                <textarea 
-                    value={responseText}
-                    onChange={(e) => setResponseText(e.target.value)}
-                    placeholder="Escribe tu respuesta aquí"
-                    className="w-full p-2 border rounded-md mb-3"
-                    rows={6}
-                />
+            {/* Botón para cerrar el foro */}
+            <div className="foro-button-container">
                 <button 
-                    onClick={handleSubmitResponse}
-                    disabled={isLoading || !responseText.trim()}
-                    className="px-4 py-2 bg-green-500 text-white rounded-md 
-                            hover:bg-green-600 disabled:bg-gray-300"
+                    onClick={() => navigate('/crear_foro')} // Redirige a CrearForo
+                    className="foro-button"
                 >
-                    {isLoading ? 'Enviando...' : 'Enviar Respuesta'}
+                    Crear Nueva Publicación
                 </button>
-                </div>
-            ) : (
-                <p className="text-gray-500">Selecciona un mensaje para responder</p>
-            )}
+                {/* Aquí puedes agregar más funcionalidad si es necesario */}
             </div>
-        </div>
         </div>
     );
-    };
+};
 
-    export default AdminForumComponent;
+export default ForoAdmin;
