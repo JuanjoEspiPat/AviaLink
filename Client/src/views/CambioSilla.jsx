@@ -5,7 +5,6 @@ import { styled } from '@mui/material/styles';
 import '../styles/CambioSilla.css';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Alertas from '../components/Alertas';
-import { use } from 'react';
 import { fetchData, putData } from '../services/Api';
 
 // Estilos personalizados usando styled de MUI
@@ -177,7 +176,7 @@ const CambioSilla = () => {
 
       if (clase === 'ClaseEconomica'){
         setUnavailableSeats(
-          Array.from({ length: 7 }, (_, i) => i) // Filas 14 a 29
+          Array.from({ length: 14 }, (_, i) => i) // Filas 14 a 29
             .flatMap(row => 
               ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
             )
@@ -203,7 +202,7 @@ const CambioSilla = () => {
         );
       } else if (clase === 'PrimeraClase'){
         setUnavailableSeats(
-          Array.from({ length: 16 }, (_, i) => i + 14) // Filas 14 a 26
+          Array.from({ length: 21}, (_, i) => i + 6) // Filas 6 a 26
             .flatMap(row => 
               ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
             )
@@ -279,10 +278,19 @@ const CambioSilla = () => {
           padding: '16px',
           backgroundImage:'url(/img/avion.png)',
           backgroundSize: '1300px 1100px',
-          backgroundPosition: '0px -210px',
           backgroundRepeat: 'no-repeat',
-          paddingRight: '100px',
-          overflowX: 'auto', // Añade scroll horizontal
+          backgroundPosition: tipoVuelo === 'Internacional' 
+          ? '0px -250px'
+          : '0px -210px',
+          backgroundSize: tipoVuelo === 'Internacional' 
+          ? '1500px 1300px'   
+          : '1300px 1100px',  // Original size for other classes
+          backgroundPosition: tipoVuelo === 'Internacional'
+          ? '0px -230px'      
+          : '0px -210px',     // Original position for other classes
+          paddingRight: tipoVuelo === 'Internacional'
+          ? '300px'
+          : '100px',
           '@media (max-width: 1200px)': {
             maxWidth: '100%', // Ajusta el ancho máximo para pantallas más pequeñas
             paddingRight: '16px', // Reduce el padding derecho
@@ -292,7 +300,10 @@ const CambioSilla = () => {
             Tiene {sillas.length} pasajero(s), puede cambiar la silla por alguna disponible:
         </Typography>
         
-        <Box sx={{ display: 'flex' }}>
+        <Box sx={{ display: 'flex',overflowX: 'auto', '@media (max-width: 1200px)': {
+            maxWidth: '100%', // Ajusta el ancho máximo para pantallas más pequeñas
+            paddingRight: '16px', // Reduce el padding derecho
+          } }}>
             <RowContainer>
               {mainSectionSeats.map(number => (
                 <SeatContainer key={`section-${number}`}>
@@ -315,7 +326,8 @@ const CambioSilla = () => {
                     height: '32px', 
                     display: 'flex', 
                     alignItems: 'center',
-                    marginLeft: '8px'
+                    margin:'0',
+                    padding: '0',
                 }}
                 >
                 {row === 'number' ? '' : row}
@@ -336,15 +348,15 @@ const CambioSilla = () => {
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <LegendBox sx={{ backgroundColor: '#f44336' }} />
-            <Typography>Asiento que ya ha sido reservado</Typography>
+            <Typography>Asiento asignado</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <LegendBox sx={{ backgroundColor: '#FFB74D' }} />
-            <Typography>Asiento no disponible para reservar</Typography>
+            <Typography>Asiento no disponible</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <LegendBox sx={{ backgroundColor: '#4CAF50' }} />
-            <Typography>Asiento disponible para reservar</Typography>
+            <Typography>Asiento disponible</Typography>
             </Box>
         </Box>
 

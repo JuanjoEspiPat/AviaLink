@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/UserContext';
-import { postData } from '../services/Api';
+import { getDataWithToken, postData } from '../services/Api';
 import Alertas from '../components/Alertas';
 import VueloCard from '../components/VueloCard';
 import VueloCardCheckIn from '../components/VueloCardCheckIn';
@@ -17,6 +17,7 @@ const CheckIn = () => {
     const [alerta, setAlerta] = useState("");
     const [error, setError] = useState("");
     const [vuelos, setVuelos] = useState([]);
+    const [tiquetesVuelosIdentificacion, setVuelosIdentificacion] = useState([]);
     const [alertaCambioSilla, setAlertaCambioSilla] = useState("");
     const [silla, setSilla] = useState("");
     const [indexVuelo, setIndexVuelo] = useState(0);
@@ -25,6 +26,24 @@ const CheckIn = () => {
         valor: "",
     });
 
+    //obtener historial de vuelos
+    useEffect(() => {
+        const obtenerVuelos = async () => {
+            try {
+                const response = await getDataWithToken('/api/tiquetes_usuario', token);
+                //Filtar response para que solo quede idvueo y clase de vuelo unicos, pero con toda la info
+                const unique = response.filter((item, index, self) => index === self.findIndex((t) => (t.vuelo_id === item.vuelo_id && t.clase === item.clase)));
+                console.log(unique);
+                setVuelosIdentificacion(unique);
+
+            } catch (error) {
+                console.log(error);
+            }
+        };
+        if (checkIn === "identificacion") {
+            obtenerVuelos();
+        }
+    }, [checkIn]);
     // Regular Expressions
     const documento_regex = /^[0-9]+$/;
 
@@ -246,6 +265,7 @@ const CheckIn = () => {
                 return (
                     <>
                         <h1 className="title">Check-in por Identificación</h1>
+
                         <button 
                             style={{width:'100px'}} 
                             className="roboto-bold button-submit" 
