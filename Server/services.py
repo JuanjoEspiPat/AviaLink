@@ -3120,7 +3120,7 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
         # Marcar el check-in como realizado
         pasajero.CheckIn = True
 
-    db.commit()  # Guardar cambios en la base de datos
+        db.commit()  # Guardar cambios en la base de datos
 
     generador = GeneradorPasabordo()
     for pasajero in pasajeros_reales:
