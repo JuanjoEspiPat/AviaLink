@@ -106,10 +106,7 @@ export  const login = async (data) => {
     form.append('password', data.contrasena);
 
     try {
-        const response = await axios.post(`${API_URL}/api/token`, form,{headers: {
-            "access-control-allow-credentials": "true", 
-            "Content-Type": "application/json",
-        },});
+        const response = await axios.post(`${API_URL}/api/token`, form);
         return response;
     } catch (error) {
         throw error;
