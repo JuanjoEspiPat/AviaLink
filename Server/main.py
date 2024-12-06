@@ -739,6 +739,10 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(_services.get_db)):
     return _services.verificar_cambio_silla(datos, db)
 
+@app.post("/api/vuelo_checkin_identificacion")
+def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
+    return _services.vuelo_checkin_identificacion(datos, db, usuario_actual)
+
 @app.post("/api/foro/")
 async def crear_mensaje_foro(
     mensaje: _schemas.CrearMensajeForo,
