@@ -6,17 +6,23 @@ import services
 db = SessionLocal()
 
 try:
-    # Eliminar todos los chats
-    db.query(models.Chat).delete()
-    db.commit()
+    # Todos los tiquetes
+    tiquetes = db.query(models.Tiquetes).all()
+    for tiquete in tiquetes:
+        print(tiquete.id, tiquete.vuelo_id, tiquete.asiento_id, tiquete.pasajero_id, tiquete.estado)
 
-    # Eliminar todos los mensajes
-    db.query(models.Mensaje).delete()
-    db.commit()
+    # Reservas
+    reservas = db.query(models.Reserva).all()
+    for reserva in reservas:
+        print(reserva.id, reserva.vuelo_id)
 
-    # Eliminar todas las respuestas
-    db.query(models.Respuesta).delete()
-    db.commit()
+    reserva = db.query(models.Reserva).filter(
+        models.Reserva.usuario_id == 2,
+        models.Reserva.vuelo_id == "8VLU8J",
+        models.Reserva.clase == "PrimeraClase"
+    ).first()
+
+    print(reserva.id, reserva.vuelo_id, reserva.usuario_id, reserva.clase)
 
 except Exception as e:
     print(f"Error: {e}")

@@ -3046,11 +3046,13 @@ def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
         )
         
         db.add(nueva_reserva)
-        nueva_reserva.tiquetes.append(tiquete)  # Agregar el tiquete a la nueva reserva
+        db.commit()  # Hacer commit solo una vez al final
+        # Agregar solo el ID del tiquete a la lista
+        nueva_reserva.tiquetes.append(tiquete.id)
     else:
         # Agregar el tiquete a la reserva existente si no está ya presente
         if tiquete.id not in reserva.tiquetes:
-            reserva.tiquetes.append(tiquete)
+            reserva.tiquetes.append(tiquete.id)
 
     db.commit()  # Hacer commit solo una vez al final
 
