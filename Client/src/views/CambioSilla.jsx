@@ -3,8 +3,10 @@ import { Button, Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 import '../styles/CambioSilla.css';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Alertas from '../components/Alertas';
+import { use } from 'react';
+import { fetchData, putData } from '../services/Api';
 
 // Estilos personalizados usando styled de MUI
 const SeatBox = styled(Box)(({ status }) => ({
@@ -55,31 +57,75 @@ const RowContainer = styled(Box)({
 });
 
 const CambioSilla = () => {
-  const [selectedSeats, setSelectedSeats] = useState([]);
   const [alerta, setAlerta] = useState("");
+  const [alertaCambioSilla, setAlertaCambioSilla] = useState("");
+  const [alertaIrCheckIn, setAlertaIrCheckIn] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
-  const { idVuelo, clase, sillas, tipo_check_in} = location.state || {};
+  const { idVuelo, tipoVuelo, clase, sillas, tipo_check_in, idTiquete} = location.state || {};
 
-  if (!idVuelo || !clase || !sillas || !tipo_check_in) {
+  if (!idVuelo || !tipoVuelo || !clase || !sillas || !tipo_check_in) {
     return <Navigate to="/" />;
   }
 
   const onClickAlerta = () => {
     setAlerta("")
-}
+  }
 
-  const rows = ['A', 'B', 'C', 'number', 'D', 'E', 'F', 'number', 'G', 'H', 'I'];
-  const mainSectionSeats = Array.from({ length: 29 }, (_, i) => i + 1).reverse();
-  
-  const [reservedSeats] = useState(['A15', 'B15', 'C16']);
-  const [nonExistentSeats] =  useState(['B6', 'C6', 'G6', 'H6', 'C28', 'C29', 'G28', 'G29']);
-  const [unavailableSeats] = useState(
-    Array.from({ length: 16 }, (_, i) => i + 14) // Filas 14 a 29
-      .flatMap(row => 
-        ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
-      )
-  );
+  const onConfirmAlertaIrCheckIn = () => {
+    if (tipo_check_in === "rapido"){
+      navigate('/check-in-rapido', { state: { idVuelo: idVuelo, clase: clase} });
+    } else {
+      navigate('/check-in', { state: { idVuelo: idVuelo, clase: clase} });
+    }
+  }
+
+  const onCancelAlertaIrCheckIn = () => {
+    setAlertaIrCheckIn("");
+  }
+
+  const actualizarAsiento = async () => {
+    if (tipo_check_in === "rapido" && selectedSeats[0] !== sillas[0][1]){
+      try {
+        const data = {
+          "idTiquete": idTiquete,
+          "numeroAsiento": selectedSeats[0]
+        }
+        const response = await putData('/api/cambiar_silla', data);
+        setAlertaCambioSilla("Silla actualizada correctamente");
+      } catch (error) {
+        console.log(error);
+        if (error.response.detail === "El asiento ya ha sido seleccionado") {
+          setAlertaCambioSilla("El asiento ya ha sido reservado, por favor seleccione otro asiento");
+        } else {
+          setAlertaCambioSilla("Error al actualizar la silla, por favor intente nuevamente");
+        }
+      }
+    } else if (selectedSeats[0] === sillas[0][1]){
+      setAlertaCambioSilla("Silla actualizada correctamente");
+    }
+  }
+
+  const onClickAlertaCambioSilla = () => {
+    if (alertaCambioSilla === "Silla actualizada correctamente"){
+      if (tipo_check_in === "rapido"){
+        navigate('/check-in-rapido', { state: { idVuelo: idVuelo, clase: clase} });
+      } else {
+        navigate('/check-in', { state: { idVuelo: idVuelo, clase: clase} });
+      }
+    } else {
+      setAlertaCambioSilla("");
+      obtenerAsientos();
+    }
+  }
+
+  const [rows, setRows] = useState([]);
+  const [mainSectionSeats, setMainSectionSeats] = useState([]);
+  const [selectedSeats, setSelectedSeats] = useState([]);
+  const [reservedSeats, setReservedSeats] = useState([]);
+  const [nonExistentSeats, setNonExistentSeats] = useState([]);
+  const [unavailableSeats, setUnavailableSeats] = useState([]);
+  const [asientosVuelo, setAsientosVuelo] = useState([]);
 
   const getSeatStatus = (seatNumber, row) => {
     const seatId = `${row}${seatNumber}`;
@@ -91,6 +137,77 @@ const CambioSilla = () => {
     if (unavailableSeats.includes(seatId)) return 'unavailable';
     return 'available';
   };
+
+  const obtenerAsientos = async () => {
+    const response = await fetchData(`/api/asientos_vuelo?id_vuelo=${idVuelo}`);
+    setAsientosVuelo(response);
+  };
+
+  useEffect(() => {
+    try {
+      obtenerAsientos();
+    } catch (error) {
+      console.error("Error al obtener los asientos del vuelo:", error);
+    }
+  }, [idVuelo]);
+
+  useEffect(() => {
+    if (asientosVuelo.length > 0) {
+      // Filter reserved seats, excluding the seat in sillas[0][1]
+      const reservedSeatsFromApi = asientosVuelo
+        .filter(asiento => 
+          asiento.estado === "Reservado" && 
+          asiento.id !== sillas[0][1]
+        )
+        .map(asiento => asiento.id.slice(-2)); // Extract seat identifier (e.g., 'A1')
+
+      setReservedSeats(reservedSeatsFromApi);
+    }
+  }, [asientosVuelo, sillas]);
+
+
+  useEffect(() => {
+    if (tipoVuelo === 'Internacional') {
+      setRows(['A', 'B', 'C', 'number', 'D', 'E', 'F', 'number', 'G', 'H', 'I']);
+      setMainSectionSeats(Array.from({ length: 29 }, (_, i) => i + 1).reverse());
+      setNonExistentSeats(['B6', 'C6', 'G6', 'H6', 'C28', 'C29', 'G28', 'G29']);
+
+      if (clase === 'ClaseEconomica'){
+        setUnavailableSeats(
+          Array.from({ length: 7 }, (_, i) => i) // Filas 14 a 29
+            .flatMap(row => 
+              ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
+            )
+        );
+      } else if (clase === 'PrimeraClase'){
+        setUnavailableSeats(
+          Array.from({ length: 16 }, (_, i) => i + 14) // Filas 14 a 29
+            .flatMap(row => 
+              ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
+            )
+        );
+      }
+    } else {
+      setRows(['A', 'B', 'C', 'number', 'D', 'E', 'F']);
+      setMainSectionSeats(Array.from({ length: 26 }, (_, i) => i + 1).reverse());
+      setNonExistentSeats(['D1', 'E1', 'F1', 'C5', 'D5','C26']);
+      if (clase === 'ClaseEconomica'){
+        setUnavailableSeats(
+          Array.from({ length: 6 }, (_, i) => i) // Filas 1 a 5
+            .flatMap(row => 
+              ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
+            )
+        );
+      } else if (clase === 'PrimeraClase'){
+        setUnavailableSeats(
+          Array.from({ length: 16 }, (_, i) => i + 14) // Filas 14 a 26
+            .flatMap(row => 
+              ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(seat => `${seat}${row}`)
+            )
+        );
+      }
+    }
+  }, [tipoVuelo]);
 
   useEffect(() => {
     if (tipo_check_in === "rapido"){
@@ -160,11 +277,11 @@ const CambioSilla = () => {
         
         <Box sx={{ display: 'flex' }}>
             <RowContainer>
-            {mainSectionSeats.map(number => (
+              {mainSectionSeats.map(number => (
                 <SeatContainer key={`section-${number}`}>
-                {rows.map(row => renderSeat(number, row))}
+                  {rows.map(row => renderSeat(number, row))}
                 </SeatContainer>
-            ))}
+              ))}
             </RowContainer>
 
             <Box sx={{ 
@@ -215,29 +332,23 @@ const CambioSilla = () => {
         </Box>
 
         <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
-            <Button 
-            variant="contained" 
-            sx={{ 
-                backgroundColor: '#1a237e',
-                '&:hover': { backgroundColor: '#0d47a1' }
-            }}
-            onClick={() => setSelectedSeats([])}
-            >
-            Cancelar
-            </Button>
-            <Button 
-            variant="contained" 
-            sx={{ 
-                backgroundColor: '#d32f2f',
-                '&:hover': { backgroundColor: '#c62828' }
-            }}
-            onClick={() => alert('Asientos actualizados: ' + selectedSeats.join(', '))}
-            >
-            Actualizar
-            </Button>
+            <button className='roboto-bold button-submit' onClick={() => navigate('/check-in')} >
+              Volver
+            </button>
+            <button className='roboto-bold button-submit' onClick={() => setSelectedSeats([])}>
+              Borrar asientos seleccionados
+            </button>
+            <button className='roboto-bold button-submit' onClick={() => actualizarAsiento()}>
+              Actualizar silla
+            </button>
+            <button className='roboto-bold button-submit' onClick={() => setAlertaIrCheckIn("¿Está seguro que desea ir al check-in? \n Despues de realizar el check-in no podras cambiar de silla")}>
+              Ir al check-in
+            </button>
         </Box>
         </Box>
         {alerta !== "" && <Alertas mensaje={alerta} onClick={onClickAlerta}/>}
+        {alertaIrCheckIn !== "" && <Alertas mensaje={alertaIrCheckIn} onConfirm={onConfirmAlertaIrCheckIn} onCancel={onCancelAlertaIrCheckIn}/>}
+        {alertaCambioSilla !== "" && <Alertas mensaje={alertaCambioSilla} onClick={onClickAlertaCambioSilla}/>}
     </section>
   );
 };

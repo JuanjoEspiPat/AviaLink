@@ -128,11 +128,13 @@ const CheckInRapido = () => {
     const SubmitCheckIn = async () => {
         try {
             const response = await postData("/api/checkin", formData);
-            console.log(response);
             setAlerta("Check-in realizado con éxito");
         } catch (error) {
-            console.error("Check-in rápido error:", error);
+            if (error.response) {
+                setError(error.response.data.detail);
+            } else {
             setError("Error al realizar el check-in. Por favor, intenta nuevamente.");
+            }
         }
     }
 
