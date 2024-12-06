@@ -45,7 +45,7 @@ const ForoUsuario = () => {
     const handleCrearForo = async () => {
         try {
             const response = await postDataWithToken('/api/foro', {}, token);
-            if (response.detail) {
+            if (response.detail === "No se crearon nuevos chats, todos ya existían.") {
                 console.log(response.detail);
                 setAlertMessage("Ya hay un foro en curso");
             }
