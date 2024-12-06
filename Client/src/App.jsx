@@ -32,6 +32,9 @@ import EditarTarjeta from './views/EditarTarjeta';
 import ReservarVuelo from './views/ReservarVuelo';
 import MisReservas from './views/MisReservas';
 import EditarReservas from './views/EditarReservas';
+import ForoUsuario from './views/ForoUsuario';
+import ForoAdmin from './views/ForoAdmin';
+import CrearForo from './views/CrearForo';
 
 
 import AgregarMaletas from './views/AgregarMaletas';
@@ -237,6 +240,21 @@ function App() {
             ? '/admin' 
             : '/'
           } />}/>
+        <Route path='/foro_usuario' element={token && tipoUsuario === 'Cliente'  ? <ForoUsuario/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>
+        <Route path="/foro_admin" element={token && tipoUsuario === 'Administrador' && registroCompleto? <ForoAdmin /> : <Navigate to="/gestion_vuelos" />} />
+        <Route path='/crear_foro' element={token && tipoUsuario === 'Cliente'  ? <CrearForo/> : <Navigate to={
+              tipoUsuario === 'Root' 
+              ? '/listado_administradores'
+              : tipoUsuario === 'Administrador' 
+              ? '/admin' 
+              : '/'
+            } />}/>    
       </Routes>
     </>
   )
