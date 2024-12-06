@@ -8,9 +8,20 @@ db = SessionLocal()
 try:
     # Mostrar todos los tiquetes y los pasajeros
     # Del pasajero 1 convertir su CheckIn a False
-    pasajero = db.query(models.Pasajero).filter(models.Pasajero.id == 1).first()
-    pasajero.CheckIn = False
-    db.commit()
+    tiquete = db.query(models.Tiquetes).filter(models.Tiquetes.id == 1).first()
+    asiento = db.query(models.Asiento).filter(models.Asiento.id == tiquete.asiento_id).first()
+    print(f"El pasajero {tiquete.pasajero_id} con el asiento {asiento.id}")
+
+    #Mostrar asiento con este id: QP5OYU-A19
+    asiento = db.query(models.Asiento).filter(models.Asiento.id == "QP5OYU-A19").first()
+    print(f"El asiento {asiento.id} con el estado {asiento.estado}, cliente {asiento.cliente_id}")
+    asiento = db.query(models.Asiento).filter(models.Asiento.id == "QP5OYU-A20").first()
+    print(f"El asiento {asiento.id} con el estado {asiento.estado}, cliente {asiento.cliente_id}")
+
+    #Reserva que tenga el pasajero 1
+    reserva = db.query(models.Tiquetes).filter(models.Tiquetes.pasajero_id == 1).first()
+    print(f"La reserva {reserva.id} con el pasajero {reserva.pasajero_id}")
+
 
     # Eliminar todos los tiquetes
     #db.query(models.Tiquetes).delete()

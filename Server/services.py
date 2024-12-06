@@ -2991,18 +2991,7 @@ def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
     if not pasajero:
         raise HTTPException(status_code=404, detail="Pasajero no encontrado")
     
-    if pasajero.CheckIn == False:
-        cadena = f"{tiquete.vuelo_id}-{datos.numeroAsiento}"
-        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
-        if not asiento:
-            raise HTTPException(status_code=404, detail="Asiento no encontrado")
-        
-        if asiento.estado != "Disponible":
-            raise HTTPException(status_code=400, detail="El asiento ya está ocupado")
-        
-        asiento.estado = "Comprado"
-        asiento.cliente_id = tiquete.usuario_id
-
+    if pasajero.CheckIn == False: #Si no ha hecho check-in
         asiento_anterior = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
         if asiento_anterior:
             asiento_anterior.estado = "Disponible"
@@ -3035,8 +3024,19 @@ def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
                     reserva.tiquetes.append(tiquete.id)
                     db.commit()
                     return {"detail": "Silla cambiada correctamente"} #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
+                
+        cadena = f"{tiquete.vuelo_id}-{datos.numeroAsiento}"
+        asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena, _models.Asiento.clase == tiquete.clase).first()
+        if not asiento:
+            raise HTTPException(status_code=404, detail="Asiento no encontrado, o no es de la misma clase del tiquete")
+        
+        if asiento.estado != "Disponible":
+            raise HTTPException(status_code=400, detail="El asiento ya está ocupado")
+        
+        asiento.estado = "Comprado"
+        asiento.cliente_id = tiquete.usuario_id
     else:
-        raise HTTPException(status_code=404, detail="No puede volver a cambiar de silla")
+        raise HTTPException(status_code=404, detail="El pasajero ya ha hecho check-in, no se puede cambiar de silla")
             
 def verificar_cambio_silla_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
     vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == datos.idVuelo).first()
