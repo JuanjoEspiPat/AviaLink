@@ -43,6 +43,7 @@ import CarritoCompras from './views/CarritoCompras';
 import Historial from './views/Historial';
 import Noticias from './views/Noticias';
 import CheckIn from './views/CheckIn';
+import CheckInRapido from './views/CheckInRapido';
 
 function App() {
   const { token, tipoUsuario, userData} = useContext(UserContext);
@@ -198,7 +199,7 @@ function App() {
               ? '/admin' 
               : '/'
             } />}/>
-        <Route path='/cambio_silla' element={token && tipoUsuario === 'Cliente'  ? <CambioSilla />: <Navigate to={
+        <Route path='/cambio_silla' element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <CambioSilla />: <Navigate to={
               tipoUsuario === 'Root' 
               ? '/listado_administradores'
               : tipoUsuario === 'Administrador' 
@@ -234,6 +235,13 @@ function App() {
             : '/'
           } />}/>
         <Route path="/check-in" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <CheckIn/>: <Navigate to={
+            tipoUsuario === 'Root' 
+            ? '/listado_administradores'
+            : tipoUsuario === 'Administrador' 
+            ? '/admin' 
+            : '/'
+          } />}/>
+        <Route path="/check-in-rapido" element={tipoUsuario !== 'Root' && tipoUsuario !== 'Administrador' ? <CheckInRapido/>: <Navigate to={
             tipoUsuario === 'Root' 
             ? '/listado_administradores'
             : tipoUsuario === 'Administrador' 
