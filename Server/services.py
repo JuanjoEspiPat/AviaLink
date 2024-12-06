@@ -2504,7 +2504,7 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             if ahora > tiempo_minimo:
                 puede_checkin = False
 
-        return vuelo, tiquete.clase, puede_checkin
+        return vuelo, tiquete.clase, puede_checkin, tiquete.id
 
     if datos.documentoPasajero:
         pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).all()
@@ -2524,12 +2524,14 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         vuelos = []
         clases = []  # Lista para almacenar las clases
         estados_checkin = []  # Lista para almacenar los estados de check-in
+        ids_tiquetes = []  # Lista para almacenar los ids de los tiquetes
 
         for tiquete in tiquetes:
             vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
             if vuelo:
                 vuelos.append(vuelo)
                 clases.append(tiquete.clase)  # Agregar la clase del tiquete
+                ids_tiquetes.append(tiquete.id)  # Agregar el id del tiquete
 
                 #Buscar el pasajero del tiquete
                 pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
@@ -2557,7 +2559,7 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
                 
                 estados_checkin.append(puede_checkin)  # Agregar el estado de check-in
         
-        return vuelos, clases, estados_checkin
+        return vuelos, clases, estados_checkin, ids_tiquetes
             
 
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(get_db)):
