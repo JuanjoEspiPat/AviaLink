@@ -130,7 +130,10 @@ const CheckIn = () => {
     }
 
     const onConfirmCambioSilla = () => {
-        navigate('/cambio_silla', { state: { idVuelo: vuelos[0][0].id, clase: vuelos[0][1], sillas:silla, tipo_check_in:'rapido'} });
+        console.log(vuelos[0][0].tipoVuelo)
+        if (formData.tipo === "codigo") {
+            navigate('/cambio_silla', { state: { idVuelo: vuelos[0][0].id, tipoVuelo:vuelos[0][0].tipoVuelo, clase: vuelos[0][1], sillas:silla, tipo_check_in:'rapido', idTiquete:formData.valor} });
+        }
     }
 
     const onCancelCambioSilla = () => {
