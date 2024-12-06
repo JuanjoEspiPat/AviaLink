@@ -1,38 +1,79 @@
+/* ForoUsuario.css */
+
 .foro-container {
-    max-width: 800px; /* Ancho máximo del contenedor */
-    margin: 0 auto; /* Centra el contenedor */
-    padding: 16px; /* Espaciado interno */
+    padding: 20px;
+    background-color: #f9f9f9; /* Color de fondo claro */
 }
 
 .foro-title {
-    text-align: center; /* Centra el título */
-    font-size: 40px; /* Tamaño del texto */
-    font-weight: bold; /* Negrita */
-    margin-bottom: 16px; /* Espaciado inferior */
+    font-size: 24px;
+    margin-bottom: 20px;
 }
 
 .foro-message {
-    border: 1px solid var(--color2); /* Borde gris claro */
-    border-radius: 8px; /* Bordes redondeados */
-    background-color: var(--color3); /* Fondo blanco */
-    padding: 16px; /* Espaciado interno */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Sombra sutil */
-    margin-bottom: 16px; /* Espaciado entre publicaciones */
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #fff; /* Fondo blanco para cada mensaje */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Sombra suave */
+}
+
+.foro-message-header {
+    display: flex;
+    justify-content: space-between; /* Espacio entre el nombre y estado */
+}
+
+.foro-message-responses {
+    margin-top: 10px; /* Espacio entre el mensaje y las respuestas */
+}
+
+.foro-message-response {
+    border-left: 2px solid var(--color3); /* Línea a la izquierda para las respuestas */
+    padding-left: 10px;
+    margin-top: 5px; /* Espacio entre respuestas */
+}
+
+.foro-message-actions button{
+    margin-top: 10px; /* Espacio entre el mensaje y las acciones */
+    background-color: var(--color4);
+    border-radius: 10px;
+    padding: 6px 12px;
+    border : none;
+    cursor: pointer;
+    color: white;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bolder;
+    font-size: 15px;
+}
+
+.foro-message-actions button:hover{
+    background-color: var(--color6);
+}
+
+.foro-response-box {
+    margin-top: 10px; /* Espacio antes del cuadro de respuesta */
+}
+
+textarea {
+    width: 100%; /* Ancho completo del cuadro de texto */
+    height: 60px; /* Altura del cuadro de texto */
+    padding: 10px; /* Espaciado interno */
 }
 
 .foro-button-container {
-    display: flex; /* Flexbox para centrar el botón */
-    justify-content: center; /* Centra horizontalmente */
-    margin-top: 24px; /* Espaciado superior */
+    margin-top: 20px; /* Espacio antes del botón */
 }
 
 .foro-button {
-    padding: 10px 20px; /* Espaciado interno del botón */
-    background-color: var(--color4); /* Color de fondo verde */
-    color: white; /* Color del texto blanco */
-    border-radius: 5px; /* Bordes redondeados del botón */
-    border: none; /* Sin borde */
+    padding: 10px 15px;
+    background-color: var(--color4); /* Color azul para el botón */
+    color: white;
+    border: none;
+    border-radius: 5px;
     cursor: pointer; /* Cambia el cursor al pasar sobre el botón */
+    font-family: 'Roboto', sans-serif;
+    font-weight: bolder;
 }
 
 .foro-button:hover {

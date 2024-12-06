@@ -2620,29 +2620,30 @@ def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
     chats_creados = []
 
     for administrador in administradores:
-        # Verificar si ya existe un chat entre el usuario y el administrador
-        chat_existente = db.query(_models.Chat).filter(
-            (_models.Chat.usuario_id_1 == usuario.idUsuario) & 
-            (_models.Chat.usuario_id_2 == administrador.idUsuario)
-        ).first()
+        if administrador.nombre != None:
+            # Verificar si ya existe un chat entre el usuario y el administrador
+            chat_existente = db.query(_models.Chat).filter(
+                (_models.Chat.usuario_id_1 == usuario.idUsuario) & 
+                (_models.Chat.usuario_id_2 == administrador.idUsuario)
+            ).first()
 
-        if not chat_existente:
-            # Crear un nuevo chat si no existe
-            nuevo_chat = _models.Chat(
-                usuario_id_1=usuario.idUsuario,
-                usuario_id_2=administrador.idUsuario,
-                estado='disponible'  # Estado inicial
-            )
-            db.add(nuevo_chat)
-            db.commit()  # Commit aquí para cada chat creado
+            if not chat_existente:
+                # Crear un nuevo chat si no existe
+                nuevo_chat = _models.Chat(
+                    usuario_id_1=usuario.idUsuario,
+                    usuario_id_2=administrador.idUsuario,
+                    estado='disponible'  # Estado inicial
+                )
+                db.add(nuevo_chat)
+                db.commit()  # Commit aquí para cada chat creado
 
-            datos_chat = {
-                "id_chat": nuevo_chat.id,
-                "nombre_administrador": administrador.nombre,
-                "apellido_administrador": administrador.apellido,
-                "estado": nuevo_chat.estado
-            }
-            chats_creados.append(datos_chat)
+                datos_chat = {
+                    "id_chat": nuevo_chat.id,
+                    "nombre_administrador": administrador.nombre,
+                    "apellido_administrador": administrador.apellido,
+                    "estado": nuevo_chat.estado
+                }
+                chats_creados.append(datos_chat)
 
     if not chats_creados:
         return {"detail": "No se crearon nuevos chats, todos ya existían."}
