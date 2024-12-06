@@ -131,7 +131,6 @@ function ResponsiveAppBar() {
       } else {
         setPages([
           { title: 'Noticias', link: '/noticias' },
-          { title: 'Vuelos', link: '/vuelos' },
           { title: 'Check-in', link: '/check-in' },
         ]);
         setPages2([
