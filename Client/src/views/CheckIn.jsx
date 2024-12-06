@@ -3,6 +3,9 @@ import '../styles/CheckIn.css';
 import '../styles/ReservarVuelo.css';
 import { UserContext } from '../context/UserContext';
 import Alertas from '../components/Alertas';
+import { postData } from '../services/Api';
+import VueloCard from '../components/VueloCard';
+import VueloCardCheckIn from '../components/VueloCardCheckIn';
 
 
 const CheckIn = () => {
@@ -10,6 +13,7 @@ const CheckIn = () => {
     const [checkIn, setCheckIn] = useState("");
     const [alerta, setAlerta] = useState("");
     const [error, setError] = useState("");
+    const [vuelos, setVuelos] = useState([]);
 
     const documento_regex = /^[0-9]+$/;
     const [formData, setFormData] = useState({
@@ -20,14 +24,15 @@ const CheckIn = () => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData({ ...formData, [name]: value });
-        
-        if (formData.tipo === "") {
+
+        if (formData.tipo === "" && name === "valor") {
             setError("Seleccione el tipo de busqueda");
-        }
-        else if (value === "" && name === "valor") {
+        } else if (value === "" && name === "valor") {
             setError("Debe ingresar el documento o código de reserva");
-        } else if (name === "valor" && formData.tipo === "documento" && (value.length < 6 || value.length > 10 || !documento_regex.test(value))) {
+        } else if ((formData.tipo === "documento" || value === "documento") && (value.length < 6 || value.length > 10 || !documento_regex.test(value))) {
             setError("Documento de identidad no valido");
+        } else if ((formData.tipo === "codigo" || value === "codigo") && formData.valor.length > 0 && !documento_regex.test(value)) {
+            setError("Código de reserva no valido");
         } else {
             setError("");
         }
@@ -40,6 +45,7 @@ const CheckIn = () => {
                 return;
             }
         }
+        setError("");
         setCheckIn(tipoCheckIn);
     }
 
@@ -47,13 +53,62 @@ const CheckIn = () => {
         setAlerta("")
     }
 
+    const handleSubmitRapido = (e) => {
+        e.preventDefault();
+
+        if (formData.tipo === "" || formData.valor === "") {
+            setError("Debe completar todos los campos");
+            return;
+        } 
+        if (error !== "") {
+            return;
+        }
+        const data = {
+            "idTiquete": 0,
+            "documentoPasajero": "",
+        }
+
+        if (formData.tipo === "codigo") {
+            data.idTiquete = formData.valor;
+        } else {
+            data.documentoPasajero = formData.valor;
+        }
+
+        SubmitRapido(data);
+    }
+
+    const SubmitRapido = async (data) => {
+        try {
+            const response = await postData('/api/vuelo_tiquete', data);
+            setVuelos([response]);
+            console.log(vuelos)
+        } catch (error) {
+            setError("Error al realizar el check-in. Por favor, intenta nuevamente.");
+        }
+    }
+
+    const handleCheckIn = () => {
+        console.log("Check-in realizado");
+    }
 
     return (
         <section className="section-check-in">
             {checkIn === "" ? (
             <>
                 <h1 className="title">Modalidad de Check-in</h1>
-                <div className="pasajero-form">
+                <div className="container-check-in">
+                    <button className="roboto-bold button-submit" onClick={() => seleccionarTipoCheckIn("rapida")}>
+                        Rápida
+                    </button>
+                    <button className="roboto-bold button-submit"   onClick={() => seleccionarTipoCheckIn("identificacion")}>
+                        Identificación del sistema
+                    </button>
+                </div>
+            </>
+            ) : checkIn === "rapida" ? (
+            <>
+                <h1 className="title">Check-in Rápido</h1>
+                <form className="pasajero-form" onSubmit={handleSubmitRapido}>
                     <div className="roboto-bold field-group">
                         <select
                             name="tipo"
@@ -68,26 +123,26 @@ const CheckIn = () => {
                             placeholder="Ingrese el dato" 
                             onChange={handleChange}
                         />
+                        <button className='roboto-bold button-submit' type="submit"> Buscar</button>
                     </div>
-                </div>
+                </form>
                 {error !== "" && <p className="roboto-bold error-message">{error}</p>}
-                <div className="container-check-in">
-                    <button className="roboto-bold button-submit" onClick={() => seleccionarTipoCheckIn("rapida")}>
-                        Rápida
-                    </button>
-                    <button className="roboto-bold button-submit"   onClick={() => seleccionarTipoCheckIn("identificacion")}>
-                        Identificación del sistema
-                    </button>
-                </div>
+                {vuelos.length > 0 && (
+                    <div className="container-vuelos">
+                        {vuelos.map((vuelo) => (
+                            <div key={vuelo.id}>
+                                <VueloCardCheckIn vuelo={vuelo[0]} onCheckIn={handleCheckIn} disponible={vuelo[2]} />
+                            </div>
+                        ))}
+                    </div>
+                )}
+                <button style={{width:'200px'}} className="roboto-bold button-submit" onClick={() => setCheckIn("")}>
+                    Volver
+                </button>
             </>
             ) : (
             <>
-                <h1 className="title">
-                    {checkIn === "rapida"
-                        ? "Check-in Rápido"
-                        : "Check-in por Identificación"}
-                </h1>
-
+                <h1 className="title">Check-in por Identificación</h1>
                 <button style={{width:'100px'}} className="roboto-bold button-submit" onClick={() => setCheckIn("")}>
                     Volver
                 </button>
