@@ -2612,7 +2612,7 @@ def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Dep
                 return tiquete.clase, asiento_id #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
 
 def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
-    administradores = db.query(_models.UsuarioGeneral).filter(_models.UsuarioGeneral.tipo_usuario == "administrador").all()
+    administradores = db.query(_models.Administrador).all()
     if not administradores:
         raise HTTPException(status_code=404, detail="No hay administradores en el sistema")
     
@@ -2634,48 +2634,197 @@ def crear_foro(usuario: _schemas.UsuarioLogin, db: Session):
             )
             db.add(nuevo_chat)
             db.commit()  # Commit aquí para cada chat creado
-            chats_creados.append(nuevo_chat.id)
+
+            datos_chat = {
+                "id_chat": nuevo_chat.id,
+                "nombre_administrador": administrador.nombre,
+                "apellido_administrador": administrador.apellido,
+                "estado": nuevo_chat.estado
+            }
+            chats_creados.append(datos_chat)
 
     if not chats_creados:
         return {"detail": "No se crearon nuevos chats, todos ya existían."}
 
-    return {"detail": "Chats creados correctamente.", "chat_ids": chats_creados}
-
-
+    return {"detail": "Chats creados correctamente.", "chat": chats_creados}
 
 def crear_mensaje_foro(usuario: _schemas.UsuarioLogin, mensaje: _schemas.CrearMensajeForo, db: Session):
-    nuevo_mensaje = _models.Foro(
-        usuario_id=usuario.idUsuario,
+    # Verificar si ya existe un mensaje en el foro
+    mensaje_existente = db.query(_models.Mensaje).filter(_models.Mensaje.chat_id == mensaje.chat_id).first()
+    
+    if mensaje_existente:
+        raise HTTPException(status_code=400, detail="Ya existe un mensaje en este foro. Solo se permite un mensaje principal por foro.")
+
+    # Si no existe, crear el nuevo mensaje
+    nuevo_mensaje = _models.Mensaje(
+        chat_id=mensaje.chat_id,
         titulo=mensaje.titulo,
-        mensaje=mensaje.mensaje,
-        archivos=mensaje.archivos or []
+        descripcion=mensaje.mensaje,
+        archivos=mensaje.archivos
     )
+    
     db.add(nuevo_mensaje)
     db.commit()
-    db.refresh(nuevo_mensaje)
-    return nuevo_mensaje
 
-def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensajeForo, db: Session):
-    mensaje_foro = db.query(_models.Foro).filter(_models.Foro.id == id_mensaje).first()
+    mensaje_data = {
+        "chat_id": nuevo_mensaje.chat_id,
+        "titulo": nuevo_mensaje.titulo,
+        "descripcion": nuevo_mensaje.descripcion,
+        "archivos": nuevo_mensaje.archivos,
+        "fecha_creacion": nuevo_mensaje.fecha_envio
+    }
+
+    return mensaje_data
+
+def obtener_mensajes_foro(id_foro: int,
+                           usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+                           db: Session = Depends(get_db)):
+    # Verificar si el foro existe
+    foro = db.query(_models.Chat).filter(_models.Chat.id == id_foro).first()
+    if not foro:
+        raise HTTPException(status_code=404, detail="Foro no encontrado")
+    
+    # Obtener todos los mensajes del foro
+    mensajes = db.query(_models.Mensaje).filter(_models.Mensaje.chat_id == id_foro).all()
+    
+    # Formatear los mensajes y sus respuestas
+    mensajes_formateados = []
+    for mensaje in mensajes:
+        # Obtener las respuestas para cada mensaje
+        respuestas = db.query(_models.Respuesta).filter(_models.Respuesta.mensaje_id == mensaje.id).all()
+        
+        # Formatear las respuestas
+        respuestas_formateadas = [
+            {
+                "id_respuesta": respuesta.id,
+                "respuesta": respuesta.respuesta,
+                "fecha_creacion": respuesta.fecha_envio  # Asegúrate de tener esta columna en el modelo Respuesta
+            }
+            for respuesta in respuestas
+        ]
+        
+        # Agregar el mensaje formateado junto con sus respuestas
+        mensajes_formateados.append({
+            "id_mensaje": mensaje.id,
+            "chat_id": mensaje.chat_id,
+            "titulo": mensaje.titulo,
+            "descripcion": mensaje.descripcion,
+            "archivos": mensaje.archivos,
+            "fecha_creacion": mensaje.fecha_envio,
+            "respuestas": respuestas_formateadas  # Incluir las respuestas aquí
+        })
+
+    return mensajes_formateados
+
+def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensajeForo, db: Session, usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
+    mensaje_foro = db.query(_models.Mensaje).filter(_models.Mensaje.id == id_mensaje).first()
     if not mensaje_foro:
         raise HTTPException(status_code=404, detail="Mensaje no encontrado")
     
-    mensaje_foro.respuesta = respuesta.respuesta
-    mensaje_foro.fecha_respuesta = _dt.datetime.now()
+    foro = db.query(_models.Chat).filter(_models.Chat.id == mensaje_foro.chat_id).first()
+    if not foro:
+        raise HTTPException(status_code=404, detail="Foro no encontrado")
+    
+    if usuario.tipoUsuario == "Administrador":
+        if foro.estado != "tomado":  # Solo cambiar el estado si no está ya tomado
+            foro.estado = "tomado"
+            db.commit()
+
+            # Desactivar otros foros del mismo cliente
+            otros_foros = db.query(_models.Chat).filter(
+                _models.Chat.usuario_id_1 == foro.usuario_id_1,
+                _models.Chat.id != foro.id  # Excluir el foro actual
+            ).all()
+
+            for otro_foro in otros_foros:
+                db.delete(otro_foro)  # Eliminar el foro
+
+            db.commit()  # Guardar cambios en todos los foros desactivados
+
+    respuesta_mensaje = _models.Respuesta(
+        mensaje_id = id_mensaje,
+        respuesta = respuesta.respuesta,
+    )
+    db.add(respuesta_mensaje)
     db.commit()
-    db.refresh(mensaje_foro)
-    return mensaje_foro
 
-def obtener_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
+    respuesta_data = {
+        "mensaje_id": respuesta_mensaje.mensaje_id,
+        "respuesta": respuesta_mensaje.respuesta,
+        "fecha_creacion": respuesta_mensaje.fecha_envio
+    }
+
+    return respuesta_data
+
+#Cliente
+def obtener_foros(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
+    db: Session = Depends(get_db)):
     if usuario.tipoUsuario == "Cliente":
-        mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_1 == usuario.idUsuario, _models.Chat.estado != "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().nombre,
+                "apellido_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
     else:
-        mensajes = db.query(_models.Foro).all()
-    return mensajes
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_2 == usuario.idUsuario, _models.Chat.estado != "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().nombre,
+                "apellido_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
 
-def obtener_mis_mensajes_foro(usuario: _schemas.UsuarioLogin, db: Session):
-    mensajes = db.query(_models.Foro).filter(_models.Foro.usuario_id == usuario.idUsuario).all()
-    return mensajes
+def cerrar_foro(id_foro: int, 
+                usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual), 
+                db: Session = Depends(get_db)):
+    # Verificar si el usuario es un administrador
+    if usuario.tipoUsuario != "Administrador":
+        raise HTTPException(status_code=403, detail="No tienes permiso para cerrar este foro.")
+
+    # Verificar si el foro existe
+    foro = db.query(_models.Chat).filter(_models.Chat.id == id_foro).first()
+    if not foro:
+        raise HTTPException(status_code=404, detail="Foro no encontrado.")
+    
+    # Cambiar el estado del foro a 'desactivado'
+    foro.estado = "desactivado"
+    
+    db.commit()  # Guardar los cambios en la base de datos
+
+    return {"detail": "Foro cerrado correctamente."}
+
+
+def obtener_foros_desactivados(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual), db: Session = Depends(get_db)):
+    if usuario.tipoUsuario == "Cliente":
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_1 == usuario.idUsuario, _models.Chat.estado == "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().nombre,
+                "apellido_administrador": db.query(_models.Administrador).filter(_models.Administrador.idUsuario == foro.usuario_id_2).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
+    else:
+        foros = db.query(_models.Chat).filter(_models.Chat.usuario_id_2 == usuario.idUsuario, _models.Chat.estado == "desactivado").all()
+        foros_data = []
+        for foro in foros:
+            foros_data.append({
+                "id_foro": foro.id,
+                "nombre_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().nombre,
+                "apellido_cliente": db.query(_models.Usuario).filter(_models.Usuario.idUsuario == foro.usuario_id_1).first().apellido,
+                "estado": foro.estado
+            })
+        return foros_data
 
 def vuelo_checkin_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(get_db), usuario_actual: _schemas.UsuarioLogin = Depends(get_usuario_actual)):
     tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.usuario_id == usuario_actual.idUsuario, _models.Tiquetes.vuelo_id == datos.idVuelo, _models.Tiquetes.estado == "Comprado", _models.Tiquetes.clase == datos.clase).first()
@@ -2883,13 +3032,13 @@ def checkin(datos: _schemas.CheckIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Pasajeros no encontrados")
     
     for pasajero, pasajero_recibido in zip(pasajeros_reales, pasajeros_recibidos):
-        if pasajero.numeroDocumento != pasajero_recibido["numeroDocumento"]:
+        if pasajero.numeroDocumento != pasajero_recibido.numeroDocumento:
             raise HTTPException(status_code=403, detail="Número de documento incorrecto")
-        if pasajero.tipoDocumento != pasajero_recibido["tipoDocumento"]:
+        if pasajero.tipoDocumento != pasajero_recibido.tipoDocumento:
             raise HTTPException(status_code=403, detail="Tipo de documento incorrecto")
-        if pasajero.nombre != pasajero_recibido["Nombres"]:
+        if pasajero.nombre != pasajero_recibido.Nombres:
             raise HTTPException(status_code=403, detail="Nombre incorrecto")
-        if pasajero.apellido != pasajero_recibido["Apellidos"]:
+        if pasajero.apellido != pasajero_recibido.Apellidos:
             raise HTTPException(status_code=403, detail="Apellido incorrecto")
         
         #Crear checkin
@@ -2936,3 +3085,19 @@ def vuelos_recomendados(usuario_actual: _schemas.UsuarioLogin = Depends(get_usua
     ]
 
     return vuelos_recomendados
+
+def asientos_vuelo(id_vuelo: str, db: Session = Depends(get_db)):
+    asientos = db.query(_models.Asiento).filter(_models.Asiento.vuelo_id == id_vuelo).all()
+    if not asientos:
+        raise HTTPException(status_code=404, detail="Asientos no encontrados")
+    
+    asientos_formateados = []
+    for asiento in asientos:
+        asientos_formateados.append({
+            "id": asiento.id,
+            "estado": asiento.estado,
+            "clase": asiento.clase,
+            "cliente_id": asiento.cliente_id
+        })
+    
+    return asientos_formateados

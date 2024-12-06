@@ -2,4 +2,4 @@ idUsuario,nombreUsuario,contrasena,tipoUsuario,nombre,apellido,dni,fechaNacimien
 1,root,$2b$12$sP2Bnp859h0HrZKSpBOR1u5hUAG2NqxsarxNTfopU/ASZry9MwqK2,Root,,,,,,,,,
 2,anamaria91,$2b$12$AJTei5stiWnXXnRZ9oaVreuBdIBmikR4RpSBu4wv9nefRwPRlN.5i,Cliente,Ana María,Rodríguez Ruiz,123120390.0,2000-11-07,"Colombia, Risaralda, Pereira",Femenino,ana.rodriguez@example.com,"Carrera 8, Cali, Valle del Cauca, Colombia",
 3,ADMIN5,$2b$12$TZghlpMo7RE8nkqjtothR.Au5uiAFEi//uCoU8ChfBUxspMjLkP9W,Administrador,Sebastianc,Conde Toro,1004756532.0,1988-09-05,"Colombia, Risaralda, Pereira",Masculino,luissebastian.conde@utp.edu.co,"Carrera 10, Bogotá, Colombia",
-4,ADMIN1234,$2b$12$9g4zEX0gg0jDODhQN0GuDOyl8IN/zHoAHC4Xq2gz19v2cpPXTgDtS,Administrador,,,12345678,,,,user@example.com,,
+4,ADMIN1234,$2b$12$9g4zEX0gg0jDODhQN0GuDOyl8IN/zHoAHC4Xq2gz19v2cpPXTgDtS,Administrador,,,12345678.0,,,,user@example.com,,

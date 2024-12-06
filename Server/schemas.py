@@ -261,6 +261,7 @@ class CrearPromocion(BaseModel):
     precioPrimeraClase: Optional[int] = None
 
 class CrearMensajeForo(BaseModel):
+    chat_id: int
     titulo: str
     mensaje: str
     archivos: Optional[List[str]] = None  # Lista de URLs de archivos opcionales
