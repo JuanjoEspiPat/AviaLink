@@ -15,6 +15,7 @@ const CrearForo = () => {
     const location = useLocation();
     const query = new URLSearchParams(location.search);
     const id_foro = query.get('id'); // Obtiene el valor del parámetro 'id'
+    const [datosMensaje, setDatosMensaje] = useState({});
 
     // Llamar a la API para obtener los datos del foro
     useEffect(() => {
@@ -56,7 +57,8 @@ const CrearForo = () => {
             };
 
             // Enviar la publicación del foro
-            await postDataWithToken('/api/foro_mensaje/', requestBody, token);
+            const datos_mensaje = await postDataWithToken('/api/foro_mensaje/', requestBody, token);
+            setDatosMensaje(datos_mensaje);
             navigate('/foro_usuario'); 
         } catch (error) {
             console.error('Error al enviar la pregunta:', error);

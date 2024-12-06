@@ -2476,7 +2476,11 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
         if not vuelo:
             raise HTTPException(status_code=404, detail="Vuelo no encontrado")
         
-        estado_checkin = True
+        
+        # buscar pasajero del tiquete
+        pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+        if not pasajero:
+            raise HTTPException(status_code=404, detail="Pasajero no encontrado")
 
         if vuelo.tipoVuelo == "Internacional":
             # El check-in para vuelos internacionales se realiza 3 horas antes
@@ -2485,7 +2489,8 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             tiempo_minimo = fecha_hora - timedelta(hours=3)
 
             if ahora > tiempo_minimo:
-                estado_checkin = False
+                pasajero.CheckIn = False
+                db.commit()
         
         if vuelo.tipoVuelo == "Nacional":
             # El check-in para vuelos nacionales se realiza 1 hora antes
@@ -2494,16 +2499,17 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             tiempo_minimo = fecha_hora - timedelta(hours=1)
 
             if ahora > tiempo_minimo:
-                estado_checkin = False
+                pasajero.CheckIn = False
+                db.commit()
 
-        return vuelo, tiquete.clase, estado_checkin
+        return vuelo, tiquete.clase, pasajero.CheckIn
 
     if datos.documentoPasajero:
         pasajeros = db.query(_models.Pasajero).filter(_models.Pasajero.numeroDocumento == datos.documentoPasajero).all()
         if not pasajeros:
             raise HTTPException(status_code=404, detail="Pasajero no encontrado")
         
-        #Obtener el tiquete del pasajero
+        # Obtener los tiquetes del pasajero
         tiquetes = []
         for pasajero in pasajeros:
             tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == pasajero.tiquete_id).first()
@@ -2514,40 +2520,40 @@ def vuelo_checkin_rapido(datos: _schemas.VueloCheckInRapido, db: Session = Depen
             raise HTTPException(status_code=404, detail="Tiquete no encontrado")
         
         vuelos = []
+        clases = []  # Lista para almacenar las clases
+        estados_checkin = []  # Lista para almacenar los estados de check-in
+
         for tiquete in tiquetes:
             vuelo = db.query(_models.Vuelo).filter(_models.Vuelo.id == tiquete.vuelo_id).first()
             if vuelo:
                 vuelos.append(vuelo)
+                clases.append(tiquete.clase)  # Agregar la clase del tiquete
 
-        if not vuelos:
-            raise HTTPException(status_code=404, detail="Vuelo no encontrado")
+                #Buscar el pasajero del tiquete
+                pasajero = db.query(_models.Pasajero).filter(_models.Pasajero.tiquete_id == tiquete.id).first()
+
+                if vuelo.tipoVuelo == "Internacional":
+                    fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+                    ahora = datetime.now()
+                    tiempo_minimo = fecha_hora - timedelta(hours=3)
+
+                    if ahora > tiempo_minimo:
+                        pasajero.CheckIn = False
+                        db.commit()
+                
+                if vuelo.tipoVuelo == "Nacional":
+                    fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
+                    ahora = datetime.now()
+                    tiempo_minimo = fecha_hora - timedelta(hours=1)
+
+                    if ahora > tiempo_minimo:
+                        pasajero.CheckIn = False
+                        db.commit()
+                
+                estados_checkin.append(pasajero.CheckIn)
         
-        estados_checkin = []
-        for vuelo in vuelos:
-            estado_checkin = True
-
-            if vuelo.tipoVuelo == "Internacional":
-                # El check-in para vuelos internacionales se realiza 3 horas antes
-                fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
-                ahora = datetime.now()
-                tiempo_minimo = fecha_hora - timedelta(hours=3)
-
-                if ahora > tiempo_minimo:
-                    estado_checkin = False
-                    estados_checkin.append(estado_checkin)
+        return vuelos, clases, estados_checkin
             
-            if vuelo.tipoVuelo == "Nacional":
-                # El check-in para vuelos nacionales se realiza 1 hora antes
-                fecha_hora = datetime.combine(vuelo.fecha, vuelo.hora)
-                ahora = datetime.now()
-                tiempo_minimo = fecha_hora - timedelta(hours=1)
-
-                if ahora > tiempo_minimo:
-                    estado_checkin = False
-                    estados_checkin.append(estado_checkin)
-        
-        return vuelos, tiquete.clase, estados_checkin
-        
 
 def verificar_cambio_silla(datos: _schemas.VueloCheckInRapido, db: Session = Depends(get_db)):
     if datos.idTiquete:
@@ -2748,6 +2754,7 @@ def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensaje
     respuesta_mensaje = _models.Respuesta(
         mensaje_id = id_mensaje,
         respuesta = respuesta.respuesta,
+        usuario_id = usuario.idUsuario
     )
     db.add(respuesta_mensaje)
     db.commit()
@@ -2759,6 +2766,31 @@ def responder_mensaje_foro(id_mensaje: int, respuesta: _schemas.ResponderMensaje
     }
 
     return respuesta_data
+
+# Verificar si la última respuesta de un mensaje es de un administrador
+def verificar_administrador_respuesta(id_mensaje: int, db: Session):
+    mensaje = db.query(_models.Mensaje).filter(_models.Mensaje.id == id_mensaje).first()
+    if not mensaje:
+        raise HTTPException(status_code=404, detail="Mensaje no encontrado")
+    
+    respuestas = db.query(_models.Respuesta).filter(_models.Respuesta.mensaje_id == id_mensaje).all()
+    if not respuestas:
+        return False
+    
+    # Obtener la última respuesta por fecha de envío
+    ultima_respuesta = max(respuestas, key=lambda respuesta: respuesta.fecha_envio)
+
+    #Obtener los administradores
+    administradores = db.query(_models.Administrador).filter(_models.Administrador.nombre != None).all()
+    if not administradores:
+        raise HTTPException(status_code=404, detail="No hay administradores en el sistema")
+    
+    for administrador in administradores:
+        if ultima_respuesta.usuario_id == administrador.idUsuario:
+            return True
+    
+    return False
+
 
 #Cliente
 def obtener_foros(usuario: _schemas.UsuarioLogin = Depends(get_usuario_actual),
