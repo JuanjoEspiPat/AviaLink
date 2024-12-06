@@ -1,1 +1,5 @@
-id_promocion,id_vuelo
+id_promocion,id_vuelo,clase
+1,8VLU8J,ClaseEconomica
+2,8VLU8J,PrimeraClase
+3,K878DI,ClaseEconomica
+4,K878DI,PrimeraClase

@@ -23,7 +23,10 @@ app = FastAPI()
 
 origins = [
     "http://localhost:5173",
-    "https://avia-link.vercel.app"
+    "https://avia-link.vercel.app",
+    "https://avia-link-rir1mfmph-juan-jose-espinosas-projects.vercel.app",
+    "https://avia-link.netlify.app",
+    "https://avia-link.vercel.app/",
 ]
 
 # Configurar CORS
@@ -768,6 +771,17 @@ async def obtener_mensajes_foro(
     db: Session = Depends(_services.get_db)
 ):
     return _services.obtener_mensajes_foro(usuario, db)
+
+@app.get("/api/foro/mis_mensajes")
+async def obtener_mis_mensajes_foro(
+    usuario: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual),
+    db: Session = Depends(_services.get_db)
+):
+    return _services.obtener_mis_mensajes_foro(usuario, db)
+
+@app.post("/api/foro/subir_archivo/")
+async def subir_archivo(file: UploadFile):
+    return {"url": _services.subir_archivo(file)}
 
 # Cambiar silla
 @app.put("/api/cambiar_silla")
