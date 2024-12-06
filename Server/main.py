@@ -758,6 +758,11 @@ def asiento_tiquete(id_tiquete: int, db: Session = Depends(_services.get_db)):
 def asiento_id(id_asiento: int, db: Session = Depends(_services.get_db)):
     return _services.asiento_id(id_asiento, db)
 
+# Cambiar silla
+@app.put("/api/cambiar_silla")
+def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(_services.get_db)):
+    return _services.cambiar_silla(datos, db)
+
 # Ruta principal
 @app.get("/api")
 async def root():

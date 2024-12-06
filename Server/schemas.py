@@ -267,3 +267,7 @@ class VueloCheckInRapido(BaseModel):
 class VueloCheckInIdentificacion(BaseModel):
     idVuelo: str
     clase: str
+
+class CambiarSilla(BaseModel):
+    idTiquete: int
+    numeroAsiento: str

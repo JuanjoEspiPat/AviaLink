@@ -2715,3 +2715,53 @@ def asiento_id(id_asiento: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Asiento no encontrado")
     
     return asiento
+
+
+def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(get_db)):
+    tiquete = db.query(_models.Tiquetes).filter(_models.Tiquetes.id == datos.idTiquete, _models.Tiquetes.estado == "Comprado").first()
+    if not tiquete:
+        raise HTTPException(status_code=404, detail="Tiquete no encontrado")
+    
+    cadena = f"{tiquete.vuelo_id}-{datos.numeroAsiento}"
+    asiento = db.query(_models.Asiento).filter(_models.Asiento.id == cadena).first()
+    if not asiento:
+        raise HTTPException(status_code=404, detail="Asiento no encontrado")
+    
+    if asiento.estado != "Disponible":
+        raise HTTPException(status_code=400, detail="El asiento ya está ocupado")
+    
+    asiento.estado = "Comprado"
+    asiento.cliente_id = tiquete.usuario_id
+
+    asiento_anterior = db.query(_models.Asiento).filter(_models.Asiento.id == tiquete.asiento_id).first()
+    if asiento_anterior:
+        asiento_anterior.estado = "Disponible"
+        asiento_anterior.cliente_id = None
+        tiquete.asiento_id = asiento.id
+
+        #Agregar el asiento a una reserva existente o crear una nueva
+        usuario_titular = db.query(_models.Usuario).filter(_models.Usuario.idUsuario == tiquete.usuario_id).first()
+
+        #Buscar entre las reservas del mismo vuelo del tiquete
+        reserva = db.query(_models.Reserva).filter(_models.Reserva.usuario_id == usuario_titular.idUsuario, _models.Reserva.vuelo_id == tiquete.vuelo_id, _models.Reserva.clase == tiquete.clase).first()
+        if not reserva:
+            #No hay reservas para este vuelo, se puede cambiar de silla, crear reserva
+            nueva_reserva = _models.Reserva(
+                usuario_id = usuario_titular.idUsuario,
+                vuelo_id = tiquete.vuelo_id,
+                clase = tiquete.clase
+            )
+
+            db.add(nueva_reserva)
+            db.commit()
+
+            nueva_reserva.tiquetes.append(tiquete.id)
+            db.commit()
+            return {"detail": "Silla cambiada correctamente"}
+
+        else:
+            tiquetes_reserva = reserva.tiquetes
+            if tiquete.id not in tiquetes_reserva:  # Verifica si el tiquete ya está en la reserva
+                reserva.tiquetes.append(tiquete.id)
+                db.commit()
+                return {"detail": "Silla cambiada correctamente"} #Se puede cambiar de silla si no está en la lista de tiquetes de la reserva
