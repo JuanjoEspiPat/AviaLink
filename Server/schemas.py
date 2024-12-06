@@ -280,3 +280,14 @@ class VueloCheckInIdentificacion(BaseModel):
 class CambiarSilla(BaseModel):
     idTiquete: int
     numeroAsiento: str
+
+class CheckInPasajero(BaseModel):
+    tipoDocumento: str
+    numeroDocumento: str
+    Nombres: str
+    Apellidos: str
+
+class CheckIn(BaseModel):
+    pasajeros: List[CheckInPasajero]
+    idVuelo: str
+    clase: str

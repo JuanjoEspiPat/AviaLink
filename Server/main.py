@@ -23,7 +23,9 @@ app = FastAPI()
 
 origins = [
     "http://localhost:5173",
-    "https://avia-link.vercel.app"
+    "https://avia-link.vercel.app",
+    "https://avia-link-rir1mfmph-juan-jose-espinosas-projects.vercel.app",
+    "https://avia-link.netlify.app",
 ]
 
 # Configurar CORS
@@ -784,6 +786,16 @@ async def subir_archivo(file: UploadFile):
 @app.put("/api/cambiar_silla")
 def cambiar_silla(datos: _schemas.CambiarSilla, db: Session = Depends(_services.get_db)):
     return _services.cambiar_silla(datos, db)
+
+# Verificar cambio de silla por identificación
+@app.post("/api/verificar_cambio_silla_identificacion")
+def verificar_cambio_silla_identificacion(datos: _schemas.VueloCheckInIdentificacion, db: Session = Depends(_services.get_db), usuario_actual: _schemas.UsuarioLogin = Depends(_services.get_usuario_actual)):
+    return _services.verificar_cambio_silla_identificacion(datos, db, usuario_actual)
+
+# Ruta para hacer el checkin cualquiera de los dos metodos
+@app.post("/api/checkin")
+def checkin(datos: _schemas.CheckIn, db: Session = Depends(_services.get_db)):
+    return _services.checkin(datos, db)
 
 # Ruta principal
 @app.get("/api")
